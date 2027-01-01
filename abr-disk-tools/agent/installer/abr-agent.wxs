@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-License-Identifier: Apache-2.0
+Copyright © 2026 Norvitex OÜ (AltaStor.com)
+
+sys-protect-agent.msi: installs sys-protect-agent.exe as the service SysProtectAgent and, when
+given, the server it reports to:
+
+  msiexec /i sys-protect-agent.msi /qn SERVER="https://backup.example" TOKEN="abrt_..." THUMBPRINT="AB:CD:..."
+
+The console shows that line with a fresh token (Inventory, Windows Client /
+Server, Download agent). Installed without them, the service waits until
+`sys-protect-agent register` sets them.
+
+Built with wixl (msitools) on Linux, see ../CMakeLists.txt; the variables
+Version, AgentExe and Licenses come from there.
+-->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!-- UpgradeCode never changes: it is what makes a newer MSI replace an older one, also one from before 1.6.0, when the
+       program was abr-agent.exe and its service AltaStorAgent. That one is removed first, and the agent takes over its
+       data folder (windows_util.cpp). -->
+  <Product Id="*"
+           Name="SYS-PROTECT Backup Agent"
+           Language="1033"
+           Version="$(var.Version)"
+           Manufacturer="SYS-PROTECT"
+           UpgradeCode="7C3B6A52-2E4D-4F0B-9B61-1E8C2A7D5F30">
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perMachine"
+             Description="SYS-PROTECT Backup Agent for Windows clients and servers"
+             Comments="Backs up this machine to a SYS-PROTECT backup server" />
+    <Media Id="1" Cabinet="agent.cab" EmbedCab="yes" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer SYS-PROTECT Backup Agent is installed already." />
+
+    <!-- SERVER, TOKEN and THUMBPRINT: the server to sign up with. Set on the command line, or in the Property
+         table of the MSI the backup server hands out ready to double-click. They are Secure, passed to the
+         elevated part of the installation also where public properties are restricted; wixl does not write that,
+         so the build adds them to SecureCustomProperties with msibuild (../CMakeLists.txt). An installation
+         without them writes them empty, which leaves a signed-up agent as it is: it keeps its server in its own
+         state. -->
+    <!-- The token stays out of installer logs. -->
+    <Property Id="MsiHiddenProperties" Value="TOKEN" />
+    <!-- The backup server adds the properties SERVER, TOKEN and THUMBPRINT with msibuild. Windows Installer reads the
+         Property table only when its rows are in the order of the numbers their names have in the MSI's string pool,
+         and msibuild puts a row there only if its name is in the pool already; otherwise the row goes last, whatever
+         number the name gets, and Windows refuses the MSI with error 1605. MsiHiddenProperties brings TOKEN into the
+         pool, and these two the others. Nothing reads them. -->
+    <Property Id="ABRSETTINGNAME1" Value="SERVER" />
+    <Property Id="ABRSETTINGNAME2" Value="THUMBPRINT" />
+    <Property Id="ARPCOMMENTS" Value="Backs up this machine to a SYS-PROTECT backup server" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/syslink-it-systems" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="VendorFolder" Name="SYS-PROTECT">
+          <Directory Id="INSTALLFOLDER" Name="Agent" />
+        </Directory>
+      </Directory>
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="AgentService" Guid="B7F0C4D2-6A19-4E85-9C3B-2D58E1A07F64" Win64="yes">
+        <File Id="AgentExe" Name="sys-protect-agent.exe" Source="$(var.AgentExe)" KeyPath="yes" />
+        <ServiceInstall Id="AgentServiceInstall"
+                        Name="SysProtectAgent"
+                        DisplayName="SYS-PROTECT Backup Agent"
+                        Description="Reports this machine to its SYS-PROTECT backup server and runs the backups and restores the server orders."
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal"
+                        Account="LocalSystem" />
+        <ServiceControl Id="AgentServiceControl"
+                        Name="SysProtectAgent"
+                        Start="install"
+                        Stop="both"
+                        Remove="uninstall"
+                        Wait="yes" />
+      </Component>
+
+      <!-- The licenses ask to come with every copy. -->
+      <Component Id="Licenses" Guid="E16A93B8-0F4C-4D72-8B5E-73C9A2D4F018" Win64="yes">
+        <File Id="LicenseFile" Name="LICENSE.txt" Source="$(var.Licenses)/LICENSE" KeyPath="yes" />
+        <File Id="NoticeFile" Name="NOTICE.txt" Source="$(var.Licenses)/NOTICE" />
+        <File Id="ThirdPartyFile" Name="THIRD-PARTY-NOTICES.md" Source="$(var.Licenses)/THIRD-PARTY-NOTICES.md" />
+      </Component>
+
+      <!-- The settings for the next sign-up, an empty one meaning not set; the agent deletes Token once it has signed up. -->
+      <Component Id="Settings" Guid="4C82D5F7-B31E-49A6-A0D8-95F7E3B16C2A" Win64="yes">
+        <RegistryKey Root="HKLM" Key="SOFTWARE\SYS-PROTECT\Agent">
+          <RegistryValue Name="Server" Type="string" Value="[SERVER]" KeyPath="yes" />
+          <RegistryValue Name="Token" Type="string" Value="[TOKEN]" />
+          <RegistryValue Name="Thumbprint" Type="string" Value="[THUMBPRINT]" />
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Agent" Title="SYS-PROTECT Backup Agent" Level="1">
+      <ComponentRef Id="AgentService" />
+      <ComponentRef Id="Licenses" />
+      <ComponentRef Id="Settings" />
+    </Feature>
+  </Product>
+</Wix>

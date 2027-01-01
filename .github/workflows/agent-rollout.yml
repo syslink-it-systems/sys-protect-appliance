@@ -1,0 +1,71 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# Bringing the agent to a computer of a domain (services/directory/rollout.py) on a real Windows: over WinRM, and with the
+# startup script for a group policy. The tests on Linux have no Windows to install on.
+name: Agent rollout on Windows
+
+on:
+  pull_request:
+    paths:
+      - "abr-core/python/srv/services/directory/**"
+      - "abr-core/python/tests/manual/windows_rollout_test.py"
+      - ".github/workflows/agent-rollout.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-rollout-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The agent's MSI as the last release has it
+  installer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Until this repository has its first release, the last one of abr-core
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*_amd64.deb' --output server.deb ||
+            curl -fsSL --retry 3 -o server.deb https://github.com/syslink-it-systems/abr-core/releases/latest/download/sys-protect-server_amd64.deb
+          dpkg-deb -x server.deb server
+          cp server/opt/altastor-backup/tools/sys-protect-agent/sys-protect-agent.msi .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: agent
+          path: sys-protect-agent.msi
+          if-no-files-found: error
+
+  rollout:
+    needs: installer
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: abr-core
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - uses: actions/download-artifact@v8
+        with:
+          name: agent
+          path: abr-core
+      - run: python -m pip install --quiet -r python/requirements.txt
+      - name: An administrator and remote management, as Windows Server has it
+        run: |
+          Enable-PSRemoting -Force -SkipNetworkProfileCheck
+          $certificate = New-SelfSignedCertificate -DnsName localhost -CertStoreLocation Cert:\LocalMachine\My
+          Get-ChildItem WSMan:\localhost\Listener | Where-Object Keys -contains 'Transport=HTTPS' | Remove-Item -Recurse
+          New-Item WSMan:\localhost\Listener -Transport HTTPS -Address * -CertificateThumbPrint $certificate.Thumbprint -Force
+          net user rollout 'R0llout!Pass-9' /add
+          net localgroup Administrators rollout /add
+          net user nobody 'N0body!Pass-9' /add
+      - name: Install over WinRM and with the startup script
+        env:
+          PYTHONUTF8: "1"
+        run: python python/tests/manual/windows_rollout_test.py sys-protect-agent.msi

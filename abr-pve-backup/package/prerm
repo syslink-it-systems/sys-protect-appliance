@@ -1,0 +1,111 @@
+#!/usr/bin/perl
+# SPDX-License-Identifier: Apache-2.0
+# Copyright © 2026 Norvitex OÜ (AltaStor.com)
+#
+# Before the package is removed from a node, takes the storages of type "abr" out of PVE's configuration when no other
+# node of the cluster has the package: the shared "abr" of backup servers of earlier versions, and each backup server's
+# own, abr-<id>. /etc/pve/storage.cfg is the whole cluster's, and PVE on a node without the storage plugin
+# warns "unsupported type 'abr'" on every pvesm and pvesh command while the section is there. Limiting the storage to
+# some nodes does not change that, since the warning comes when the file is read, so the storage goes with the last node
+# that has the package. While another node has it, or may have it since it did not answer, the storage stays and this
+# node warns; the script names those nodes.
+#
+# Another node has the package when PVE there lists a storage of type "abr", which only a node with the plugin can. An
+# upgrade leaves the storages alone, and nothing here stops the removal.
+
+use strict;
+use warnings;
+
+use JSON::PP;
+use POSIX ();
+
+my $TYPE = 'abr';
+
+exit 0 if ($ARGV[0] // '') ne 'remove';
+
+sub note {
+    my ($message) = @_;
+    print STDERR "abr-pve-backup: $message\n";
+}
+
+# The answer of a GET through pvesh, a list, or undef when it fails or takes longer than 30 s, as for a node that does
+# not answer: pvesh reaches another node through that node's API.
+sub pvesh_list {
+    my ($path) = @_;
+
+    my $pid = open(my $fh, '-|') // return undef;
+    if (!$pid) {
+        open(STDERR, '>', '/dev/null');
+        exec('timeout', '30', 'pvesh', 'get', $path, '--output-format', 'json') or POSIX::_exit(127);
+    }
+    my $text = do { local $/; <$fh> };
+    close($fh) or return undef;
+    my $data = eval { JSON::PP->new->decode($text) };
+    return ref($data) eq 'ARRAY' ? $data : undef;
+}
+
+# The names of the storages of type abr in a list of storages.
+sub abr_storages {
+    my ($storages) = @_;
+    return sort map { $_->{storage} }
+        grep { ($_->{type} // '') eq $TYPE && ($_->{storage} // '') =~ m/^[a-z][a-z0-9_.-]*$/ } @$storages;
+}
+
+sub named {
+    my (@names) = @_;
+    return @names == 1 ? "the $names[0] storage" : 'the storages ' . join(', ', @names);
+}
+
+sub removals {
+    my (@names) = @_;
+    return join('; ', map { "pvesm remove $_" } @names);
+}
+
+sub nodes {
+    my (@names) = @_;
+    return (@names > 1 ? 'nodes ' : 'node ') . join(', ', @names);
+}
+
+my $storages = pvesh_list('/storage');
+my $members = $storages ? pvesh_list('/cluster/status') : undef;
+if (!$members) {
+    note("PVE's configuration could not be read, so its storages of type $TYPE stay in it. Once no node of the cluster "
+        . "has the package, remove each of them, which pvesm status lists, with: pvesm remove <name>");
+    exit 0;
+}
+my @ours = abr_storages($storages);
+exit 0 if !@ours;
+my $stay = @ours == 1 ? 'stays' : 'stay';
+
+my (@keeping, @silent);
+for my $node (grep { ($_->{type} // '') eq 'node' && !$_->{local} } @$members) {
+    my $name = $node->{name} // '';
+    my $listed = $node->{online} ? pvesh_list("/nodes/$name/storage") : undef;
+    if (!$listed) {
+        push @silent, $name;
+    } elsif (my @there = abr_storages($listed)) {
+        push @keeping, $name;
+    }
+}
+
+if (@keeping || @silent) {
+    my @why;
+    push @why, nodes(@keeping) . (@keeping > 1 ? ' still have' : ' still has') . ' the package' if @keeping;
+    push @why, nodes(@silent) . ' did not answer' if @silent;
+    my $then = @silent
+        ? 'Once no node has the package, remove ' . (@ours == 1 ? 'the storage' : 'them') . ' with: ' . removals(@ours)
+        : (@ours == 1 ? 'The storage goes' : 'They go') . ' when the package is removed from the last of them';
+    note(named(@ours) . " $stay in PVE's configuration, since " . join(' and ', @why) . ". PVE on this node warns "
+        . "\"unsupported type '$TYPE'\" while " . (@ours == 1 ? 'it stays' : 'they stay')
+        . ", unless the package is installed here again. $then");
+    exit 0;
+}
+
+for my $name (@ours) {
+    if (system('pvesm', 'remove', $name) == 0) {
+        note("removed the $name storage from PVE's configuration, since no other node of the cluster has the package");
+    } else {
+        note("removing the $name storage failed; remove it with: pvesm remove $name");
+    }
+}
+exit 0;

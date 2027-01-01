@@ -1,0 +1,183 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright © 2026 Norvitex OÜ (AltaStor.com)
+
+import type { Config } from "tailwindcss";
+import animate from "tailwindcss-animate";
+
+const config: Config = {
+  darkMode: "class",
+  content: ["./index.html", "./src/**/*.{ts,tsx}"],
+  theme: {
+    container: {
+      center: true,
+      padding: "2rem",
+      screens: { "2xl": "1400px" },
+    },
+    extend: {
+      colors: {
+        border: "hsl(var(--border) / <alpha-value>)",
+        input: "hsl(var(--input) / <alpha-value>)",
+        ring: "hsl(var(--ring) / <alpha-value>)",
+        background: "hsl(var(--background) / <alpha-value>)",
+        foreground: "hsl(var(--foreground) / <alpha-value>)",
+        primary: {
+          DEFAULT: "hsl(var(--primary) / <alpha-value>)",
+          foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
+        },
+        secondary: {
+          DEFAULT: "hsl(var(--secondary) / <alpha-value>)",
+          foreground: "hsl(var(--secondary-foreground) / <alpha-value>)",
+        },
+        destructive: {
+          DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
+          foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
+        },
+        muted: {
+          DEFAULT: "hsl(var(--muted) / <alpha-value>)",
+          foreground: "hsl(var(--muted-foreground) / <alpha-value>)",
+        },
+        accent: {
+          DEFAULT: "hsl(var(--accent) / <alpha-value>)",
+          foreground: "hsl(var(--accent-foreground) / <alpha-value>)",
+        },
+        popover: {
+          DEFAULT: "hsl(var(--popover) / <alpha-value>)",
+          foreground: "hsl(var(--popover-foreground) / <alpha-value>)",
+        },
+        card: {
+          DEFAULT: "hsl(var(--card) / <alpha-value>)",
+          foreground: "hsl(var(--card-foreground) / <alpha-value>)",
+        },
+        // Semantic status tokens
+        success: {
+          DEFAULT: "hsl(var(--success) / <alpha-value>)",
+          foreground: "hsl(var(--success-foreground) / <alpha-value>)",
+          subtle: "hsl(var(--success-subtle) / <alpha-value>)",
+          text: "hsl(var(--success-text) / <alpha-value>)",
+        },
+        online: "hsl(var(--online) / <alpha-value>)",
+        warning: {
+          DEFAULT: "hsl(var(--warning) / <alpha-value>)",
+          foreground: "hsl(var(--warning-foreground) / <alpha-value>)",
+          subtle: "hsl(var(--warning-subtle) / <alpha-value>)",
+          text: "hsl(var(--warning-text) / <alpha-value>)",
+        },
+        danger: {
+          DEFAULT: "hsl(var(--danger) / <alpha-value>)",
+          foreground: "hsl(var(--danger-foreground) / <alpha-value>)",
+          subtle: "hsl(var(--danger-subtle) / <alpha-value>)",
+          text: "hsl(var(--danger-text) / <alpha-value>)",
+        },
+        info: {
+          DEFAULT: "hsl(var(--info) / <alpha-value>)",
+          foreground: "hsl(var(--info-foreground) / <alpha-value>)",
+          subtle: "hsl(var(--info-subtle) / <alpha-value>)",
+          text: "hsl(var(--info-text) / <alpha-value>)",
+        },
+        immutable: {
+          DEFAULT: "hsl(var(--immutable) / <alpha-value>)",
+          foreground: "hsl(var(--immutable-foreground) / <alpha-value>)",
+          subtle: "hsl(var(--immutable-subtle) / <alpha-value>)",
+          text: "hsl(var(--immutable-text) / <alpha-value>)",
+        },
+      },
+      // "Chamfer, not round." The Keystone system is square-cornered; the cut
+      // corner (.chamfer*) is the only corner treatment. Every rounded-rectangle
+      // utility collapses to a sharp corner; `full` stays for true circles
+      // (status dots, avatars) and standard controls (switch/slider), which are
+      // not "corners."
+      borderRadius: {
+        none: "0px",
+        sm: "0px",
+        DEFAULT: "0px",
+        md: "0px",
+        lg: "0px",
+        xl: "0px",
+        "2xl": "0px",
+        "3xl": "0px",
+        full: "9999px",
+      },
+      fontFamily: {
+        // IBM Plex Sans — body copy, captions, supporting content.
+        sans: [
+          "IBM Plex Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "-apple-system",
+          "Segoe UI",
+          "sans-serif",
+        ],
+        // Chakra Petch — headings, subheadings, labels-of-record and numerals.
+        // Note: no Cyrillic coverage, so a future Ukrainian locale falls back to
+        // the body stack for headings.
+        display: [
+          "Chakra Petch",
+          "IBM Plex Sans",
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
+        // JetBrains Mono — data tokens (paths, IDs, sizes, CLI) and terminal
+        // surfaces only. It never sets a UI label.
+        mono: [
+          "JetBrains Mono",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "Consolas",
+          "monospace",
+        ],
+      },
+      // Depth is a hairline or the one raised surface — never a shadow. `pop`
+      // is the sole exception, and only for layers that genuinely float above
+      // the page (menus, dialogs, toasts).
+      boxShadow: {
+        pop: "var(--shadow-pop)",
+      },
+      // The brand's motion timings: .25s for colour, .3s for menus and arrows,
+      // .45s for art. `settle` is the draw/settle curve the website uses.
+      transitionTimingFunction: {
+        settle: "cubic-bezier(0.16, 1, 0.3, 1)",
+        brand: "cubic-bezier(0.2, 0.7, 0.2, 1)",
+      },
+      transitionDuration: {
+        250: "250ms",
+        450: "450ms",
+      },
+      keyframes: {
+        "accordion-down": {
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
+        },
+        "accordion-up": {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+        "fade-up": {
+          from: { opacity: "0", transform: "translateY(6px)" },
+          to: { opacity: "1", transform: "translateY(0)" },
+        },
+        // Streaming-backup motion: soft light bands flowing toward the write head.
+        "data-flow": {
+          from: { backgroundPosition: "0 0" },
+          to: { backgroundPosition: "34px 0" },
+        },
+        // The glowing leading edge ("write head") breathing at the progress front.
+        comet: {
+          "0%, 100%": { opacity: "0.5" },
+          "50%": { opacity: "1" },
+        },
+      },
+      animation: {
+        "accordion-down": "accordion-down 0.2s ease-out",
+        "accordion-up": "accordion-up 0.2s ease-out",
+        "fade-up": "fade-up 0.25s ease-out both",
+        "data-flow": "data-flow 1.1s linear infinite",
+        comet: "comet 1.2s ease-in-out infinite",
+      },
+    },
+  },
+  plugins: [animate],
+};
+
+export default config;

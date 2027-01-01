@@ -1,0 +1,788 @@
+{
+  "page": {
+    "title": "Restore",
+    "description": "Restore a whole machine from a restore point."
+  },
+  "actions": {
+    "continue": "Continue",
+    "startOver": "Start over",
+    "startAnother": "Start another restore"
+  },
+  "steps": {
+    "source": {
+      "label": "Select object to restore"
+    },
+    "point": {
+      "label": "Select restore point"
+    },
+    "recover": {
+      "label": "Restore"
+    }
+  },
+  "stepper": {
+    "aria": "Restore progress"
+  },
+  "tabs": {
+    "aria": "What to restore",
+    "vm": "Virtual machines",
+    "physicalHost": "Physical servers",
+    "disk": "Disks"
+  },
+  "noun": {
+    "vm": "VM",
+    "server": "server",
+    "disk": "disk"
+  },
+  "cta": {
+    "downloadSelected": "Download {{count}} selected",
+    "recoverSelected": "Restore {{count}} selected",
+    "bootFromBackup": "Boot from backup",
+    "recoverServer": "Restore server",
+    "exportDisk": "Export disk",
+    "restoreDisk": "Restore disk",
+    "startRestore": "Start restore"
+  },
+  "toast": {
+    "downloading_one": "Downloading {{count}} file",
+    "downloading_other": "Downloading {{count}} files",
+    "downloadingDesc": "Restored from {{name}} · {{id}}.",
+    "instantStarted": {
+      "title": "Instant restore started",
+      "desc": "Booting {{name}} directly off the backup…"
+    },
+    "unreachable": {
+      "title": "Couldn't reach the appliance"
+    },
+    "instantUnreachableDesc": "The instant restore was not started. Check the backend and try again.",
+    "restoreUnreachableDesc": "The restore was not started. Check the backend and try again.",
+    "refused": {
+      "title": "The appliance refused the restore",
+      "desc": "The restore point may have been pruned — pick another point and retry."
+    },
+    "started": {
+      "title": "Restore started",
+      "desc": "Restoring {{name}}. Watch it run live in Activity.",
+      "descFiles_one": "Restoring {{count}} file from {{name}}. Watch it run live in Activity.",
+      "descFiles_other": "Restoring {{count}} files from {{name}}. Watch it run live in Activity."
+    },
+    "insufficientSpace": {
+      "title": "Not enough datastore space",
+      "desc": "The target datastore doesn't have enough free space for this restore."
+    },
+    "originalVmGone": {
+      "title": "The original VM is gone",
+      "desc": "It was removed after this wizard loaded, so there's nothing left to restore in place. Start over to restore it as a new VM instead."
+    }
+  },
+  "confirm": {
+    "host": {
+      "title": "Restore {{name}} to bare metal?",
+      "confirmLabel": "Restore {{name}}"
+    },
+    "disk": {
+      "title": "Overwrite {{name}}?",
+      "confirmLabel": "Overwrite {{name}}"
+    }
+  },
+  "points_one": "{{count}} point",
+  "points_other": "{{count}} points",
+  "lastBackup": "Last backup {{time}}",
+  "filesSelected_one": "{{count}} file selected",
+  "filesSelected_other": "{{count}} files selected",
+  "chooseVm": {
+    "title": "Select the VM you would like to restore",
+    "subtitle": "Select any protected machine. The list of restore points will be shown next.",
+    "searchPlaceholder": "Search by name or OS…",
+    "searchAria": "Search protected VMs",
+    "noMatch": {
+      "title": "No machines match that search",
+      "desc": "Try a different name, OS, IP address or tag."
+    },
+    "empty": {
+      "desc": "Run a backup job first — protected VMs with restore points will appear here, ready to restore."
+    },
+    "unknownEnv": "Unknown env",
+    "sourceRemoved": "Source removed",
+    "sourceRemovedTip": "This VM is no longer in the inventory. Its restore points restore to a new location.",
+    "removedFrom": "Backed up from {{env}}"
+  },
+  "chooseHost": {
+    "title": "Select the server you would like to restore",
+    "subtitle": "Select any protected physical server. The list of restore points will be shown next.",
+    "searchPlaceholder": "Search by name or OS…",
+    "searchAria": "Search protected physical servers",
+    "noMatch": {
+      "title": "No servers match that search",
+      "desc": "Try a different name, OS, IP address or tag."
+    },
+    "empty": {
+      "desc": "Run a server or file backup job first — protected servers with restore points will appear here, ready to restore."
+    },
+    "agentLabel": "agent {{status}}"
+  },
+  "chooseDisk": {
+    "title": "Select the disk you would like to restore",
+    "subtitle": "Select any protected disk — virtual or physical. The list of restore points will be shown next.",
+    "searchPlaceholder": "Search by disk, device, VM or server…",
+    "searchAria": "Search protected disks",
+    "noMatch": {
+      "title": "No disks match that search",
+      "desc": "Try a different disk, device, VM or server name."
+    },
+    "empty": {
+      "desc": "Run a disk backup job first — protected disks with restore points will appear here, ready to restore."
+    },
+    "ownerKind": {
+      "physicalServer": "physical server",
+      "vm": "VM"
+    },
+    "used": "{{size}} used"
+  },
+  "emptyPointsTitle": "No restore points yet",
+  "point": {
+    "title": "Pick a point in time to restore from",
+    "countFor_one": "{{count}} restore point for <1>{{name}}</1>.",
+    "countFor_other": "{{count}} restore points for <1>{{name}}</1>.",
+    "allUnreachable": "None can be selected while their repository is offline.",
+    "mostRecentSelected": "The most recent is selected for you.",
+    "unreachableCallout_one": "<1>{{count}} restore point</1> can't be reached — its repository is offline. The backups still exist, but can't be restored until the repository comes back online.",
+    "unreachableCallout_other": "<1>{{count}} restore points</1> can't be reached — their repository is offline. The backups still exist, but can't be restored until the repository comes back online.",
+    "blockedCallout_one": "<1>{{count}} restore point</1> failed a file health check or is not fully written, so it's visible here but cannot be restored.",
+    "blockedCallout_other": "<1>{{count}} restore points</1> failed a file health check or are not fully written, so they're visible here but cannot be restored.",
+    "empty": {
+      "title": "This {{noun}} has no restore points yet",
+      "desc": "Once a backup job protects this machine, restore points will line up here on a timeline."
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "full": "Full",
+    "incremental": "Incremental",
+    "badge": {
+      "bareMetal": "Bare-metal image",
+      "files": "Files",
+      "unavailable": "Unavailable"
+    },
+    "selected": "Selected",
+    "encrypted": "Encrypted",
+    "encryptedTip": "This backup's data is encrypted at rest",
+    "compression": "Compression level {{level}}",
+    "fromLogical": "from {{size}}",
+    "storedTitle": "{{logical}} of data stored as {{stored}}",
+    "offlineTip": "This restore point's repository is offline — it can't be read until the repository comes back online.",
+    "block": {
+      "corrupt": "This restore point failed its backup-file health check and is blocked from restore.",
+      "checking": "A health check is currently reading this restore point.",
+      "failed": "The backup files could not be written completely.",
+      "pending": "Backup files are still being written."
+    },
+    "health": {
+      "verified": "Verified",
+      "checking": "Checking",
+      "metadataUnverified": "Metadata unverified",
+      "metadataUnverifiedTitle": "This older manifest has no integrity checksum; its metadata could not be verified.",
+      "corrupt": "Corrupt — blocked",
+      "unavailable": "Check unavailable",
+      "notVerified": "Not verified"
+    }
+  },
+  "howToRecover": "How would you like to restore?",
+  "whereLand": "Choose location",
+  "review": {
+    "title": "Review and confirm"
+  },
+  "summary": {
+    "machine": "Machine",
+    "server": "Server",
+    "disk": "Disk",
+    "restorePoint": "Restore point",
+    "recoveryMode": "Restore mode",
+    "destination": "Destination",
+    "placement": "Placement",
+    "placementSub": "Datastore: {{datastore}}",
+    "placementSub_hyperv": "Storage: {{datastore}}",
+    "placementSub_proxmox": "Storage: {{datastore}}",
+    "placementSubMapped_one": "Datastore: {{datastore}}, and {{count}} other mapped",
+    "placementSubMapped_other": "Datastore: {{datastore}}, and {{count}} others mapped",
+    "placementSubMapped_hyperv_one": "Storage: {{datastore}}, and {{count}} other mapped",
+    "placementSubMapped_hyperv_other": "Storage: {{datastore}}, and {{count}} others mapped",
+    "placementSubMapped_proxmox_one": "Storage: {{datastore}}, and {{count}} other mapped",
+    "placementSubMapped_proxmox_other": "Storage: {{datastore}}, and {{count}} others mapped",
+    "powerState": "Power state",
+    "macAddresses": "MAC addresses",
+    "macKept": "Kept from the backup",
+    "macNew": "New",
+    "vtpm": "vTPM",
+    "vtpmNew": "New and empty",
+    "vtpmSub": "The backup holds no vTPM contents: BitLocker in the guest will ask for its recovery key."
+  },
+  "restorePointSub": "{{type}} · {{size}}",
+  "restorePointSubCopy": "{{type}} · {{size}} · a copy of {{source}}, made by {{job}}",
+  "mode": {
+    "subtitle": "Choose whether to bring back the whole machine or just a few files. You'll confirm before anything runs.",
+    "entireVm": {
+      "title": "Entire VM",
+      "desc": "Restore the full machine — every disk, exactly as it was at this point."
+    },
+    "fileLevel": {
+      "title": "File-level restore",
+      "desc": "Browse the snapshot and pull back just the files or folders you need."
+    },
+    "instant": {
+      "title": "Instant boot",
+      "desc": "Power the VM on directly off the backup in seconds — nothing is copied. Blocks stream in on demand; ideal for a quick check or DR failover."
+    },
+    "original": {
+      "title": "Original location",
+      "desc": "Restore the VM under its original name, host, and datastore. If the VM still exists, it will be overwritten in place once the restore process finishes writing.",
+      "desc_hyperv": "Restore the VM's disks into the VM itself, on its current host. It keeps its identity, network adapters and cluster role; its disks, processors and memory go back to the backup, and its adapters back to the virtual switches and VLANs the backup recorded.",
+      "desc_proxmox": "Restore over the VM itself, on its node. It keeps its VMID, MAC addresses and SMBIOS UUID; each disk goes back onto the storage the VM keeps it on now, and its configuration back to the one the backup recorded.",
+      "sourceRemoved": "Not available: the VM is no longer in the inventory, so there is nothing to restore over. Restore it to a new location.",
+      "overSsh": "Not available: on a host of the type VMware Standalone - SSH an existing VM cannot be replaced. Restore it to a new location as a new VM."
+    },
+    "newLocation": {
+      "title": "New location",
+      "desc": "Restore the VM as a copy to another host. Use this option for testing, side-by-side checks, or migration.",
+      "desc_proxmox": "Restore the VM as a new VM on a node of the cluster, with the cluster's next free VMID, new MAC addresses and a new SMBIOS UUID. Use this option for testing, side-by-side checks, or migration."
+    },
+    "instantCallout": "The guest boots on its own host straight from the repository over iSCSI — blocks fault in as it reads them, so it's running in seconds with no full copy. Writes land in a scratch overlay, so the backup itself is never touched. Discard it when you're done to release the disk.",
+    "targetEnv": "Target environment",
+    "targetPlaceholder": "Choose where to restore…",
+    "targetEnvFirst": "Pick the environment first: the host, datastores and networks below are its own.",
+    "noTargetEnvForRemoved": "No connected environment can take this VM. Add an environment of the platform it was backed up from, then come back.",
+    "crossPlatform": "Cross-platform restore",
+    "sub": {
+      "instant": "Runs off the backup over iSCSI — no copy",
+      "original": "Same name, host & datastore as the original",
+      "original_hyperv": "Same VM and host; its disks are replaced",
+      "original_proxmox": "Same VM, VMID and node; its disks are replaced",
+      "newLocation": "As a copy to a new location"
+    },
+    "dest": {
+      "fileLevel": "Original guest paths",
+      "instant": "{{name}} (instant)",
+      "selectTarget": "Select a target…",
+      "pickTarget": "Pick a target environment above",
+      "converted": "Converted {{from}} → {{to}}",
+      "bootsOn": "Boots on {{name}}'s host",
+      "blocked": "This appliance can’t restore onto a different hypervisor."
+    },
+    "originalOverwriteWarning": "This operation will overwrite the existing VM on its current host and datastore after all disks are restored. This action cannot be undone.",
+    "originalOverwriteWarning_hyperv": "This turns the VM off, sets it back to the processors and memory the backup recorded, and replaces its disks with the restored ones, deleting the current disk files once the VM points at the new ones. Its network adapters are connected back to the virtual switches and VLANs the backup recorded. A VM with checkpoints is refused, and so is a host that no longer has a switch the backup recorded: delete the checkpoints or recreate the switch first, or restore to a new location. This action cannot be undone.",
+    "originalOverwriteWarning_proxmox": "This turns the VM off and restores over it. PVE removes the VM's disks before it writes the restored ones, so a restore that fails leaves the VM without its disks until it is restored again from this point. A protected or locked VM is refused, and so is a VM that no longer has the name it had at the backup; a physical disk passed through to the VM is left as it is. This action cannot be undone.",
+    "originalOverwriteConfirmLabel": "Type <1>{{name}}</1> to confirm the overwrite",
+    "restoredVmName": "Restored VM name",
+    "restoredVmNameHint": "Leave blank to use <1>{{name}}</1>.",
+    "restoredVmNameError": {
+      "whitespace": "Can't start or end with a space.",
+      "tooLong": "Must be 80 characters or fewer.",
+      "forbiddenChars": "Can't contain / \\ : * ? \" < > or |.",
+      "nonAscii": "Use Latin letters, numbers, and standard keyboard symbols only — no Cyrillic or other non-Latin characters.",
+      "pveName": "Proxmox VE takes letters, digits and hyphens, in parts separated by dots, up to 63 characters.",
+      "duplicate": "A VM with this name already exists in the target environment. Choose another name."
+    },
+    "targetHost": "Target host",
+    "targetHost_proxmox": "Target node",
+    "targetHostAuto": "Automatic",
+    "targetHostAutoWithValue": "{{name}} (auto)",
+    "datastoreAuto": "Automatic — use the host's default",
+    "datastoreAutoWithValue": "{{name}} (auto)",
+    "datastoreFree": "{{free}} free",
+    "datastoreMap": "Datastore mapping",
+    "datastoreMap_hyperv": "Storage mapping",
+    "datastoreMap_proxmox": "Storage mapping",
+    "datastoreMapTarget": "Target datastore",
+    "datastoreMapTarget_hyperv": "Target storage location",
+    "datastoreMapTarget_proxmox": "Target storage",
+    "datastoreMapTargetPlaceholder": "Choose a datastore…",
+    "datastoreMapTargetPlaceholder_hyperv": "Choose a storage location…",
+    "datastoreMapTargetPlaceholder_proxmox": "Choose a storage…",
+    "datastoreMapUnknownSource": "Datastore not recorded",
+    "datastoreMapUnknownSource_hyperv": "Storage location not recorded",
+    "datastoreMapUnknownSource_proxmox": "Storage not recorded",
+    "datastoreMapNone": "This restore point records no disks to place.",
+    "datastoreMapDisks_one": "{{count}} disk",
+    "datastoreMapDisks_other": "{{count}} disks",
+    "datastoreMapNeeds": "needs {{size}}",
+    "datastoreMapNeedsUnknown": "size not recorded",
+    "datastoreMapFreeUnknown": "unknown free space",
+    "datastoreMapCombined": "{{count}} source datastores land on {{datastore}}: {{required}} together, {{free}} free.",
+    "datastoreMapCombined_hyperv": "{{count}} source storage locations land on {{datastore}}: {{required}} together, {{free}} free.",
+    "datastoreMapCombined_proxmox": "{{count}} source storages land on {{datastore}}: {{required}} together, {{free}} free.",
+    "datastoreMapHostNone": "The selected host mounts no datastores. Pick another host, or rescan the inventory.",
+    "datastoreMapHostNone_hyperv": "The selected host reports no storage locations. Pick another host, or rescan the inventory.",
+    "datastoreMapHostNone_proxmox": "The selected node has no storage for VM disks. Pick another node, or rescan the inventory.",
+    "datastoreMapHint": "Each datastore the VM's disks live on is restored to the target you pick for it. The list shows only datastores the selected host mounts; a same-named one is chosen automatically. A thin disk is measured by what the backup holds, a thick one by its provisioned size.",
+    "datastoreMapHint_hyperv": "Each drive, Cluster Shared Volume or SMB share the VM's disks live on is restored to the location you pick for it, into a folder named after the VM. The list shows only the storage the selected host reports; a same-named one is chosen automatically. A dynamic disk is measured by what the backup holds, a fixed one by its size. The host checks the space again before anything is written.",
+    "datastoreMapHint_proxmox": "Each storage the VM's disks were backed up from is restored to the storage you pick for it; a same-named one is chosen automatically. The list shows only the storages that hold VM disks on the selected node. PVE writes each disk onto a new volume there, on any storage type, and the restore checks every storage on the node before anything is written.",
+    "datastoreMapUnmapped": "Pick a target datastore for {{name}}.",
+    "datastoreMapUnmapped_hyperv": "Pick a target storage location for {{name}}.",
+    "datastoreMapUnmapped_proxmox": "Pick a target storage for {{name}}.",
+    "datastoreMapInsufficient": "{{datastore}} does not have enough free space for the disks that land on it: {{required}} required, {{free}} free — {{short}} short.",
+    "networkMap": "Network mapping",
+    "networkMap_hyperv": "Virtual switch mapping",
+    "networkMap_proxmox": "Bridge mapping",
+    "networkMapSource": "Source network",
+    "networkMapSource_hyperv": "Source switch",
+    "networkMapSource_proxmox": "Source bridge",
+    "networkMapMac": "MAC {{mac}}",
+    "networkMapTarget": "Target network",
+    "networkMapTarget_hyperv": "Target virtual switch",
+    "networkMapTarget_proxmox": "Target bridge",
+    "networkMapTargetPlaceholder": "Choose a network…",
+    "networkMapTargetPlaceholder_hyperv": "Choose a virtual switch…",
+    "networkMapTargetPlaceholder_proxmox": "Choose a bridge…",
+    "networkMapNone": "This VM has no network adapters to map.",
+    "networkMapHostNone": "No virtual switches were discovered on the selected host. Pick another host, or rescan the inventory.",
+    "networkMapHostNone_proxmox": "No bridges were discovered on the selected node. Pick another node, or rescan the inventory.",
+    "networkMapEnvNone": "No virtual switches were discovered in this environment. Rescan the inventory and try again.",
+    "networkMapEnvNone_proxmox": "No bridges were discovered in this cluster. Rescan the inventory and try again.",
+    "networkMapHint": "Source networks come from the VM's own network adapters; the target list shows only the virtual switches on the selected host, and a same-named one is auto-selected — pick another from the list if needed.",
+    "networkMapHint_hyperv": "Each network adapter is connected to the virtual switch you pick for it on the target host; a switch with the same name is selected automatically. The host is checked for every switch before anything is written.",
+    "networkMapHint_proxmox": "Each network adapter is connected to the bridge you pick for it on the target node; a bridge with the same name is selected automatically. The node is checked for every bridge before anything is written.",
+    "networkMapIncomplete_one": "Choose a target network for {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_other": "Choose a target network for these adapters: {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_hyperv_one": "Choose a target virtual switch for {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_hyperv_other": "Choose a target virtual switch for these adapters: {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_proxmox_one": "Choose a target bridge for {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
+    "networkMapIncomplete_proxmox_other": "Choose a target bridge for these adapters: {{adapters}} — the appliance takes the mapping all at once, not adapter by adapter.",
+    "powerOn": "Power on after restore",
+    "powerOnHint": "Start the VM as soon as the restore completes.",
+    "powerOnYes": "Powers on after restore",
+    "powerOnNo": "Stays powered off",
+    "keepMac": "Keep MAC addresses",
+    "keepMacHint": "The restored VM's adapters get the MAC addresses they had at backup time. Turn this on only when the original VM is gone or kept off this network: two VMs with one MAC address on a network break each other's connections.",
+    "keepMacChecking": "Checking whether this restore point can keep them…",
+    "keepMacUnavailable": "This restore point cannot keep its MAC addresses.",
+    "keepMacRunning": "{{vm}} is still running. If it is on the same network, the two VMs will break each other's connections.",
+    "macFromInventory": "Current address of the VM, not recorded in the backup",
+    "macFromPoint": "Recorded in the backup"
+  },
+  "bareMetal": {
+    "subtitle": "This is a full-server image — it comes back as one piece. You'll confirm before anything runs.",
+    "mode": {
+      "title": "Bare-metal restore",
+      "desc": "Boots restore media on the server, then restores every volume and the system state exactly as they were at this point."
+    },
+    "lockedDest": "A bare-metal image goes back to <1>{{name}}</1> — the original server, its original disks. Restoring it to different hardware isn't supported, so the destination is locked.",
+    "summarySub": "Every volume + system state",
+    "dest": {
+      "value": "Original server",
+      "sub": "Back onto {{name}}'s own disks"
+    },
+    "overwriteWarning": "This restores in place and <1>overwrites everything on</1> <2>{{name}}</2> — every volume and the system state are replaced by this restore point. You'll confirm before anything runs."
+  },
+  "files": {
+    "title": "Pick the files to restore",
+    "subtitle": "Browse the backed-up folders from <1>{{name}}</1> and tick what you need. They download straight from the backup — nothing on the server changes.",
+    "dest": {
+      "value": "Downloaded to you",
+      "sub": "The server is left untouched"
+    }
+  },
+  "disk": {
+    "title": "How would you like to restore this disk?",
+    "subtitle": "Put the disk back where it was, or export it as a file to attach elsewhere. You'll confirm before anything runs.",
+    "original": {
+      "title": "Restore in place",
+      "desc": "Writes the disk back to its original device on {{name}}. Fast, but the disk's current contents are overwritten."
+    },
+    "export": {
+      "title": "Export as a file",
+      "desc": "Materialize the disk as a virtual-disk file you can attach to any machine — safe for inspection or side-by-side restore."
+    },
+    "exportCallout": "The disk is reconstructed into a <1>{{format}}</1> file on the appliance — nothing on {{owner}} is touched. Download it when it's ready.",
+    "rawImage": "raw disk image",
+    "sub": {
+      "exportOnAppliance": "{{format}} on the appliance",
+      "overwrites": "Overwrites the original device"
+    },
+    "dest": {
+      "downloadable": "Downloadable file",
+      "on": "On {{name}}"
+    },
+    "overwriteWarning": "This overwrites <1>{{name}}</1> ({{device}}) on <2>{{owner}}</2> — the {{noun}}'s other disks are left alone, but this one's current contents are replaced. You'll confirm before anything runs."
+  },
+  "fileBrowser": {
+    "searchPlaceholder": "Search this snapshot…",
+    "searchAria": "Search files in restore point",
+    "folderPathAria": "Folder path",
+    "selectAllAria": "Select all visible files",
+    "resultsFor": "Results for “{{query}}”",
+    "name": "Name",
+    "modified": "Modified",
+    "size": "Size",
+    "loading": "Opening the backup…",
+    "error": {
+      "title": "Couldn't read this folder",
+      "desc": "The backup may still be mounting — try again."
+    },
+    "noMatch": {
+      "title": "Nothing matches that search",
+      "desc": "Try a different file or folder name."
+    },
+    "empty": {
+      "title": "This folder is empty"
+    },
+    "selectFile": "Select {{name}}",
+    "downloadFile": "Download {{name}}"
+  },
+  "conversion": {
+    "title": "Cross-platform conversion",
+    "subtitle": "{{name}} runs a different hypervisor than this VM. SYS-PROTECT converts the disk and adapts the guest so it boots there.",
+    "noFormatChange": "No format change",
+    "firmware": "Firmware",
+    "bootConfidence": "Boot confidence",
+    "guestAdaptation": "Guest adaptation",
+    "planLabel": "Conversion plan",
+    "noCaveats": "No special caveats — the guest should boot on {{platform}} with its drivers adapted automatically.",
+    "confidence": {
+      "high": "High confidence",
+      "medium": "Medium confidence",
+      "low": "Low confidence"
+    },
+    "blocked": {
+      "title": "This target can’t receive the copy",
+      "body": "Moving this VM from {{from}} to {{to}} means converting its disks and adapting the guest, which this appliance can’t do. Pick a target running {{from}}.",
+      "notBuilt": "Not built yet",
+      "unaffected": "The backup itself is untouched. It stays restorable in place, and onto any target running the same hypervisor as the original."
+    }
+  },
+  "instant": {
+    "title": "Instant restore",
+    "namedInstant": "{{name}} (instant)",
+    "fallbackName": "instant VM",
+    "toast": {
+      "discarded": {
+        "title": "Instant VM discarded",
+        "desc": "The on-demand disk was released."
+      },
+      "discardError": {
+        "title": "Couldn't discard the instant VM",
+        "desc": "The appliance refused the request."
+      }
+    },
+    "subtitle": {
+      "failed": "The instant restore couldn't start.",
+      "discarded": "\"{{name}}\" was discarded and the on-demand disk released.",
+      "running": "\"{{name}}\" is running directly off the backup.",
+      "booting": "Publishing the backup and powering \"{{name}}\" on…"
+    },
+    "runningCallout": "Blocks stream in on demand as the guest reads them; writes land in a scratch overlay, so the backup itself is never touched. Discard the VM when you're done to release the disk.",
+    "discardBtn": "Discard instant VM",
+    "status": {
+      "discarded": "Discarded",
+      "booting": "Booting"
+    }
+  },
+  "refusal": {
+    "pointUnavailable": {
+      "title": "This restore point can’t be read",
+      "desc": "The appliance has the point but won’t open it — it may be sealed, pruned, or on storage that is offline. Pick another point, or bring that storage back."
+    },
+    "pointMissing": {
+      "title": "This restore point is gone",
+      "desc": "The point, its copy in the repository, or its manifest is no longer there. Pick another point from the list — it may have been pruned since this wizard loaded."
+    },
+    "targetUnreachable": {
+      "title": "The target environment didn’t answer",
+      "desc": "The appliance is registered with this environment but can’t talk to it right now, so it can’t place the VM. Check the environment’s host and credentials, then retry."
+    },
+    "targetNotScanned": {
+      "title": "The target environment hasn’t been scanned",
+      "desc": "It has no discovered hosts, so there is nowhere to place the VM. Rescan it from Inventory, then start the restore again."
+    },
+    "targetMissing": {
+      "title": "That target environment is gone",
+      "desc": "The appliance no longer has the environment this wizard offered. Start over and pick a target from the current list."
+    },
+    "placementMissing": {
+      "title": "The chosen placement no longer exists",
+      "desc": "The host, datastore, or network picked in the wizard isn’t there any more. Go back a step and choose them again from the current list."
+    },
+    "nameTaken": {
+      "title": "That name is already taken",
+      "desc": "A VM called this already exists in the target environment. Choose another name and start the restore again."
+    },
+    "originalVmGone": {
+      "title": "The original VM is gone",
+      "desc": "It was removed after this wizard loaded, so there's nothing left to restore in place. Start over to restore it as a new VM instead."
+    },
+    "notEnoughSpace": {
+      "title": "Not enough datastore space",
+      "desc": "The target datastore doesn't have enough free space for this restore."
+    },
+    "unsupported": {
+      "title": "This restore isn’t supported",
+      "desc": "The mode or option the wizard asked for isn’t implemented on this appliance, so nothing was started. Try a different restore mode."
+    },
+    "rejected": {
+      "title": "The appliance refused the restore",
+      "desc": "It gave a reason this console has no sentence of its own for. Nothing was started."
+    },
+    "signedOut": {
+      "title": "Your session has ended",
+      "desc": "The appliance no longer accepts this session, so the restore was never attempted. Sign in again and retry."
+    },
+    "versionMismatch": {
+      "title": "Console and appliance versions don’t match",
+      "desc": "They speak different API versions, so the restore was not sent. Update the console or the appliance so both are on the same release."
+    },
+    "unreachable": {
+      "title": "Couldn't reach the appliance",
+      "desc": "The restore was not started. Check the backend and try again."
+    },
+    "noSession": {
+      "title": "The restore didn’t start",
+      "desc": "The appliance accepted the request but named no restore session, so nothing is running. Check Activity, then try again."
+    },
+    "encryptionKeyUnavailable": {
+      "title": "SYS-PROTECT has no key for this backup",
+      "desc": "The restore point is encrypted and no key could be resolved for it — the job that held it was deleted, or its key was replaced. Enter the key this backup was written with and start the restore again."
+    }
+  },
+  "encryptionKey": {
+    "title": "Encryption key",
+    "desc": "This restore point is encrypted. SYS-PROTECT will decrypt it with the key it holds for this backup.",
+    "requiredDesc": "SYS-PROTECT has no key for this restore point — the job that held it is gone, or its key was replaced. Enter the key this backup was written with.",
+    "useAnother": "Use a different key",
+    "label": "Key",
+    "placeholder": "The key this backup was written with",
+    "hint": "Leave this empty to use the key SYS-PROTECT already holds. A key entered here is used for this restore only — it isn't stored.",
+    "show": "Show key",
+    "hide": "Hide key"
+  },
+  "flr": {
+    "title": "File-level restore",
+    "titleVm": "Files of {{vm}}",
+    "pointOf": "Restore point of {{when}}",
+    "loading": "Loading the session…",
+    "closeSession": "Close session",
+    "idle_one": "Closes after {{count}} minute without a request",
+    "idle_other": "Closes after {{count}} minutes without a request",
+    "latest": "Closes at {{when}} at the latest",
+    "noKvm": "The server runs this session emulated, without KVM, so it is slower than usual.",
+    "mode": {
+      "title": "How to restore",
+      "explain": "Opens the restore point's file systems read-only on the server, so you can browse them and download files and folders without restoring the VM. It is ready in seconds from a local or SMB repository and takes longer from S3."
+    },
+    "open": {
+      "button": "Open restore point",
+      "failed": "The restore point could not be opened"
+    },
+    "state": {
+      "starting": "Opening",
+      "ready": "Open",
+      "closing": "Closing",
+      "ended": "Closed",
+      "failed": "Failed"
+    },
+    "stage": {
+      "disks": "Reading the disks",
+      "launch": "Starting",
+      "inspect": "Finding the file systems",
+      "mount": "Mounting the volumes"
+    },
+    "opening": {
+      "title": "Opening the restore point",
+      "hint": "This takes seconds from a local or SMB repository, and up to a few minutes from S3 or on a server without KVM."
+    },
+    "ended": {
+      "title": "The session has closed",
+      "desc": "The session is no longer open.",
+      "reopen": "Open the restore point again"
+    },
+    "failed": {
+      "title": "The restore point could not be opened",
+      "retry": "Try again",
+      "log": "Session log"
+    },
+    "notFound": {
+      "title": "No such session",
+      "desc": "The session does not exist, or it is another user's.",
+      "back": "Back to Restore"
+    },
+    "volumes": {
+      "drives": "Drives",
+      "mounts": "Mount points",
+      "other": "Other volumes"
+    },
+    "volumeState": {
+      "mounted": "Readable",
+      "locked": "Encrypted",
+      "unsupported": "Not supported",
+      "incomplete": "Incomplete",
+      "unreadable": "Unreadable"
+    },
+    "up": "Up",
+    "pathBar": "Path",
+    "col": {
+      "name": "Name",
+      "size": "Size",
+      "modified": "Modified",
+      "owner": "Owner",
+      "mode": "Mode",
+      "path": "Path"
+    },
+    "type": {
+      "file": "File",
+      "folder": "Folder",
+      "link": "Link",
+      "block": "Block device",
+      "char": "Character device",
+      "fifo": "Pipe",
+      "socket": "Socket",
+      "unknown": "Unknown"
+    },
+    "select": "Select {{name}}",
+    "selectShown": "Select the entries shown",
+    "sortWhole": "Load the whole folder to sort by this",
+    "linkNotFollowed": "A link: it is shown with its target and not followed",
+    "unreadableName": "This name is not valid UTF-8. It cannot be selected on its own; a download of its folder includes it.",
+    "loadingFolder": "Loading the folder…",
+    "emptyFolder": "This folder is empty.",
+    "shown": "{{shown}} of {{total}} entries",
+    "loadMore": "Load {{count}} more",
+    "search": {
+      "label": "Search below this folder",
+      "placeholder": "Search below {{folder}} by name or pattern, e.g. *.conf",
+      "caseSensitive": "Match case",
+      "run": "Search",
+      "clear": "Back to the folder",
+      "running": "Searching… The session waits for the search, at most a minute.",
+      "found_one": "{{count}} match",
+      "found_other": "{{count}} matches",
+      "searched_one": "searched {{count}} folder",
+      "searched_other": "searched {{count}} folders",
+      "truncatedResults": "The search stopped at its limit of results: search a narrower folder or pattern to see all matches.",
+      "truncatedTime": "The search stopped at its time limit: search a narrower folder or pattern to see all matches.",
+      "openFolder": "Open the folder"
+    },
+    "details": {
+      "open": "Details of {{name}}",
+      "loading": "Loading…",
+      "type": "Type",
+      "size": "Size",
+      "entries": "Entries",
+      "modified": "Modified",
+      "accessed": "Accessed",
+      "changed": "Changed",
+      "owner": "Owner (UID:GID)",
+      "mode": "Mode",
+      "link": "Link target",
+      "links": "Hard links",
+      "inode": "Inode",
+      "xattrs": "Extended attributes",
+      "acl": "ACL",
+      "aclDefault": "Default ACL",
+      "bytes_one": "{{count}} byte",
+      "bytes_other": "{{count}} bytes"
+    },
+    "selection": {
+      "count_one": "{{count}} item selected",
+      "count_other": "{{count}} items selected",
+      "counting": "Counting…",
+      "size": "{{files}} files, {{folders}} folders, {{bytes}}",
+      "sizeAtLeast": "At least {{files}} files, {{folders}} folders, {{bytes}}",
+      "clear": "Clear"
+    },
+    "download": {
+      "button": "Download",
+      "title_one": "Download {{count}} item",
+      "title_other": "Download {{count}} items",
+      "sizeUnknown": "The size is not counted yet.",
+      "format": "Archive format",
+      "tarKeeps": "tar.gz keeps owners, modes, times, extended attributes, ACLs and links.",
+      "zipKeeps": "zip keeps only times, and leaves links, devices and pipes out (the session log lists them).",
+      "advanced": "Compression…",
+      "compression": "zip compression",
+      "deflate": "Deflate",
+      "store": "Store, for files that do not compress",
+      "oneAtATime": "The download starts at once and streams to disk. While it runs, the session serves nothing else.",
+      "start": "Download",
+      "started": "Download of {{file}} started",
+      "failed": "The download could not start",
+      "notAllowed": "Your role allows browsing, not downloading."
+    },
+    "busy": {
+      "download": "Download of {{file}} by {{user}}: {{bytes}} so far",
+      "find": "A search by {{user}} is running",
+      "size": "{{user}} is counting a selection",
+      "anArchive": "an archive",
+      "someone": "another user",
+      "wait": "The session serves nothing else until the download ends; browsing picks up again then.",
+      "listWaits": "A download holds the session: this folder loads once it ends.",
+      "oneDownload": "A download is already running in this session"
+    },
+    "sessions": {
+      "button": "File-level sessions ({{count}})",
+      "title": "Open file-level sessions",
+      "desc": "Sessions that hold a restore point open. Each takes about 1 GiB of the server's memory; close the ones you no longer need.",
+      "loading": "Loading the sessions…",
+      "none": "No file-level sessions are open.",
+      "vm": "VM",
+      "point": "Restore point",
+      "owner": "Opened by",
+      "state": "State",
+      "opened": "Opened",
+      "closes": "Closes at the latest",
+      "open": "Open",
+      "close": "Close",
+      "closed": "The session of {{vm}} is closed",
+      "closeFailed": "The session could not be closed"
+    },
+    "toAgent": {
+      "button": "Restore to machine",
+      "title_one": "Restore {{count}} item to a machine",
+      "title_other": "Restore {{count}} items to a machine",
+      "machine": "Machine",
+      "sameMachine": "the backed-up machine",
+      "offline": "This machine's agent is not reporting: the restore starts when it is back, and fails after 15 minutes without it.",
+      "where": "Where the files go",
+      "folder": "Into a folder",
+      "folderHint": "Each file keeps its drive and folders below it: D:\\Restore\\C\\Users\\…",
+      "original": "Where they were",
+      "originalHint": "Each file goes back to its own place on the machine.",
+      "folderInvalid": "Enter a folder on one of the machine's drives, such as D:\\Restore, without .. and not a share.",
+      "overwrite": "Replace files that are there",
+      "overwriteOn": "A file of the same name is replaced by the one from the backup.",
+      "overwriteOff": "A file of the same name is left as it is; the restore names it.",
+      "replaceWarning": "Files on the machine are overwritten with their state from the backup. This cannot be undone.",
+      "start": "Restore",
+      "started": "Restore to {{name}} started",
+      "startedText": "The agent of {{name}} fetches the files and writes them; Activity shows how far it is and what it could not write.",
+      "follow": "Follow in Activity",
+      "failed": "The restore could not start",
+      "folderHintPosix": "Each file keeps its folders below it: /restore/var/www/…",
+      "folderInvalidPosix": "Enter a full path, such as /restore, without “..”.",
+      "offlineWeb": "The last connection to this web server failed. Check it under Inventory first.",
+      "startedTextWeb": "This server writes the files to {{name}}; Activity shows how far it is and what it could not write."
+    }
+  },
+  "source": {
+    "label": "What to restore",
+    "vms": "Virtual machines",
+    "agents": "Machines and web servers"
+  },
+  "agent": {
+    "machines": "Machines and web servers",
+    "machinesDesc": "Backed up file by file, through the SYS-PROTECT agent or over SFTP and FTP.",
+    "loading": "Loading machines…",
+    "noMachines": "No machine and no web server yet",
+    "noMachinesDesc": "Install the backup agent on a Windows or Linux machine, or add a web server, under Inventory.",
+    "toInventory": "Go to Inventory",
+    "windows": "Windows",
+    "online": "online",
+    "offline": "offline",
+    "backupsOf": "Backups of {{name}}",
+    "backupsDesc": "Open a backup to browse its files, download them or write them back to a machine.",
+    "loadingBackups": "Loading backups…",
+    "noBackups": "No backup of this machine yet",
+    "noBackupsDesc": "Create a file backup for it; each run it keeps is a backup to restore from.",
+    "createJob": "Create a file backup",
+    "unknownTime": "Unknown time",
+    "newest": "newest",
+    "browse": "Browse files",
+    "notAllowed": "Your role does not allow browsing backups.",
+    "chainBroken": "A backup this one builds on is missing from the repository, so it can't be opened."
+  }
+}

@@ -1,0 +1,648 @@
+{
+  "page": {
+    "title": "Repositorys",
+    "description": "Wo Ihre Backups liegen."
+  },
+  "kpi": {
+    "totalCapacity": "Gesamtkapazität",
+    "totalCapacityHint_one": "Über {{count}} Repository",
+    "totalCapacityHint_other": "Über {{count}} Repositorys",
+    "totalCapacityVolumesHint_one": "{{count}} Repository auf {{volumes}} Volume(s)",
+    "totalCapacityVolumesHint_other": "{{count}} Repositorys auf {{volumes}} Volume(s), jedes einmal gezählt",
+    "used": "Belegte Kapazität",
+    "usedHint": "{{pct}} % der Gesamtmenge"
+  },
+  "health": {
+    "title": "Speicherzustand",
+    "reclaimable": "Rückgewinnbar",
+    "reclaimableHint": "ausstehende Garbage Collection",
+    "inMaintenance": "In Wartung",
+    "integrityIssues": "Integritätsprobleme"
+  },
+  "empty": {
+    "title": "Noch keine Repositorys",
+    "description": "Richten Sie SYS-PROTECT auf Speicher aus, den Sie bereits besitzen."
+  },
+  "type": {
+    "hardenedImmutable": {
+      "label": "Hardened Linux · unveränderlich",
+      "short": "Hardened-Repository"
+    },
+    "objectLockS3": {
+      "label": "S3 Object Lock",
+      "short": "Objektspeicher"
+    },
+    "nfs": {
+      "label": "NFS-Freigabe",
+      "short": "NFS-Freigabe"
+    },
+    "smb": {
+      "label": "SMB-/CIFS-Freigabe",
+      "short": "SMB-/CIFS-Freigabe"
+    },
+    "local": {
+      "label": "Lokaler Speicher",
+      "short": "Lokaler Speicher"
+    }
+  },
+  "status": {
+    "healthy": "Fehlerfrei",
+    "warning": "Warnung",
+    "critical": "Kritisch",
+    "unavailable": "Nicht verfügbar"
+  },
+  "integrity": {
+    "verified": {
+      "label": "Verifiziert",
+      "blurb": "Alle Chunks per Prüfsumme gegen das Manifest verifiziert."
+    },
+    "scanning": {
+      "label": "Wird geprüft",
+      "blurb": "Gespeicherte Chunks werden neu gehasht und mit dem Index abgeglichen."
+    },
+    "issues": {
+      "label": "Probleme gefunden",
+      "blurb": "Einige Chunks haben die Verifizierung nicht bestanden — ein erneuter Scan oder eine Reparatur wird empfohlen."
+    },
+    "never": {
+      "label": "Nie geprüft",
+      "blurb": "Für dieses Repository wurde noch keine Integritätsprüfung durchgeführt."
+    }
+  },
+  "immutability": {
+    "summary": "{{mode}}-Sperre · {{days}}",
+    "mode": {
+      "governance": "Governance",
+      "compliance": "Compliance"
+    },
+    "currentLabel": "Aktuell",
+    "validate": "Gegen den Bucket validieren",
+    "validating": "Wird validiert…",
+    "validateHint": "Schreibt ein gesperrtes Testobjekt, liest dessen Aufbewahrung zurück und versucht, es zu löschen — die einzige Möglichkeit festzustellen, ob der Bucket das hier Konfigurierte wirklich durchsetzt.",
+    "validateDirtyHint": "Validiert die GESPEICHERTE Einstellung, nicht die Änderung oben. Speichern Sie zuerst, um die neue zu prüfen.",
+    "change": {
+      "unchanged": "",
+      "enabled_zero": "Ab jetzt geschriebene Backups werden gesperrt. Hier ist noch nichts gespeichert, es bleibt also nichts zurück.",
+      "enabled_one": "Ab jetzt geschriebene Backups werden gesperrt. Der bereits gespeicherte {{count}} Wiederherstellungspunkt wurde ohne Sperre geschrieben und bleibt löschbar, bis Sie die Unveränderlichkeit unten darauf anwenden.",
+      "enabled_other": "Ab jetzt geschriebene Backups werden gesperrt. Die bereits gespeicherten {{count}} Wiederherstellungspunkte wurden ohne Sperre geschrieben und bleiben löschbar, bis Sie die Unveränderlichkeit unten darauf anwenden.",
+      "strengthened_zero": "Die strengere Einstellung — ein längerer Zeitraum, ein strikterer Modus oder beides — gilt für ab jetzt geschriebene Backups.",
+      "strengthened_one": "Die strengere Einstellung — ein längerer Zeitraum, ein strikterer Modus oder beides — gilt für ab jetzt geschriebene Backups. Der bereits gespeicherte {{count}} Wiederherstellungspunkt behält die Sperre, mit der er geschrieben wurde: Eine geschriebene Sperre wird durch eine Einstellungsänderung nie verlängert oder verschärft. Wenden Sie die Unveränderlichkeit unten an, um ihn der neuen zu unterstellen.",
+      "strengthened_other": "Die strengere Einstellung — ein längerer Zeitraum, ein strikterer Modus oder beides — gilt für ab jetzt geschriebene Backups. Die bereits gespeicherten {{count}} Wiederherstellungspunkte behalten die Sperren, mit denen sie geschrieben wurden: Eine geschriebene Sperre wird durch eine Einstellungsänderung nie verlängert oder verschärft. Wenden Sie die Unveränderlichkeit unten an, um sie der neuen zu unterstellen.",
+      "relaxed": "Dies betrifft nur ab jetzt geschriebene Backups. Bereits geschriebene Object-Lock-Aufbewahrung kann niemals verkürzt oder entfernt werden; alles bereits Gespeicherte bleibt für seinen vollen ursprünglichen Zeitraum gesperrt.",
+      "disabled": "Ab jetzt geschriebene Backups werden NICHT gesperrt und können gelöscht oder überschrieben werden. Was bereits unter einer Sperre geschrieben wurde, bleibt bis zu deren Ablauf gesperrt."
+    },
+    "effect": {
+      "title": "Was das bewirkt",
+      "limitationsTitle": "Was davon nicht erfasst wird",
+      "warningsTitle": "Konflikte mit den hier schreibenden Jobs",
+      "existingProtected_one": "{{count}} gespeicherter Wiederherstellungspunkt unterliegt der aktuellen Konfiguration.",
+      "existingProtected_other": "{{count}} gespeicherte Wiederherstellungspunkte unterliegen der aktuellen Konfiguration.",
+      "existingUnprotected_one": "{{count}} gespeicherter Wiederherstellungspunkt wird von der aktuellen Konfiguration nicht erfasst.",
+      "existingUnprotected_other": "{{count}} gespeicherte Wiederherstellungspunkte werden von der aktuellen Konfiguration nicht erfasst."
+    },
+    "apply": {
+      "title": "Gespeicherte Backups",
+      "description_one": "Hier ist bereits {{count}} Wiederherstellungspunkt gespeichert. Die Änderung oben berührt ihn nie; dies unterstellt ihn der aktuellen Sperre, gerechnet ab jetzt statt ab dem Schreibzeitpunkt.",
+      "description_other": "Hier sind bereits {{count}} Wiederherstellungspunkte gespeichert. Die Änderung oben berührt sie nie; dies unterstellt sie der aktuellen Sperre, gerechnet ab jetzt statt ab dem Schreibzeitpunkt.",
+      "action": "Auf gespeicherte Backups anwenden",
+      "needsEnabled": "Aktivieren und speichern Sie die Unveränderlichkeit, bevor sie auf gespeicherte Backups angewendet werden kann.",
+      "needsSaved": "Speichern Sie die Änderung oben zuerst — angewendet wird die gespeicherte Einstellung des Repositories, nicht der Entwurf.",
+      "confirm_one": "Sperrt {{count}} gespeicherten Wiederherstellungspunkt im Modus {{mode}} für {{days}} Tage, gerechnet ab jetzt. Im Compliance-Modus kann das niemand rückgängig machen, und der Speicher wird bis zum Ablauf bezahlt.",
+      "confirm_other": "Sperrt {{count}} gespeicherte Wiederherstellungspunkte im Modus {{mode}} für {{days}} Tage, gerechnet ab jetzt. Im Compliance-Modus kann das niemand rückgängig machen, und der Speicher wird bis zum Ablauf bezahlt.",
+      "confirmAction": "Gespeicherte Backups sperren",
+      "toast": {
+        "done": "Gespeicherte Backups gesperrt",
+        "failed": "Gespeicherte Backups konnten nicht gesperrt werden"
+      }
+    },
+    "toast": {
+      "existingNotCovered": {
+        "title": "{{name}} mit aktivierter Unveränderlichkeit erstellt",
+        "description_one": "{{count}} bereits in diesem Bucket vorhandenes Backup wurde ohne Sperre geschrieben und ist nicht erfasst. Wenden Sie die Unveränderlichkeit über die Repository-Einstellungen darauf an.",
+        "description_other": "{{count}} bereits in diesem Bucket vorhandene Backups wurden ohne Sperre geschrieben und sind nicht erfasst. Wenden Sie die Unveränderlichkeit über die Repository-Einstellungen darauf an."
+      }
+    }
+  },
+  "validation": {
+    "passedChecks_one": "{{count}} Prüfung bestanden",
+    "passedChecks_other": "{{count}} Prüfungen bestanden",
+    "check": {
+      "unknown": "{{name}}",
+      "bucket": "Bucket",
+      "region": "Region",
+      "endpoint_url": "Endpunkt-URL",
+      "endpoint_reachable": "Endpunkt erreichbar",
+      "connectivity": "Bucket-Zugriff",
+      "object_lock": "Object Lock am Bucket",
+      "versioning": "Bucket-Versionierung",
+      "immutability": "Unveränderlichkeit",
+      "immutability_mode": "Sperrmodus",
+      "retention_period": "Aufbewahrungsdauer",
+      "write_retention": "Gesperrter Schreibvorgang",
+      "retention_readback": "Aufbewahrung zurückgelesen",
+      "worm_enforcement": "Löschen verweigert",
+      "block_consistency": "Backup-Integrität",
+      "session_lock": "Gesperrte Sitzungen",
+      "exists": "Ordner vorhanden",
+      "is_directory": "Ist ein Ordner",
+      "readable": "Für die Appliance lesbar",
+      "writable": "Für die Appliance beschreibbar",
+      "permissions": "Ordnerberechtigungen",
+      "filesystem_probe": "Testschreibvorgang",
+      "storage_location_consistency": "Gleicher Speicher wie erfasst",
+      "format": "Pfadformat",
+      "dns": "Servername auflösbar",
+      "mounted": "Freigabe eingehängt"
+    }
+  },
+  "compression": {
+    "none": {
+      "label": "Keine",
+      "hint": "Schnellste Schreibvorgänge, keine Platzersparnis"
+    },
+    "optimal": {
+      "label": "Optimal",
+      "hint": "Ausgewogenes Verhältnis und CPU-Last (empfohlen)"
+    },
+    "high": {
+      "label": "Hoch",
+      "hint": "Maximales Verhältnis, höhere CPU-Last"
+    }
+  },
+  "actions": {
+    "manage": "{{name}} verwalten",
+    "editSettings": "Einstellungen bearbeiten",
+    "setDefault": "Als Standard festlegen",
+    "scanning": "Wird geprüft…",
+    "rescan": "Integrität erneut prüfen / verifizieren",
+    "verify": "Repository überprüfen",
+    "verifying": "Wird überprüft…",
+    "exitMaintenance": "Wartung beenden",
+    "enterMaintenance": "Wartung starten",
+    "delete": "Repository löschen",
+    "rebuild": "Aus Repository wiederherstellen…"
+  },
+  "toast": {
+    "rescanStarted": {
+      "title": "Integritätsprüfung gestartet…",
+      "description": "Jeder Chunk in {{name}} wird erneut gegen sein Manifest verifiziert."
+    },
+    "rescanFailed": {
+      "title": "Integritätsprüfung konnte nicht gestartet werden",
+      "description": "{{name}} konnte nicht geprüft werden. Versuchen Sie es gleich erneut."
+    },
+    "verifyOk": {
+      "title": "{{name}} überprüft"
+    },
+    "verifyFailed": {
+      "title": "{{name}} hat die Validierung nicht bestanden"
+    },
+    "defaultSet": {
+      "title": "{{name}} ist das Standard-Repository",
+      "description": "Neue Backup-Jobs sichern hierhin, sofern Sie kein anderes Repository wählen."
+    },
+    "defaultFailed": {
+      "title": "{{name}} konnte nicht als Standard-Repository festgelegt werden"
+    },
+    "maintenanceOn": {
+      "title": "Wartungsmodus aktiv",
+      "description": "{{name}} ist schreibgeschützt und Jobs sind pausiert, während Sie es warten."
+    },
+    "maintenanceOff": {
+      "title": "Wartungsmodus deaktiviert",
+      "description": "{{name}} ist wieder online und nimmt Backups an."
+    },
+    "maintenanceFailed": {
+      "title": "Wartungsmodus konnte nicht geändert werden",
+      "description": "Der Wartungsstatus von {{name}} wurde nicht aktualisiert. Versuchen Sie es erneut."
+    },
+    "rescanDone": {
+      "title": "{{name}} geprüft"
+    }
+  },
+  "card": {
+    "openDetails": "Details zu {{name}} öffnen",
+    "importedSubtitle": "Importierte Backups · schreibgeschützt",
+    "threatLockedTitle": "Durch Bedrohungsreaktion versiegelt — hält Wiederherstellungspunkte für {{names}}",
+    "threatLocked": "Bedrohungsgesperrt",
+    "sessionsLocked": "Sitzungen gesperrt",
+    "sessionsNotLocked": "Sitzungen nicht gesperrt",
+    "hostsAccount": "Hosts: {{account}}",
+    "lockBackground": "Noch nicht gesperrte Sitzungen und solche, deren Sperre fehlschlug, sperrt die Appliance im Hintergrund alle 15 Minuten.",
+    "maintenance": "Wartung",
+    "scanningIntegrity": "Integrität wird geprüft",
+    "verifying": "Wird überprüft",
+    "capacityOfFree": "von {{capacity}} · {{free}} frei",
+    "volumeOfFree": "belegt von {{capacity}} auf seinem Volume · {{free}} frei",
+    "backupData": "Sicherungen hier: {{size}}",
+    "elasticNote": "Elastischer Speicher · keine feste Kapazität",
+    "percentUsed": "{{pct}} % belegt",
+    "criticallyFull": " · kritisch voll",
+    "runningLow": " · wird knapp",
+    "metric": {
+      "restorePoints": "Wiederherstellungspunkte",
+      "jobsWritingHere": "Jobs, die hierhin schreiben"
+    }
+  },
+  "detail": {
+    "warningsTitle": "Erfordert Aufmerksamkeit",
+    "inMaintenance": "In Wartung · schreibgeschützt, Jobs pausiert",
+    "threatLockedTitle": "Bedrohungsgesperrt · durch Bedrohungsreaktion versiegelt",
+    "threatLockedBody": "Dieses Repository hält Wiederherstellungspunkte für {{names}}, die derzeit aktiv auf eine Bedrohung untersucht werden. Alle unveränderlichen Punkte hier bleiben geschützt. Die Versiegelung wird automatisch aufgehoben, sobald die Bedrohung eingedämmt oder verworfen ist.",
+    "storagePath": "Speicherpfad",
+    "mountPath": "Eingehängt unter",
+    "hypervShare": "Hyper-V-Freigabe",
+    "smbShare": "SMB-Freigabe",
+    "notShared": "Nicht freigegeben",
+    "hypervShareAccount": "als {{account}}",
+    "hypervShareHostAccount": "Hosts als {{account}}",
+    "hypervShareNoAccount": "kein Konto · nur VMware-Jobs",
+    "sessionLock": {
+      "label": "Sicherungssitzungen",
+      "on": "Nach jeder Sicherung gesperrt",
+      "off": "Nicht gesperrt",
+      "locked": "Die Hosts öffnen die Freigabe als {{account}}; dieses Konto behält auf jeder Sicherung nur Lesen, sobald sie geschrieben ist, sodass ein kompromittierter Host die zuvor geschriebenen Sicherungen weder ändern noch löschen kann.",
+      "noAccount": "Hyper-V- und Proxmox-VE-Jobs können dieses Repository nicht nutzen: Es hat kein Konto, mit dem die Hosts die Freigabe öffnen. Geben Sie ihm eines unter Einstellungen bearbeiten.",
+      "notLockedSmb": "Die Hosts öffnen die Freigabe als {{account}}; dieses Konto darf jede Sicherung darin ändern und löschen. Ein Host-Konto unter Einstellungen bearbeiten sperrt jede Sitzung nach ihrer Sicherung.",
+      "notLockedShared": "Die Hosts öffnen die Freigabe als {{account}}; dieses Konto darf jede Sicherung darin ändern und löschen. „Sicherungssitzungen sperren“ unter Einstellungen bearbeiten sperrt jede Sitzung nach ihrer Sicherung.",
+      "countLocked": "{{count}} gesperrt",
+      "countPending": "{{count}} noch nicht gesperrt",
+      "countFailed": "{{count}} Sperre fehlgeschlagen",
+      "background": "die Appliance sperrt sie im Hintergrund alle 15 Minuten"
+    },
+    "immutability": "Unveränderlichkeit",
+    "immutabilityOff": "Aus — Backups bleiben löschbar",
+    "immutabilityConfiguredNote_zero": "Dies ist die konfigurierte Einstellung. Führen Sie „Repository überprüfen“ aus, um zu bestätigen, dass der Bucket sie wirklich durchsetzt.",
+    "immutabilityConfiguredNote_one": "Dies ist die konfigurierte Einstellung; sie gilt für ab jetzt geschriebene Backups. {{count}} bereits gespeicherter Wiederherstellungspunkt behält die Sperre, mit der er geschrieben wurde. Führen Sie „Repository überprüfen“ aus, um die Durchsetzung zu bestätigen.",
+    "immutabilityConfiguredNote_other": "Dies ist die konfigurierte Einstellung; sie gilt für ab jetzt geschriebene Backups. {{count}} bereits gespeicherte Wiederherstellungspunkte behalten die Sperre, mit der sie geschrieben wurden. Führen Sie „Repository überprüfen“ aus, um die Durchsetzung zu bestätigen.",
+    "immutabilityOffNote": "Hier geschriebene Backups können gelöscht oder überschrieben werden. Aktivieren Sie Object Lock unter „Einstellungen bearbeiten“.",
+    "validationTitle": "Validierung",
+    "shareAccount": "Freigabekonto",
+    "storageMode": "Speichermodus",
+    "directNoDedup": "Direkt (kein Dedup)",
+    "deduplicated": "Dedupliziert",
+    "shareOffline": "· Freigabe offline",
+    "capacity": "Kapazität",
+    "usedOfFree": "{{used}} von {{capacity}} · {{free}} frei",
+    "usedElastic": "{{used}} belegt",
+    "elasticNote": "Elastischer Speicher · keine feste Kapazität",
+    "lastScan": "Letzte Prüfung",
+    "lastScanHint": "Ein erneuter Scan gleicht die Wiederherstellungspunkte des Katalogs mit den Dateien im Repository ab und zählt Sicherungen darin, die der Katalog nicht kennt. Sicherungen und Wiederherstellungen brauchen keinen.",
+    "jobsWriting": "Jobs, die in dieses Repository schreiben",
+    "noJobsTarget": "Derzeit zielt kein Job auf dieses Repository.",
+    "footer": {
+      "rescan": "Erneut prüfen",
+      "maintenance": "Wartung"
+    },
+    "device": "Erreichbar über Gerät"
+  },
+  "add": {
+    "defaultName": "Neues Repository",
+    "toast": {
+      "failed": {
+        "title": "Repository konnte nicht hinzugefügt werden",
+        "description": "Die Appliance hat die Anfrage abgelehnt — prüfen Sie Pfad und Kapazität und versuchen Sie es erneut.",
+        "s3Description": "Die Appliance hat die Anfrage abgelehnt — prüfen Sie Bucket, Endpunkt und Zugriffsschlüssel und versuchen Sie es erneut."
+      },
+      "shareOffline": {
+        "title": "Repository hinzugefügt, aber die Freigabe ist offline",
+        "description": "{{name}} — {{path}} konnte nicht eingebunden werden. Prüfen Sie, ob der Host erreichbar ist, die Freigabe existiert und die Anmeldedaten korrekt sind."
+      },
+      "added": {
+        "title": "Repository hinzugefügt",
+        "smbDedup": "{{name}} — eingebunden, dedupliziert, bereit für Backups.",
+        "smbDirect": "{{name}} — eingebunden, direkt (kein Dedup), bereit für Backups.",
+        "ready": "{{name}} — {{size}} bereit für Backups.",
+        "readyElastic": "{{name}} — elastischer Speicher, bereit für Backups."
+      },
+      "notShared": {
+        "title": "{{name}} wurde hinzugefügt, ist aber nicht freigegeben"
+      },
+      "found": {
+        "title": "{{name}} enthält bereits Sicherungen",
+        "description": "{{count}} Sicherungssitzung(en) sind dort gespeichert. Registrieren Sie sie über „Aus Repository wiederherstellen“ im Menü."
+      }
+    },
+    "trigger": "Repository hinzufügen",
+    "title": "Repository hinzufügen",
+    "description": "Legen Sie die Einstellungen des Backup-Repositorys fest.",
+    "nameLabel": "Name",
+    "nameDefaultHint": "Bleibt das Feld leer, heißt es „{{name}}“.",
+    "typeLabel": "Typ",
+    "capacityLabel": "Kapazität",
+    "capacityUnit": "Kapazitätseinheit",
+    "sharePathLabel": "Freigabepfad (UNC)",
+    "pathLabel": "Pfad",
+    "mountPathLabel": "Auf dieser Appliance eingehängt unter",
+    "mountedByHandLabel": "Auf dieser Appliance bereits eingehängt",
+    "mountedByHandHint": "Ausgeschaltet hängt die Appliance die Freigabe selbst ein, auch nach einem Neustart. Nur einschalten, wenn Sie die Freigabe selbst eingehängt haben, etwa in /etc/fstab.",
+    "mountPathHint": "Der Ordner, unter dem Sie dieselbe Freigabe auf dieser Appliance eingehängt haben. Dort verwaltet sie die Manifeste, führt Ketten zusammen und prüft Sicherungen.",
+    "smbNotMounted": "Ist die Freigabe unter {{path}} eingehängt? Die Appliance erreicht die Freigabe nur über diesen Ordner; eine unerreichbare Freigabe oder ein fehlendes Einhängen erscheint als Ordner, den es nicht gibt.",
+    "sharedHint": "Diese Appliance gibt den Ordner eines lokalen Repositorys sofort per SMB frei, damit Hyper-V-Hosts dorthin sichern können.",
+    "mountPathRequired": "Geben Sie den Ordner ein, unter dem diese Appliance die Freigabe einhängt.",
+    "shareCredentials": "Freigabe-Anmeldedaten",
+    "username": "Benutzername",
+    "password": "Passwort",
+    "domainLabel": "Domäne / Arbeitsgruppe <1>(optional)</1>",
+    "credentialsNote": "Wird zum Einbinden der SMB-/CIFS-Freigabe verwendet. Das Passwort wird im Anmeldedaten-Tresor der Appliance gespeichert und nie wieder angezeigt.",
+    "storageMode": "Speichermodus",
+    "mode": {
+      "deduplicated": {
+        "title": "Dedupliziert",
+        "hint": "Auf der Freigabe zerteilt + komprimiert — spart Platz"
+      },
+      "direct": {
+        "title": "Direkt",
+        "hint": "Ganze Dateien, kein Dedup — weniger CPU, schnellere Wiederherstellungen"
+      }
+    },
+    "storageModeNote": "Deaktivieren Sie Dedup, wenn die Freigabe auf einer Dedup-Appliance/NAS liegt oder wenn schnellere Wiederherstellungen und geringere CPU-Last wichtiger sind als Platz.",
+    "adding": "Wird hinzugefügt…",
+    "checking": "Die Appliance prüft das Repository. Auf einem langsamen Server oder mit Host-Konto kann das einige Minuten dauern.",
+    "blocker": {
+      "name": "Korrigieren Sie den Namen, um das Repository hinzuzufügen.",
+      "s3Location": "Geben Sie Bucket und Region ein.",
+      "s3Keys": "Geben Sie den Zugriffsschlüssel und sein Geheimnis ein.",
+      "s3Endpoint": "Korrigieren Sie die Endpunkt-URL.",
+      "lockDays": "Korrigieren Sie die Aufbewahrungsdauer der Sperre.",
+      "unc": "Geben Sie den Freigabepfad als \\\\server\\freigabe ein.",
+      "accounts": "Vervollständigen Sie die Konten der Freigabe.",
+      "mountPath": "Geben Sie den Ordner ein, unter dem die Freigabe eingehängt ist."
+    },
+    "s3": {
+      "bucketLabel": "Bucket",
+      "bucketRequired": "Geben Sie einen Bucket-Namen ein.",
+      "regionLabel": "Region",
+      "regionRequired": "Geben Sie eine Region ein.",
+      "endpointLabel": "Endpunkt",
+      "endpointHint": "Nur für S3-kompatiblen Speicher — für AWS S3 leer lassen.",
+      "endpointInvalid": "Geben Sie eine vollständige http://- oder https://-URL ein.",
+      "prefixLabel": "Präfix",
+      "optional": "(optional)",
+      "accessKeyLabel": "Zugriffsschlüssel-ID",
+      "accessKeyRequired": "Geben Sie eine Zugriffsschlüssel-ID ein.",
+      "secretKeyLabel": "Geheimer Zugriffsschlüssel",
+      "secretKeyShow": "Geheimen Zugriffsschlüssel anzeigen",
+      "secretKeyHide": "Geheimen Zugriffsschlüssel verbergen",
+      "secretKeyRequired": "Geben Sie einen geheimen Zugriffsschlüssel ein.",
+      "verifyTlsLabel": "TLS-Zertifikat prüfen",
+      "verifyTlsAria": "TLS-Zertifikat des Endpunkts prüfen",
+      "immutability": {
+        "label": "Unveränderliche Backups (Object Lock)",
+        "hint": "Jedes hier geschriebene Backup wird für die Aufbewahrungsdauer im Bucket gesperrt und kann bis zum Ablauf weder gelöscht noch überschrieben werden — weder von dieser Appliance noch von jemandem, der ihre Zugangsdaten übernimmt.",
+        "aria": "Backups mit S3-Object-Lock-Aufbewahrung schreiben",
+        "modeLabel": "Sperrmodus",
+        "mode": {
+          "governance": "Governance",
+          "compliance": "Compliance"
+        },
+        "modeHint": {
+          "governance": "Ein Konto mit der Bypass-Berechtigung kann eine Sperre vorzeitig aufheben. Schützt vor einem kompromittierten Backup-Konto und lässt einer bewussten Administration einen Ausweg.",
+          "compliance": "Niemand kann eine Sperre vor Ablauf verkürzen oder aufheben — weder die Appliance noch der Konto-Root. Der Speicher wird bezahlt, bis die letzte Sperre abläuft."
+        },
+        "retentionLabel": "Sperren für (Tage)",
+        "retentionInvalid": "Geben Sie eine ganze Zahl von Tagen zwischen 1 und {{max}} ein.",
+        "existingNote": "Gilt für ab jetzt geschriebene Backups. Bereits im Bucket vorhandene Backups werden dadurch nicht gesperrt — unterstellen Sie sie nach der Erstellung über die Repository-Einstellungen."
+      },
+      "test": "Verbindung testen",
+      "testing": "Wird getestet…"
+    },
+    "smb": {
+      "test": "Verbindung testen",
+      "testing": "Wird getestet…"
+    },
+    "otherServer": {
+      "hint": "Nur hinzufügen, wenn jener Server diesen Speicherort nicht mehr nutzt, etwa weil diese Appliance ihn ersetzt.",
+      "add": "Trotzdem hinzufügen"
+    }
+  },
+  "delete": {
+    "toast": {
+      "deleted": {
+        "title": "Repository gelöscht",
+        "description": "{{name}} wurde entfernt: Keine neuen Sicherungen können es mehr nutzen. Sein Ordner oder Bucket blieb auf dem Speicher."
+      },
+      "failed": {
+        "title": "Repository konnte nicht gelöscht werden",
+        "description": "{{name}} konnte nicht entfernt werden. Versuchen Sie es gleich erneut."
+      }
+    },
+    "title": "{{name}} löschen?",
+    "description": "Das Repository wird aus dieser Appliance entfernt, gegebenenfalls ausgehängt und nicht mehr freigegeben, und kein Auftrag kann mehr darin speichern. Der Ordner oder Bucket selbst wird nicht gelöscht, und darin verbliebene Dateien bleiben erhalten. Das lässt sich nicht rückgängig machen, derselbe Speicher kann aber erneut hinzugefügt werden.",
+    "blockedDescription": "Dieses Repository kann noch nicht gelöscht werden:",
+    "jobsBlock_one": "<1>{{count}}</1> Job zielt noch auf dieses Repository — richten Sie ihn zuerst neu aus oder entfernen Sie ihn.",
+    "jobsBlock_other": "<1>{{count}}</1> Jobs zielen noch auf dieses Repository — richten Sie sie zuerst neu aus oder entfernen Sie sie.",
+    "backupsBlock_one": "In diesem Repository ist noch <1>{{count}}</1> Wiederherstellungspunkt gespeichert — löschen Sie ihn zuerst oder warten Sie, bis die Aufbewahrung ihn entfernt.",
+    "backupsBlock_other": "In diesem Repository sind noch <1>{{count}}</1> Wiederherstellungspunkte gespeichert — löschen Sie sie zuerst oder warten Sie, bis die Aufbewahrung sie entfernt.",
+    "typeToConfirm": "Geben Sie zur Bestätigung <1>{{name}}</1> ein",
+    "deleting": "Wird gelöscht…"
+  },
+  "edit": {
+    "toast": {
+      "saved": {
+        "title": "Repository-Einstellungen gespeichert",
+        "descriptionGeneric": "Die Einstellungen von {{name}} wurden aktualisiert."
+      },
+      "failed": {
+        "title": "Repository-Einstellungen konnten nicht gespeichert werden",
+        "description": "Die Änderungen an {{name}} wurden nicht angewendet. Versuchen Sie es gleich erneut."
+      }
+    },
+    "title": "Repository bearbeiten",
+    "description": {
+      "name": "Ändern Sie den Namen dieses Repositorys.",
+      "smb": "Ändern Sie den Namen dieses Repositorys, den Freigabepfad, über den die Hosts es erreichen, das Konto, mit dem sie die Freigabe öffnen, und sein Host-Konto.",
+      "sharedLocal": "Ändern Sie den Namen dieses Repositorys und ob seine Sicherungssitzungen gegen die Hosts gesperrt werden.",
+      "s3": "Ändern Sie den Namen dieses Repositorys und seine Object-Lock-Einstellung."
+    },
+    "saving": "Wird gespeichert…",
+    "saveSettings": "Einstellungen speichern",
+    "savedStaysOpen": "Gespeichert. Die hier bereits gespeicherten Wiederherstellungspunkte ({{count}}) sind nicht erfasst — stellen Sie sie unten unter die Sperre oder schließen Sie."
+  },
+  "protect": {
+    "label": "Sicherungssitzungen sperren",
+    "hint": "Die Hosts öffnen die Freigabe dieses Repositorys als {{account}}. Gesperrt behält dieses Konto auf jeder Sicherung nur Lesen, darf nur in die Sitzung einer laufenden Sicherung schreiben, und jede Sitzung wird gesperrt, sobald ihre Sicherung geschrieben ist.",
+    "turningOn": "Beim Speichern werden alle hier bereits gespeicherten Sitzungen gesperrt, und die Freigabe wird mit einer Probesitzung geprüft; eine Freigabe, die das nicht besteht, wird zurückgesetzt. Das Dateisystem des Ordners muss POSIX-ACLs unterstützen (ext4, XFS). Abgelehnt, solange eine Sicherung oder Wiederherstellung das Repository nutzt.",
+    "turningOff": "Nach dem Speichern darf {{account}} wieder jede Sicherung in diesem Repository ändern und löschen. Abgelehnt, solange eine Sicherung oder Wiederherstellung das Repository nutzt.",
+    "toast": {
+      "on": "{{name}}: Sicherungssitzungen sind gesperrt",
+      "off": "{{name}}: Sicherungssitzungen sind nicht mehr gesperrt",
+      "failed": "Die Sitzungssperre konnte nicht geändert werden"
+    }
+  },
+  "lockConfirm": {
+    "removeHost": {
+      "title": "Host-Konto entfernen?",
+      "description": "Die Hosts öffnen die Freigabe wieder als {{repoAccount}}, das jede ab jetzt geschriebene Sicherung ändern und löschen kann: Neue Sicherungssitzungen werden nicht mehr gesperrt. Bereits gesperrte Sitzungen bleiben gegen {{account}} gesperrt.",
+      "action": "Host-Konto entfernen"
+    },
+    "protectOn": {
+      "title": "Sicherungssitzungen sperren?",
+      "description": "{{account}} behält auf den hier gespeicherten Sicherungen nur Lesen, sodass ein kompromittierter Host sie nicht ändern oder löschen kann. Beim Speichern werden alle bereits gespeicherten Sitzungen gesperrt, und die Freigabe wird mit einer Probesitzung geprüft; bei einem großen Repository kann das einige Minuten dauern.",
+      "action": "Sitzungen sperren"
+    },
+    "protectOff": {
+      "title": "Sicherungssitzungen nicht mehr sperren?",
+      "description": "{{account}} kann dann wieder jede Sicherung in diesem Repository ändern und löschen, ebenso jeder, der einen Hyper-V-Host oder Proxmox-VE-Knoten übernimmt.",
+      "action": "Nicht mehr sperren"
+    }
+  },
+  "share": {
+    "label": "Freigabepfad (UNC)",
+    "optional": "(optional)",
+    "hint": "Der Pfad, über den jeder Hyper-V-Host dieses Repository erreicht. abr-vhdx-tool schreibt Hyper-V-Sicherungen vom Host aus darüber.",
+    "hintMounted": "\\\\server\\freigabe, optional mit einem Ordner der Freigabe dahinter. Die Appliance hängt sie selbst ein; Hyper-V-Hosts und Proxmox-VE-Knoten erreichen das Repository über denselben Pfad.",
+    "hintDevice": "\\\\nas\\freigabe, optional mit einem Ordner der Freigabe dahinter, so wie das Gerät sie in seinem Netzwerk erreicht: mit Name oder IP-Adresse.",
+    "uncRequired": "Geben Sie den UNC-Pfad der Freigabe ein: \\\\server\\freigabe.",
+    "uncInvalid": "Geben Sie einen UNC-Pfad ein: \\\\server\\freigabe, optional mit einem Ordner der Freigabe dahinter.",
+    "usernameLabel": "Repository-Konto",
+    "passwordLabel": "Passwort",
+    "passwordUnchanged": "Unverändert",
+    "passwordRequired": "Geben Sie das Passwort des Kontos ein.",
+    "accountHint": "Die Appliance öffnet die Freigabe mit diesem Konto, die Hosts ebenfalls, sofern unten kein Host-Konto angegeben ist. Die Freigabe muss als der Benutzer schreiben, unter dem die Appliance läuft (Sambas force user). Ohne Konto können nur VMware-Jobs die Freigabe nutzen.",
+    "accountHintMounted": "Die Appliance hängt die Freigabe mit diesem Konto ein, und die Hosts öffnen sie ebenfalls damit, sofern unten kein Host-Konto angegeben ist. Es braucht Schreibrechte. Der Server muss SMB 3 mit Verschlüsselung anbieten, sofern unten nicht SMB2 angekreuzt ist.",
+    "accountHintDevice": "Konto auf dem NAS oder Dateiserver, mit Schreibrechten. Damit Sicherungen nicht den Umweg über das Internet nehmen, erhalten gesicherte Windows-Rechner es für die Dauer einer Sicherung und schreiben selbst auf die Freigabe. Der Server muss SMB 3 mit Verschlüsselung anbieten, sofern unten nicht SMB2 angekreuzt ist.",
+    "accountRequired": "Geben Sie das Konto ein, mit dem die Appliance die Freigabe einhängt.",
+    "smb2": {
+      "label": "SMB2",
+      "hint": "Nur für ein altes NAS oder einen Dateiserver ohne SMB 3. Ausgeschaltet wird die Freigabe mit SMB 3 geöffnet, verschlüsselt.",
+      "warning": "SMB 2 ist nicht verschlüsselt: Die Sicherungen lassen sich im Netzwerk mitlesen. Nur in einem vertrauenswürdigen internen Netz verwenden, und nur wenn das Gerät kein SMB 3 kann."
+    },
+    "host": {
+      "label": "Host-Konto",
+      "hint": "Sperrt jede Sicherungssitzung gegen die Hosts, sobald ihre Sicherung geschrieben ist. Hyper-V-Hosts und Proxmox-VE-Knoten erhalten dann nur dieses Konto, das auf fertigen Sicherungen nur Lesen behält, während das Repository-Konto auf dieser Appliance bleibt. Geben Sie ihm die Freigabeberechtigung Ändern und Lesen, Ausführen auf dem Ordner.",
+      "usernameLabel": "Konto",
+      "remove": "Host-Konto entfernen",
+      "keep": "Host-Konto behalten",
+      "checkHint": "Beim Speichern prüft die Appliance mit beiden Konten auf der Freigabe, dass sich eine Sicherungssitzung öffnen, beschreiben und sperren lässt; eine Freigabe, die das nicht besteht, wird mit dem Grund abgelehnt.",
+      "removes": "Beim Speichern wird das Host-Konto {{account}} entfernt: Die Hosts erhalten wieder das Repository-Konto, und neue Sitzungen werden nicht gesperrt. Bereits gesperrte Sitzungen bleiben gesperrt.",
+      "problem": {
+        "hostPassword": "Geben Sie das Passwort des Host-Kontos ein.",
+        "hostNeedsAccount": "Ein Host-Konto braucht das Repository-Konto oben, mit seinem Passwort.",
+        "hostSameAccount": "Das Host-Konto muss ein anderes Konto als das Repository-Konto sein."
+      }
+    },
+    "device": {
+      "browse": "Durchsuchen",
+      "hint": "Steht das NAS oder der Dateiserver in einem Netzwerk, das dieser Server nicht erreicht, etwa weil er im Internet steht: Wählen Sie ein Windows-Gerät mit Agent in diesem Netzwerk. Es braucht keine offenen Ports.",
+      "hintChosen": "Der Server erreicht die Freigabe über {{name}}. Das Gerät muss eingeschaltet sein, wenn gesichert oder wiederhergestellt wird; am besten eignet sich eines, das immer läuft."
+    }
+  },
+  "default": {
+    "chip": "Standard",
+    "chipTitle": "Neue Backup-Jobs sichern hierhin, sofern Sie kein anderes Repository wählen"
+  },
+  "rebuild": {
+    "title": "Katalog aus {{name}} neu aufbauen",
+    "description": "Registriert die Sicherungssitzungen dieses Repositorys, die der Katalog nicht kennt, etwa nach Verlust der Datenbank. Zuerst prüfen: dabei wird nichts geändert.",
+    "configBackup": "Konfigurationssicherung des Repositorys verwenden",
+    "configBackupHint": "Stellt ihren Inhalt wieder her, einschließlich Schlüsseln und Zugangsdaten.",
+    "password": "Kennwort der Konfigurationssicherung",
+    "previousCopy": "Die vorherige statt der aktuellen Kopie verwenden",
+    "check": "Prüfen",
+    "run": "Neu aufbauen",
+    "checking": "Repository wird gelesen…",
+    "rebuilding": "Katalog wird neu aufgebaut…",
+    "wouldRegister": "Registriert würden {{points}} Wiederherstellungspunkt(e) in {{chains}} Kette(n) aus {{sessions}} Sitzungsordner(n); {{known}} bereits im Katalog.",
+    "registered": "{{points}} Wiederherstellungspunkt(e) in {{chains}} Kette(n) aus {{sessions}} Sitzungsordner(n) registriert; {{known}} bereits im Katalog.",
+    "fromConfigBackup": "{{count}} davon stammen aus der Konfigurationssicherung.",
+    "jobDefinitions": "Jobs erhalten ihre Einstellungen aus den Jobdefinitionen vom <1></1>.",
+    "states": "{{gfs}} Wiederherstellungspunkt(e) erhalten ihre GFS-Markierungen zurück, {{bin}} kommen wieder in den Papierkorb.",
+    "statesDone": "{{gfs}} Wiederherstellungspunkt(e) haben ihre GFS-Markierungen zurück, {{bin}} liegen wieder im Papierkorb.",
+    "broken": "{{missing}} Wiederherstellungspunkt(en) fehlt eine Datenträgersicherung, {{broken}} haben eine unterbrochene Kette.",
+    "configBackupThere": "Das Repository enthält eine Konfigurationssicherung. Mit ihrem Kennwort kommen auch Schlüssel und Zugangsdaten zurück.",
+    "configBackupForAdmin": "Das Repository enthält eine Konfigurationssicherung. Ein Administrator kann damit wiederherstellen, sodass auch Schlüssel und Zugangsdaten zurückkommen.",
+    "foreign": "{{count}} Sitzung(en) wurden vom Server {{server}} geschrieben und werden übersprungen.",
+    "adopt": "Dieser Server ersetzt ihn",
+    "jobs": "Wiederhergestellte Jobs, deaktiviert ({{count}})",
+    "inventories": "Wiederhergestellte Inventare ({{count}})",
+    "source": {
+      "config-backup": "Konfigurationssicherung",
+      "job-definitions": "Jobdefinitionen",
+      "manifest": "nur Manifeste"
+    },
+    "withoutKeys": "Für {{count}} verschlüsselte Kette(n) fehlt der Schlüssel im Katalog.",
+    "skipped": "Übersprungen: {{orphan}} verwaist, {{foreign}} von einem anderen Server, {{unreadable}} unlesbar",
+    "brokenLinks": "Sitzungen ohne Vorgänger ({{count}})",
+    "more": "und {{count}} weitere",
+    "openInventories": "Inventar",
+    "openJobs": "Jobs",
+    "completeInventories": "Geben Sie den wiederhergestellten Inventaren Adresse und Zugangsdaten.",
+    "enableJobs": "Prüfen Sie die wiederhergestellten Jobs und aktivieren Sie sie dann.",
+    "keys": "{{count}} verschlüsselte Kette(n) benötigen ihre Schlüssel. Jeder Schlüssel wird an jeder Kette versucht.",
+    "key": "Verschlüsselungsschlüssel {{number}}",
+    "anotherKey": "Schlüssel hinzufügen",
+    "tryKeys": "Schlüssel versuchen",
+    "keyResult": "{{keyed}} Wiederherstellungspunkt(e) haben ihren Schlüssel erhalten, {{unmatched}} öffnet keiner der Schlüssel, {{unreadable}} sind nicht lesbar.",
+    "nothingLeft": "Weiter ist nichts zu tun."
+  },
+  "scan": {
+    "title": "Ergebnis der letzten Prüfung",
+    "nothing": "Nichts, was Aufmerksamkeit erfordert.",
+    "notInCatalog_one": "{{count}} Backup-Sitzung in diesem Repository ist nicht im Katalog. Mit der Wiederherstellung aus dem Repository lässt sie sich registrieren.",
+    "notInCatalog_other": "{{count}} Backup-Sitzungen in diesem Repository sind nicht im Katalog. Mit der Wiederherstellung aus dem Repository lassen sie sich registrieren."
+  },
+  "manifests": {
+    "pendingTitle_one": "{{count}} Wiederherstellungspunkt hat kein Manifest in diesem Repository",
+    "pendingTitle_other": "{{count}} Wiederherstellungspunkte haben kein Manifest in diesem Repository",
+    "pendingBody": "Das Manifest ist der eigene Eintrag des Repositorys zu einem Wiederherstellungspunkt. Ohne es lässt sich der Punkt wie gewohnt wiederherstellen, ein Wiederaufbau des Katalogs aus diesem Repository würde ihn aber nicht finden. Eine Prüfung oder Verifizierung speichert fehlende Manifeste.",
+    "pendingChip_one": "{{count}} ohne Manifest",
+    "pendingChip_other": "{{count}} ohne Manifest",
+    "saved_one": "Das fehlende Manifest von {{count}} Wiederherstellungspunkt wurde gespeichert.",
+    "saved_other": "Die fehlenden Manifeste von {{count}} Wiederherstellungspunkten wurden gespeichert.",
+    "failed_one": "Das Manifest von {{count}} Wiederherstellungspunkt konnte nicht gespeichert werden: {{reason}}",
+    "failed_other": "Die Manifeste von {{count}} Wiederherstellungspunkten konnten nicht gespeichert werden: {{reason}}"
+  },
+  "configBackups": {
+    "title": "Konfigurationssicherungen",
+    "description": "Verschlüsselte Kopien der Konfiguration dieser Appliance. Das Repository behält die aktuelle und die vorherige.",
+    "storeOpen": "Jetzt sichern…",
+    "store": "Jetzt sichern",
+    "storeTitle": "Konfiguration nach {{name}} sichern",
+    "storeDescription": "Legt eine neue aktuelle Kopie an. Die aktuelle wird zur vorherigen, und die vorherige wird ersetzt.",
+    "stored": "Konfiguration in {{name}} gesichert",
+    "restoreOpen": "Wiederherstellen…",
+    "restore": "Wiederherstellen",
+    "restoring": "Wird wiederhergestellt…",
+    "restoreTitle": "Konfiguration aus {{name}} wiederherstellen",
+    "restoredFrom": "Konfiguration aus {{name}} wiederhergestellt",
+    "restoreDescription": "Die Jobs, Wiederherstellungspunkte samt Verschlüsselungsschlüsseln, Repositories, Umgebungen und Benutzer der Sicherung kommen in den Katalog dieser Appliance.",
+    "restoreWarning": "Einträge mit derselben ID werden durch die der Sicherung überschrieben, alles andere bleibt. Ein Konto mit demselben Namen wie eines in der Sicherung wird durch dieses ersetzt und abgemeldet, auch Ihres, falls es dabei ist. Servereinstellungen der Sicherung werden nicht übernommen.",
+    "restoredToast": "Konfiguration wiederhergestellt",
+    "passwordRequired": "Geben Sie das Kennwort ein, mit dem die Kopie erstellt wurde.",
+    "repositoryReplaced": "Die Sicherung enthält einen eigenen Eintrag dieses Repositorys, der den bisherigen ersetzt hat.",
+    "copyLabel": "Wiederherzustellende Kopie",
+    "which": {
+      "current": "Aktuelle",
+      "previous": "Vorherige"
+    },
+    "missing": "Keine",
+    "unreadable": "Nicht lesbar: {{reason}}",
+    "unreadableShort": "nicht lesbar",
+    "madeBy": "Version {{version}} · Server {{server}}"
+  },
+  "browse": {
+    "title": "Netzwerk von {{name}} durchsuchen",
+    "description": "Wählen Sie die Freigabe oder den Ordner für die Sicherungen. Ein Gerät, das nicht in der Liste steht, öffnen Sie mit seinem Namen oder seiner IP-Adresse.",
+    "address": "Ort im Netzwerk",
+    "network": "Netzwerk",
+    "open": "Öffnen",
+    "searching": "Geräte im Netzwerk werden gesucht …",
+    "loading": "Wird geöffnet …",
+    "username": "Konto",
+    "signIn": "Anmelden",
+    "retry": "Erneut versuchen",
+    "back": "Zurück",
+    "emptyNetwork": "Keine Dateiserver gefunden. Geben Sie oben den Namen oder die IP-Adresse des NAS ein.",
+    "emptyServer": "Dieses Gerät zeigt keine Freigaben. Sie können den Namen der Freigabe oben eingeben.",
+    "emptyFolder": "Keine Ordner hier. Sie können diesen Ort verwenden oder einen Ordner anlegen.",
+    "newFolder": "Neuer Ordner",
+    "create": "Anlegen",
+    "choose": "Diesen Ordner verwenden"
+  },
+  "device": {
+    "via": "über {{name}}",
+    "connected": "Der Server erreicht dieses Repository über das Gerät {{name}}.",
+    "offline": "Das Gerät {{name}}, über das der Server dieses Repository erreicht, ist nicht verbunden."
+  }
+}

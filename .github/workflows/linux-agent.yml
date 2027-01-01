@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The agent for Linux on machines with a real systemd: installed with the console's command, backed up, written back.
+name: Agent for Linux
+
+on:
+  pull_request:
+    paths:
+      - "abr-core/python/srv/linux_agent/**"
+      - "abr-core/python/srv/services/file_backup/**"
+      - "abr-core/python/srv/services/agents.py"
+      - "abr-core/python/tests/manual/linux_agent_test.py"
+      - ".github/workflows/linux-agent.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-agent-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: abr-core
+
+jobs:
+  agent:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install --quiet -r python/requirements.txt
+      - run: python python/tests/manual/linux_agent_test.py
+      - if: failure()
+        run: sudo journalctl -u sys-protect-agent --no-pager | tail -100

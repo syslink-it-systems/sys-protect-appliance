@@ -1,0 +1,3 @@
+[submodule "crc32c"]
+	path = abr-backup-lib/third_party/crc32c
+	url = https://github.com/google/crc32c.git

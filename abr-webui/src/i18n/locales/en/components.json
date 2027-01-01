@@ -1,0 +1,66 @@
+{
+  "devicePicker": {
+    "label": "Reached through",
+    "direct": "Directly from this server",
+    "notConnected": "{{name}} is not connected right now. Its network can be reached again once the device is on and online.",
+    "offline": "{{name}} (not connected)",
+    "tooOld": "{{name}} (agent needs an update to 1.5.0)"
+  },
+  "dataTable": {
+    "range": "{{start}}–{{end}} of {{total}}",
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
+  },
+  "pipeline": {
+    "title": "Pipeline",
+    "bottleneck": "Bottleneck: {{label}}",
+    "bottleneckNone": "Bottleneck: —",
+    "bottleneckHint": "Inferred from where the transfer pipe waits — repository back-pressure vs waiting on the guest read / LAN. A best-effort read of the pipeline, not a hardware measurement.",
+    "bottleneckLabel": {
+      "source": "Source (guest read)",
+      "network": "Network (LAN)",
+      "target": "Target (repository)"
+    },
+    "stage": {
+      "source": { "label": "Source", "sub": "guest read" },
+      "network": { "label": "Network", "sub": "over the LAN" },
+      "target": { "label": "Target", "sub": "repo · physical" },
+      "pulled": "pulled",
+      "pool": "pool"
+    },
+    "caption": {
+      "staging": "Reading and staging the source image on the appliance — the transfer to the target host starts next.",
+      "onWire": " ({{rate}} on the wire)",
+      "incremental": "Reconstructing image at <1>{{rate}}</1> logical — an incremental re-emits the full image from the repository over localhost, so this isn’t wire or repo-write throughput.",
+      "processing": "Processing <1>{{rate}}</1> of the guest image; repository write is the physical footprint after compression.",
+      "fallback": "Repository write is physical bytes after compression."
+    }
+  },
+  "logViewer": {
+    "filter": {
+      "info": "Info",
+      "warnings": "Warnings",
+      "errors": "Errors"
+    },
+    "live": "live",
+    "autoScroll": "Auto-scroll",
+    "autoScrollOn": "Auto-scroll is on: the view follows the newest entries. Click, or scroll up, to stop it here.",
+    "autoScrollOff": "Auto-scroll is off: the view stays where it is while entries keep arriving. Click, or scroll to the bottom, to follow the newest entries again.",
+    "stateOn": "on",
+    "stateOff": "off",
+    "newEntries_one": "{{count}} new entry",
+    "newEntries_other": "{{count}} new entries",
+    "empty": {
+      "title": "No log output yet",
+      "description": "Lines will stream here once the run starts."
+    }
+  },
+  "brand": {
+    "tagline": "Backup & Replication"
+  },
+  "progressBar": {
+    "label": "Progress"
+  }
+}

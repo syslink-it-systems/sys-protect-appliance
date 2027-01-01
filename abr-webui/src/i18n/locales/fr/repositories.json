@@ -1,0 +1,648 @@
+{
+  "page": {
+    "title": "Référentiels",
+    "description": "Là où résident vos sauvegardes."
+  },
+  "kpi": {
+    "totalCapacity": "Capacité totale",
+    "totalCapacityHint_one": "Sur {{count}} référentiel",
+    "totalCapacityHint_other": "Sur {{count}} référentiels",
+    "totalCapacityVolumesHint_one": "{{count}} référentiel sur {{volumes}} volume(s)",
+    "totalCapacityVolumesHint_other": "{{count}} référentiels sur {{volumes}} volume(s), chacun compté une fois",
+    "used": "Capacité utilisée",
+    "usedHint": "{{pct}} % du total"
+  },
+  "health": {
+    "title": "État du stockage",
+    "reclaimable": "Récupérable",
+    "reclaimableHint": "garbage collection en attente",
+    "inMaintenance": "En maintenance",
+    "integrityIssues": "Problèmes d'intégrité"
+  },
+  "empty": {
+    "title": "Aucun référentiel pour l'instant",
+    "description": "Pointez SYS-PROTECT vers un stockage que vous possédez déjà."
+  },
+  "type": {
+    "hardenedImmutable": {
+      "label": "Linux durci · immuable",
+      "short": "Référentiel durci"
+    },
+    "objectLockS3": {
+      "label": "S3 Object Lock",
+      "short": "Stockage objet"
+    },
+    "nfs": {
+      "label": "Partage NFS",
+      "short": "Partage NFS"
+    },
+    "smb": {
+      "label": "Partage SMB / CIFS",
+      "short": "Partage SMB / CIFS"
+    },
+    "local": {
+      "label": "Stockage local",
+      "short": "Stockage local"
+    }
+  },
+  "status": {
+    "healthy": "Sain",
+    "warning": "Avertissement",
+    "critical": "Critique",
+    "unavailable": "Indisponible"
+  },
+  "integrity": {
+    "verified": {
+      "label": "Vérifié",
+      "blurb": "Tous les chunks vérifiés par somme de contrôle par rapport au manifeste."
+    },
+    "scanning": {
+      "label": "Analyse en cours",
+      "blurb": "Recalcul du hachage des chunks stockés et recoupement avec l'index."
+    },
+    "issues": {
+      "label": "Problèmes détectés",
+      "blurb": "Certains chunks n'ont pas passé la vérification — une nouvelle analyse ou une réparation est conseillée."
+    },
+    "never": {
+      "label": "Jamais analysé",
+      "blurb": "Ce référentiel n'a pas encore fait l'objet d'un contrôle d'intégrité."
+    }
+  },
+  "immutability": {
+    "summary": "Verrou {{mode}} · {{days}}",
+    "mode": {
+      "governance": "Governance",
+      "compliance": "Compliance"
+    },
+    "currentLabel": "Actuellement",
+    "validate": "Valider sur le bucket",
+    "validating": "Validation…",
+    "validateHint": "Écrit un objet de test verrouillé, relit sa rétention et tente de le supprimer — le seul moyen de savoir si le bucket applique réellement ce qui est configuré ici.",
+    "validateDirtyHint": "Valide le paramètre ENREGISTRÉ, pas la modification ci-dessus. Enregistrez d’abord pour vérifier le nouveau.",
+    "change": {
+      "unchanged": "",
+      "enabled_zero": "Les sauvegardes écrites à partir de maintenant seront verrouillées. Rien n’est encore stocké ici, donc rien n’est laissé de côté.",
+      "enabled_one": "Les sauvegardes écrites à partir de maintenant seront verrouillées. Le {{count}} point de restauration déjà stocké a été écrit sans verrou et reste supprimable jusqu’à ce que vous lui appliquiez l’immuabilité ci-dessous.",
+      "enabled_other": "Les sauvegardes écrites à partir de maintenant seront verrouillées. Les {{count}} points de restauration déjà stockés ont été écrits sans verrou et restent supprimables jusqu’à ce que vous leur appliquiez l’immuabilité ci-dessous.",
+      "strengthened_zero": "Le paramètre renforcé — période plus longue, mode plus strict, ou les deux — s’applique aux sauvegardes écrites à partir de maintenant.",
+      "strengthened_one": "Le paramètre renforcé — période plus longue, mode plus strict, ou les deux — s’applique aux sauvegardes écrites à partir de maintenant. Le {{count}} point de restauration déjà stocké conserve le verrou avec lequel il a été écrit : un verrou déjà écrit n’est jamais prolongé ni renforcé par un changement de paramètre. Appliquez-lui l’immuabilité ci-dessous pour le placer sous le nouveau.",
+      "strengthened_other": "Le paramètre renforcé — période plus longue, mode plus strict, ou les deux — s’applique aux sauvegardes écrites à partir de maintenant. Les {{count}} points de restauration déjà stockés conservent les verrous avec lesquels ils ont été écrits : un verrou déjà écrit n’est jamais prolongé ni renforcé par un changement de paramètre. Appliquez-leur l’immuabilité ci-dessous pour les placer sous le nouveau.",
+      "relaxed": "Cela n’affecte que les sauvegardes écrites à partir de maintenant. Une rétention Object Lock déjà écrite ne peut jamais être raccourcie ni supprimée : tout ce qui est déjà stocké reste verrouillé pour sa période initiale complète.",
+      "disabled": "Les sauvegardes écrites à partir de maintenant ne seront PAS verrouillées et pourront être supprimées ou écrasées. Ce qui a déjà été écrit sous un verrou le reste jusqu’à son expiration."
+    },
+    "effect": {
+      "title": "Ce que cela fait",
+      "limitationsTitle": "Ce que cela ne couvre pas",
+      "warningsTitle": "Conflits avec les tâches qui écrivent ici",
+      "existingProtected_one": "{{count}} point de restauration stocké relève de la configuration actuelle.",
+      "existingProtected_other": "{{count}} points de restauration stockés relèvent de la configuration actuelle.",
+      "existingUnprotected_one": "{{count}} point de restauration stocké n’est pas couvert par la configuration actuelle.",
+      "existingUnprotected_other": "{{count}} points de restauration stockés ne sont pas couverts par la configuration actuelle."
+    },
+    "apply": {
+      "title": "Sauvegardes stockées",
+      "description_one": "{{count}} point de restauration est déjà stocké ici. Modifier le paramètre ci-dessus ne le touche jamais ; ceci le place sous le verrou actuel, compté à partir de maintenant et non de son écriture.",
+      "description_other": "{{count}} points de restauration sont déjà stockés ici. Modifier le paramètre ci-dessus ne les touche jamais ; ceci les place sous le verrou actuel, compté à partir de maintenant et non de leur écriture.",
+      "action": "Appliquer aux sauvegardes stockées",
+      "needsEnabled": "Activez et enregistrez l’immuabilité avant de pouvoir l’appliquer aux sauvegardes stockées.",
+      "needsSaved": "Enregistrez d’abord la modification ci-dessus — ceci applique le paramètre enregistré du référentiel, pas le brouillon.",
+      "confirm_one": "Verrouille {{count}} point de restauration stocké en mode {{mode}} pendant {{days}} jours, compté à partir de maintenant. En mode compliance, personne ne peut l’annuler, et le stockage est payé jusqu’à son expiration.",
+      "confirm_other": "Verrouille {{count}} points de restauration stockés en mode {{mode}} pendant {{days}} jours, compté à partir de maintenant. En mode compliance, personne ne peut l’annuler, et le stockage est payé jusqu’à son expiration.",
+      "confirmAction": "Verrouiller les sauvegardes stockées",
+      "toast": {
+        "done": "Sauvegardes stockées verrouillées",
+        "failed": "Impossible de verrouiller les sauvegardes stockées"
+      }
+    },
+    "toast": {
+      "existingNotCovered": {
+        "title": "{{name}} créé avec l’immuabilité activée",
+        "description_one": "{{count}} sauvegarde déjà présente dans ce bucket a été écrite sans verrou et n’est pas couverte. Appliquez-lui l’immuabilité depuis les paramètres du référentiel.",
+        "description_other": "{{count}} sauvegardes déjà présentes dans ce bucket ont été écrites sans verrou et ne sont pas couvertes. Appliquez-leur l’immuabilité depuis les paramètres du référentiel."
+      }
+    }
+  },
+  "validation": {
+    "passedChecks_one": "{{count}} vérification réussie",
+    "passedChecks_other": "{{count}} vérifications réussies",
+    "check": {
+      "unknown": "{{name}}",
+      "bucket": "Bucket",
+      "region": "Région",
+      "endpoint_url": "URL du point de terminaison",
+      "endpoint_reachable": "Point de terminaison joignable",
+      "connectivity": "Accès au bucket",
+      "object_lock": "Object Lock sur le bucket",
+      "versioning": "Versionnage du bucket",
+      "immutability": "Immuabilité",
+      "immutability_mode": "Mode de verrouillage",
+      "retention_period": "Période de rétention",
+      "write_retention": "Écriture verrouillée",
+      "retention_readback": "Rétention relue",
+      "worm_enforcement": "Suppression refusée",
+      "block_consistency": "Intégrité des sauvegardes",
+      "session_lock": "Sessions verrouillées",
+      "exists": "Dossier existant",
+      "is_directory": "Est un dossier",
+      "readable": "Lisible par l’appliance",
+      "writable": "Inscriptible par l’appliance",
+      "permissions": "Droits du dossier",
+      "filesystem_probe": "Écriture d’essai",
+      "storage_location_consistency": "Même stockage qu’enregistré",
+      "format": "Format du chemin",
+      "dns": "Nom du serveur résolu",
+      "mounted": "Partage monté"
+    }
+  },
+  "compression": {
+    "none": {
+      "label": "Aucune",
+      "hint": "Écritures les plus rapides, aucun gain d'espace"
+    },
+    "optimal": {
+      "label": "Optimale",
+      "hint": "Ratio et CPU équilibrés (recommandé)"
+    },
+    "high": {
+      "label": "Élevée",
+      "hint": "Ratio maximal, coût CPU plus élevé"
+    }
+  },
+  "actions": {
+    "manage": "Gérer {{name}}",
+    "editSettings": "Modifier les paramètres",
+    "setDefault": "Définir par défaut",
+    "scanning": "Analyse en cours…",
+    "rescan": "Réanalyser / vérifier l'intégrité",
+    "verify": "Vérifier le référentiel",
+    "verifying": "Vérification…",
+    "exitMaintenance": "Quitter la maintenance",
+    "enterMaintenance": "Passer en maintenance",
+    "delete": "Supprimer le référentiel",
+    "rebuild": "Reconstruire depuis le dépôt…"
+  },
+  "toast": {
+    "rescanStarted": {
+      "title": "Analyse d'intégrité démarrée…",
+      "description": "Nouvelle vérification de chaque chunk de {{name}} par rapport à son manifeste."
+    },
+    "rescanFailed": {
+      "title": "Impossible de démarrer l'analyse d'intégrité",
+      "description": "{{name}} n'a pas pu être analysé. Réessayez dans un instant."
+    },
+    "verifyOk": {
+      "title": "{{name}} vérifié"
+    },
+    "verifyFailed": {
+      "title": "{{name}} a échoué à la validation"
+    },
+    "defaultSet": {
+      "title": "{{name}} est le référentiel par défaut",
+      "description": "Les nouvelles tâches de sauvegarde y stockent, sauf si vous choisissez un autre référentiel."
+    },
+    "defaultFailed": {
+      "title": "Impossible de définir {{name}} comme référentiel par défaut"
+    },
+    "maintenanceOn": {
+      "title": "Mode maintenance activé",
+      "description": "{{name}} est en lecture seule et les tâches sont suspendues pendant que vous en effectuez la maintenance."
+    },
+    "maintenanceOff": {
+      "title": "Mode maintenance désactivé",
+      "description": "{{name}} est de nouveau en ligne et accepte les sauvegardes."
+    },
+    "maintenanceFailed": {
+      "title": "Impossible de changer le mode maintenance",
+      "description": "L'état de maintenance de {{name}} n'a pas été mis à jour. Réessayez."
+    },
+    "rescanDone": {
+      "title": "{{name}} analysé"
+    }
+  },
+  "card": {
+    "openDetails": "Ouvrir les détails de {{name}}",
+    "importedSubtitle": "Sauvegardes importées · lecture seule",
+    "threatLockedTitle": "Scellé par la réponse aux menaces — conserve les points de restauration pour {{names}}",
+    "threatLocked": "Verrouillé par menace",
+    "sessionsLocked": "Sessions verrouillées",
+    "sessionsNotLocked": "Sessions non verrouillées",
+    "hostsAccount": "Hôtes : {{account}}",
+    "lockBackground": "Les sessions pas encore verrouillées, et celles dont le verrouillage a échoué, sont verrouillées par l’appliance en arrière-plan toutes les 15 minutes.",
+    "maintenance": "Maintenance",
+    "scanningIntegrity": "Analyse de l'intégrité",
+    "verifying": "Vérification",
+    "capacityOfFree": "sur {{capacity}} · {{free}} libres",
+    "volumeOfFree": "utilisés sur {{capacity}} de son volume · {{free}} libres",
+    "backupData": "Sauvegardes ici : {{size}}",
+    "elasticNote": "Stockage élastique · pas de capacité fixe",
+    "percentUsed": "{{pct}} % utilisés",
+    "criticallyFull": " · saturation critique",
+    "runningLow": " · bientôt saturé",
+    "metric": {
+      "restorePoints": "Points de restauration",
+      "jobsWritingHere": "Tâches écrivant ici"
+    }
+  },
+  "detail": {
+    "warningsTitle": "Nécessite une attention",
+    "inMaintenance": "En maintenance · lecture seule, tâches suspendues",
+    "threatLockedTitle": "Verrouillé par menace · scellé par la réponse aux menaces",
+    "threatLockedBody": "Ce référentiel conserve les points de restauration de {{names}}, actuellement sous investigation active pour menace. Tout point immuable ici reste protégé. Le scellement se lève automatiquement lorsque la menace est contenue ou écartée.",
+    "storagePath": "Chemin de stockage",
+    "mountPath": "Monté dans",
+    "hypervShare": "Partage Hyper-V",
+    "smbShare": "Partage SMB",
+    "notShared": "Non partagé",
+    "hypervShareAccount": "en tant que {{account}}",
+    "hypervShareHostAccount": "hôtes en tant que {{account}}",
+    "hypervShareNoAccount": "aucun compte · jobs VMware uniquement",
+    "sessionLock": {
+      "label": "Sessions de sauvegarde",
+      "on": "Verrouillées après chaque sauvegarde",
+      "off": "Non verrouillées",
+      "locked": "Les hôtes ouvrent le partage en tant que {{account}}, qui ne garde que la Lecture sur chaque sauvegarde une fois écrite : un hôte compromis ne peut ni modifier ni supprimer les sauvegardes écrites avant.",
+      "noAccount": "Les jobs Hyper-V et Proxmox VE ne peuvent pas utiliser ce référentiel : il n’a aucun compte avec lequel les hôtes ouvrent le partage. Donnez-lui-en un dans Modifier les paramètres.",
+      "notLockedSmb": "Les hôtes ouvrent le partage en tant que {{account}}, qui peut modifier et supprimer toutes les sauvegardes qu’il contient. Un compte d’hôte, dans Modifier les paramètres, verrouille chaque session après sa sauvegarde.",
+      "notLockedShared": "Les hôtes ouvrent le partage en tant que {{account}}, qui peut modifier et supprimer toutes les sauvegardes qu’il contient. Verrouiller les sessions de sauvegarde, dans Modifier les paramètres, verrouille chaque session après sa sauvegarde.",
+      "countLocked": "{{count}} verrouillées",
+      "countPending": "{{count}} pas encore verrouillées",
+      "countFailed": "{{count}} en échec de verrouillage",
+      "background": "l’appliance les verrouille en arrière-plan toutes les 15 minutes"
+    },
+    "immutability": "Immuabilité",
+    "immutabilityOff": "Désactivée — les sauvegardes restent supprimables",
+    "immutabilityConfiguredNote_zero": "Il s’agit du paramètre configuré. Lancez « Vérifier le référentiel » pour confirmer que le bucket l’applique réellement.",
+    "immutabilityConfiguredNote_one": "Il s’agit du paramètre configuré ; il s’applique aux sauvegardes écrites à partir de maintenant. {{count}} point de restauration déjà stocké conserve le verrou avec lequel il a été écrit. Lancez « Vérifier le référentiel » pour confirmer son application.",
+    "immutabilityConfiguredNote_other": "Il s’agit du paramètre configuré ; il s’applique aux sauvegardes écrites à partir de maintenant. {{count}} points de restauration déjà stockés conservent le verrou avec lequel ils ont été écrits. Lancez « Vérifier le référentiel » pour confirmer son application.",
+    "immutabilityOffNote": "Les sauvegardes écrites ici peuvent être supprimées ou écrasées. Activez Object Lock via « Modifier les paramètres ».",
+    "validationTitle": "Validation",
+    "shareAccount": "Compte de partage",
+    "storageMode": "Mode de stockage",
+    "directNoDedup": "Direct (sans déduplication)",
+    "deduplicated": "Dédupliqué",
+    "shareOffline": "· partage hors ligne",
+    "capacity": "Capacité",
+    "usedOfFree": "{{used}} sur {{capacity}} · {{free}} libres",
+    "usedElastic": "{{used}} utilisés",
+    "elasticNote": "Stockage élastique · pas de capacité fixe",
+    "lastScan": "Dernière analyse",
+    "lastScanHint": "Une nouvelle analyse confronte les points de restauration du catalogue aux fichiers du référentiel et compte les sauvegardes qu’il contient et que le catalogue ne connaît pas. Les sauvegardes et restaurations n’en ont pas besoin.",
+    "jobsWriting": "Tâches écrivant dans ce référentiel",
+    "noJobsTarget": "Aucune tâche ne cible actuellement ce référentiel.",
+    "footer": {
+      "rescan": "Réanalyser",
+      "maintenance": "Maintenance"
+    },
+    "device": "Accessible via l’appareil"
+  },
+  "add": {
+    "defaultName": "Nouveau référentiel",
+    "toast": {
+      "failed": {
+        "title": "Impossible d'ajouter le référentiel",
+        "description": "L'appliance a refusé la requête — vérifiez le chemin et la capacité, puis réessayez.",
+        "s3Description": "L’appliance a refusé la requête — vérifiez le bucket, le point de terminaison et les clés d’accès, puis réessayez."
+      },
+      "shareOffline": {
+        "title": "Référentiel ajouté, mais le partage est hors ligne",
+        "description": "{{name}} — impossible de monter {{path}}. Vérifiez que l'hôte est joignable, que le partage existe et que les identifiants sont corrects."
+      },
+      "added": {
+        "title": "Référentiel ajouté",
+        "smbDedup": "{{name}} — monté, dédupliqué, prêt à recevoir des sauvegardes.",
+        "smbDirect": "{{name}} — monté, direct (sans déduplication), prêt à recevoir des sauvegardes.",
+        "ready": "{{name}} — {{size}} prêts à recevoir des sauvegardes.",
+        "readyElastic": "{{name}} — stockage élastique, prêt à recevoir des sauvegardes."
+      },
+      "notShared": {
+        "title": "{{name}} a été ajouté, mais n’est pas partagé"
+      },
+      "found": {
+        "title": "{{name}} contient déjà des sauvegardes",
+        "description": "{{count}} session(s) de sauvegarde y sont stockées. Enregistrez-les avec « Reconstruire depuis le dépôt » dans son menu."
+      }
+    },
+    "trigger": "Ajouter un référentiel",
+    "title": "Ajouter un référentiel",
+    "description": "Indiquez les paramètres du référentiel de sauvegarde.",
+    "nameLabel": "Nom",
+    "nameDefaultHint": "Laissé vide, il s’appelle « {{name}} ».",
+    "typeLabel": "Type",
+    "capacityLabel": "Capacité",
+    "capacityUnit": "Unité de capacité",
+    "sharePathLabel": "Chemin de partage (UNC)",
+    "pathLabel": "Chemin",
+    "mountPathLabel": "Monté sur cette appliance dans",
+    "mountedByHandLabel": "Déjà monté sur cette appliance",
+    "mountedByHandHint": "Désactivé, l’appliance monte elle-même le partage, y compris après un redémarrage. Activez-le seulement si vous avez monté le partage vous-même, par exemple dans /etc/fstab.",
+    "mountPathHint": "Le dossier où vous avez monté ce même partage sur cette appliance. Elle y tient les manifestes, fusionne les chaînes et vérifie les sauvegardes.",
+    "smbNotMounted": "Le partage est-il monté sur {{path}} ? L’appliance n’atteint le partage que par ce dossier ; un partage injoignable ou un montage absent apparaît comme un dossier inexistant.",
+    "sharedHint": "Cette appliance partage aussitôt en SMB le dossier d’un référentiel local, pour que les hôtes Hyper-V puissent y sauvegarder.",
+    "mountPathRequired": "Saisissez le dossier où cette appliance monte le partage.",
+    "shareCredentials": "Identifiants du partage",
+    "username": "Nom d'utilisateur",
+    "password": "Mot de passe",
+    "domainLabel": "Domaine / groupe de travail <1>(facultatif)</1>",
+    "credentialsNote": "Utilisés pour monter le partage SMB/CIFS. Le mot de passe est stocké dans le coffre d'identifiants de l'appliance et n'est plus jamais affiché.",
+    "storageMode": "Mode de stockage",
+    "mode": {
+      "deduplicated": {
+        "title": "Dédupliqué",
+        "hint": "Fractionné + compressé sur le partage — économise de l'espace"
+      },
+      "direct": {
+        "title": "Direct",
+        "hint": "Fichiers entiers, sans déduplication — moins de CPU, restaurations plus rapides"
+      }
+    },
+    "storageModeNote": "Désactivez la déduplication lorsque le partage est sur une appliance/un NAS de déduplication, ou lorsque des restaurations plus rapides et une charge CPU réduite comptent plus que l'espace.",
+    "adding": "Ajout en cours…",
+    "checking": "L’appliance vérifie le référentiel. Sur un serveur lent, ou avec un compte d’hôte, cela peut prendre quelques minutes.",
+    "blocker": {
+      "name": "Corrigez le nom pour ajouter le référentiel.",
+      "s3Location": "Saisissez le bucket et la région.",
+      "s3Keys": "Saisissez la clé d’accès et son secret.",
+      "s3Endpoint": "Corrigez l’URL du point de terminaison.",
+      "lockDays": "Corrigez la durée de rétention du verrou.",
+      "unc": "Saisissez le chemin du partage sous la forme \\\\serveur\\partage.",
+      "accounts": "Complétez les comptes du partage.",
+      "mountPath": "Saisissez le dossier où le partage est monté."
+    },
+    "s3": {
+      "bucketLabel": "Bucket",
+      "bucketRequired": "Saisissez un nom de bucket.",
+      "regionLabel": "Région",
+      "regionRequired": "Saisissez une région.",
+      "endpointLabel": "Point de terminaison",
+      "endpointHint": "Uniquement pour le stockage compatible S3 — laissez vide pour AWS S3.",
+      "endpointInvalid": "Saisissez une URL http:// ou https:// complète.",
+      "prefixLabel": "Préfixe",
+      "optional": "(facultatif)",
+      "accessKeyLabel": "ID de clé d’accès",
+      "accessKeyRequired": "Saisissez un ID de clé d’accès.",
+      "secretKeyLabel": "Clé d’accès secrète",
+      "secretKeyShow": "Afficher la clé d’accès secrète",
+      "secretKeyHide": "Masquer la clé d’accès secrète",
+      "secretKeyRequired": "Saisissez une clé d’accès secrète.",
+      "verifyTlsLabel": "Vérifier le certificat TLS",
+      "verifyTlsAria": "Vérifier le certificat TLS du point de terminaison",
+      "immutability": {
+        "label": "Sauvegardes immuables (Object Lock)",
+        "hint": "Chaque sauvegarde écrite ici est verrouillée dans le bucket pendant la période de rétention et ne peut être ni supprimée ni écrasée avant son expiration — ni par cette appliance, ni par quiconque s’empare de ses identifiants.",
+        "aria": "Écrire les sauvegardes sous rétention S3 Object Lock",
+        "modeLabel": "Mode de verrouillage",
+        "mode": {
+          "governance": "Governance",
+          "compliance": "Compliance"
+        },
+        "modeHint": {
+          "governance": "Un compte disposant de l’autorisation de contournement peut encore lever un verrou en avance. Protège d’un compte de sauvegarde compromis tout en laissant une issue à un administrateur délibéré.",
+          "compliance": "Personne ne peut raccourcir ni retirer un verrou avant son expiration — ni l’appliance, ni le compte racine. Le stockage est payé jusqu’à l’expiration du dernier verrou."
+        },
+        "retentionLabel": "Verrouiller pendant (jours)",
+        "retentionInvalid": "Saisissez un nombre entier de jours compris entre 1 et {{max}}.",
+        "existingNote": "S’applique aux sauvegardes écrites à partir de maintenant. Les sauvegardes déjà présentes dans le bucket n’en sont pas verrouillées — appliquez-le-leur depuis les paramètres du référentiel une fois celui-ci créé."
+      },
+      "test": "Tester la connexion",
+      "testing": "Test en cours…"
+    },
+    "smb": {
+      "test": "Tester la connexion",
+      "testing": "Test en cours…"
+    },
+    "otherServer": {
+      "hint": "Ajoutez-le seulement si ce serveur n'utilise plus cet emplacement, par exemple parce que cette appliance le remplace.",
+      "add": "Ajouter quand même"
+    }
+  },
+  "delete": {
+    "toast": {
+      "deleted": {
+        "title": "Référentiel supprimé",
+        "description": "{{name}} a été retiré : aucune nouvelle sauvegarde ne peut le cibler. Son dossier ou son bucket est resté sur le stockage."
+      },
+      "failed": {
+        "title": "Impossible de supprimer le référentiel",
+        "description": "{{name}} n'a pas pu être retiré. Réessayez dans un instant."
+      }
+    },
+    "title": "Supprimer {{name}} ?",
+    "description": "Le référentiel est retiré de cette appliance, démonté et retiré du partage s’il l’était, et aucune tâche ne peut plus y stocker. Le dossier ou le bucket lui-même n’est pas supprimé, et les fichiers qui y restent y demeurent. Cette action est irréversible, mais le même stockage peut être ajouté de nouveau.",
+    "blockedDescription": "Ce référentiel ne peut pas encore être supprimé :",
+    "jobsBlock_one": "<1>{{count}}</1> tâche cible encore ce référentiel — réorientez-la ou supprimez-la d'abord.",
+    "jobsBlock_other": "<1>{{count}}</1> tâches ciblent encore ce référentiel — réorientez-les ou supprimez-les d'abord.",
+    "backupsBlock_one": "<1>{{count}}</1> point de restauration est encore stocké dans ce référentiel — supprimez-le d’abord, ou attendez que la rétention le retire.",
+    "backupsBlock_other": "<1>{{count}}</1> points de restauration sont encore stockés dans ce référentiel — supprimez-les d’abord, ou attendez que la rétention les retire.",
+    "typeToConfirm": "Saisissez <1>{{name}}</1> pour confirmer",
+    "deleting": "Suppression en cours…"
+  },
+  "edit": {
+    "toast": {
+      "saved": {
+        "title": "Paramètres du référentiel enregistrés",
+        "descriptionGeneric": "Les paramètres de {{name}} ont été mis à jour."
+      },
+      "failed": {
+        "title": "Impossible d'enregistrer les paramètres du référentiel",
+        "description": "Les modifications de {{name}} n'ont pas été appliquées. Réessayez dans un instant."
+      }
+    },
+    "title": "Modifier le référentiel",
+    "description": {
+      "name": "Modifiez le nom de ce référentiel.",
+      "smb": "Modifiez le nom de ce référentiel, le chemin du partage par lequel les hôtes l’atteignent, le compte avec lequel ils l’ouvrent et son compte d’hôte.",
+      "sharedLocal": "Modifiez le nom de ce référentiel, et si ses sessions de sauvegarde sont verrouillées contre les hôtes.",
+      "s3": "Modifiez le nom de ce référentiel et son paramètre Object Lock."
+    },
+    "saving": "Enregistrement en cours…",
+    "saveSettings": "Enregistrer les paramètres",
+    "savedStaysOpen": "Enregistré. Les points de restauration déjà stockés ici ({{count}}) ne sont pas couverts — placez-les sous le verrou ci-dessous, ou fermez."
+  },
+  "protect": {
+    "label": "Verrouiller les sessions de sauvegarde",
+    "hint": "Les hôtes ouvrent le partage de ce référentiel en tant que {{account}}. Verrouillé, ce compte ne garde que la Lecture sur chaque sauvegarde, ne peut écrire que dans la session d’une sauvegarde en cours, et chaque session est verrouillée dès que sa sauvegarde est écrite.",
+    "turningOn": "L’enregistrement verrouille toutes les sessions déjà stockées ici et vérifie le partage avec une session d’essai ; un partage qui échoue est remis comme avant. Le système de fichiers du dossier doit gérer les ACL POSIX (ext4, XFS). Refusé tant qu’une sauvegarde ou une restauration utilise le référentiel.",
+    "turningOff": "Une fois enregistré, {{account}} pourra de nouveau modifier et supprimer toutes les sauvegardes de ce référentiel. Refusé tant qu’une sauvegarde ou une restauration utilise le référentiel.",
+    "toast": {
+      "on": "{{name}} : les sessions de sauvegarde sont verrouillées",
+      "off": "{{name}} : les sessions de sauvegarde ne sont plus verrouillées",
+      "failed": "Impossible de modifier le verrouillage des sessions"
+    }
+  },
+  "lockConfirm": {
+    "removeHost": {
+      "title": "Retirer le compte d’hôte ?",
+      "description": "Les hôtes ouvriront de nouveau le partage en tant que {{repoAccount}}, qui peut modifier et supprimer toute sauvegarde écrite à partir de maintenant : les nouvelles sessions de sauvegarde ne sont plus verrouillées. Les sessions déjà verrouillées le restent face à {{account}}.",
+      "action": "Retirer le compte d’hôte"
+    },
+    "protectOn": {
+      "title": "Verrouiller les sessions de sauvegarde ?",
+      "description": "{{account}} ne gardera que la lecture sur les sauvegardes stockées ici, de sorte qu’un hôte compromis ne puisse ni les modifier ni les supprimer. L’enregistrement verrouille toutes les sessions déjà stockées et vérifie le partage avec une session d’essai ; sur un grand référentiel, cela peut prendre plusieurs minutes.",
+      "action": "Verrouiller les sessions"
+    },
+    "protectOff": {
+      "title": "Ne plus verrouiller les sessions de sauvegarde ?",
+      "description": "{{account}} pourra de nouveau modifier et supprimer toute sauvegarde de ce référentiel, tout comme quiconque prend le contrôle d’un hôte Hyper-V ou d’un nœud Proxmox VE.",
+      "action": "Ne plus verrouiller"
+    }
+  },
+  "share": {
+    "label": "Chemin du partage (UNC)",
+    "optional": "(facultatif)",
+    "hint": "Le chemin par lequel chaque hôte Hyper-V atteint ce référentiel. abr-vhdx-tool y écrit les sauvegardes Hyper-V depuis l’hôte.",
+    "hintMounted": "\\\\serveur\\partage, éventuellement suivi d’un dossier du partage. L’appliance le monte elle-même ; les hôtes Hyper-V et les nœuds Proxmox VE atteignent le référentiel par le même chemin.",
+    "hintDevice": "\\\\nas\\partage, éventuellement suivi d’un dossier du partage, tel que l’appareil l’atteint sur son réseau : par nom ou adresse IP.",
+    "uncRequired": "Saisissez le chemin UNC du partage : \\\\serveur\\partage.",
+    "uncInvalid": "Saisissez un chemin UNC : \\\\serveur\\partage, éventuellement suivi d’un dossier du partage.",
+    "usernameLabel": "Compte du référentiel",
+    "passwordLabel": "Mot de passe",
+    "passwordUnchanged": "Inchangé",
+    "passwordRequired": "Saisissez le mot de passe du compte.",
+    "accountHint": "L’appliance ouvre le partage avec ce compte, et les hôtes aussi, sauf si un compte d’hôte est indiqué ci-dessous. Le partage doit écrire en tant qu’utilisateur sous lequel tourne l’appliance (force user de Samba). Sans compte, seuls les jobs VMware peuvent utiliser le partage.",
+    "accountHintMounted": "L’appliance monte le partage avec ce compte, et les hôtes l’ouvrent aussi avec lui, sauf si un compte d’hôte est indiqué ci-dessous. Il lui faut un accès en écriture. Le serveur doit proposer SMB 3 avec chiffrement, sauf si SMB2 est coché ci-dessous.",
+    "accountHintDevice": "Un compte du NAS ou serveur de fichiers, avec un accès en écriture. Pour que les sauvegardes ne passent pas par Internet, les machines Windows sauvegardées le reçoivent le temps d’une sauvegarde et écrivent elles-mêmes sur le partage. Le serveur doit proposer SMB 3 avec chiffrement, sauf si SMB2 est coché ci-dessous.",
+    "accountRequired": "Saisissez le compte avec lequel l’appliance monte le partage.",
+    "smb2": {
+      "label": "SMB2",
+      "hint": "Seulement pour un ancien NAS ou serveur de fichiers sans SMB 3. Désactivé, le partage est ouvert avec SMB 3, chiffré.",
+      "warning": "SMB 2 n’est pas chiffré : les sauvegardes peuvent être lues sur le réseau. À n’utiliser que dans un réseau interne de confiance, et seulement si l’appareil ne prend pas en charge SMB 3."
+    },
+    "host": {
+      "label": "Compte d’hôte",
+      "hint": "Verrouille chaque session de sauvegarde contre les hôtes dès que sa sauvegarde est écrite. Les hôtes Hyper-V et les nœuds Proxmox VE ne reçoivent alors que ce compte, qui garde la Lecture sur les sauvegardes terminées, tandis que le compte du référentiel reste sur cette appliance. Donnez-lui l’autorisation de partage Modifier et Lecture et exécution sur le dossier.",
+      "usernameLabel": "Compte",
+      "remove": "Retirer le compte d’hôte",
+      "keep": "Garder le compte d’hôte",
+      "checkHint": "À l’enregistrement, l’appliance vérifie sur le partage, avec les deux comptes, qu’une session de sauvegarde peut être ouverte, écrite et verrouillée ; un partage qui échoue est refusé avec la raison.",
+      "removes": "L’enregistrement retire le compte d’hôte {{account}} : les hôtes reçoivent de nouveau le compte du référentiel et les nouvelles sessions ne sont pas verrouillées. Les sessions déjà verrouillées le restent.",
+      "problem": {
+        "hostPassword": "Saisissez le mot de passe du compte d’hôte.",
+        "hostNeedsAccount": "Un compte d’hôte a besoin du compte du référentiel ci-dessus, avec son mot de passe.",
+        "hostSameAccount": "Le compte d’hôte doit être un autre compte que celui du référentiel."
+      }
+    },
+    "device": {
+      "browse": "Parcourir",
+      "hint": "Si le NAS ou serveur de fichiers se trouve sur un réseau que ce serveur n’atteint pas, par exemple parce qu’il est sur Internet : choisissez un appareil Windows avec l’agent sur ce réseau. Aucun port ouvert n’est nécessaire.",
+      "hintChosen": "Le serveur atteint le partage via {{name}}. L’appareil doit être allumé pendant les sauvegardes et les restaurations ; l’idéal est un appareil toujours en marche."
+    }
+  },
+  "default": {
+    "chip": "Par défaut",
+    "chipTitle": "Les nouvelles tâches de sauvegarde y stockent, sauf si vous choisissez un autre référentiel"
+  },
+  "rebuild": {
+    "title": "Reconstruire depuis {{name}}",
+    "description": "Enregistre les sessions de sauvegarde de ce dépôt que le catalogue ne contient pas, par exemple après la perte de la base de données. Vérifiez d'abord : rien n'est modifié.",
+    "configBackup": "Utiliser la sauvegarde de configuration du dépôt",
+    "configBackupHint": "Restitue ce qu'elle a enregistré, clés et identifiants compris.",
+    "password": "Mot de passe de la sauvegarde de configuration",
+    "previousCopy": "Prendre la copie précédente au lieu de l'actuelle",
+    "check": "Vérifier",
+    "run": "Reconstruire",
+    "checking": "Lecture du dépôt…",
+    "rebuilding": "Reconstruction du catalogue…",
+    "wouldRegister": "{{points}} point(s) de restauration seraient enregistrés en {{chains}} chaîne(s) à partir de {{sessions}} dossier(s) de session ; {{known}} déjà au catalogue.",
+    "registered": "{{points}} point(s) de restauration enregistrés en {{chains}} chaîne(s) à partir de {{sessions}} dossier(s) de session ; {{known}} déjà au catalogue.",
+    "fromConfigBackup": "{{count}} d'entre eux viennent de la sauvegarde de configuration.",
+    "jobDefinitions": "Les tâches reprennent leurs réglages des définitions écrites le <1></1>.",
+    "states": "{{gfs}} point(s) de restauration retrouvent leurs marques GFS et {{bin}} retournent à la corbeille.",
+    "statesDone": "{{gfs}} point(s) de restauration ont retrouvé leurs marques GFS et {{bin}} sont retournés à la corbeille.",
+    "broken": "Il manque une sauvegarde de disque à {{missing}} point(s) et {{broken}} ont une chaîne rompue.",
+    "configBackupThere": "Le dépôt contient une sauvegarde de configuration. Avec son mot de passe, les clés et identifiants reviennent aussi.",
+    "configBackupForAdmin": "Le dépôt contient une sauvegarde de configuration. Un administrateur peut reconstruire avec elle pour retrouver aussi les clés et les identifiants.",
+    "foreign": "{{count}} session(s) ont été écrites par le serveur {{server}} et sont ignorées.",
+    "adopt": "Ce serveur le remplace",
+    "jobs": "Tâches restituées, désactivées ({{count}})",
+    "inventories": "Inventaires restitués ({{count}})",
+    "source": {
+      "config-backup": "sauvegarde de configuration",
+      "job-definitions": "définitions de tâches",
+      "manifest": "manifestes seuls"
+    },
+    "withoutKeys": "{{count}} chaîne(s) chiffrée(s) sans clé au catalogue.",
+    "skipped": "Ignorées : {{orphan}} orphelines, {{foreign}} d'un autre serveur, {{unreadable}} illisibles",
+    "brokenLinks": "Sessions sans précédente ({{count}})",
+    "more": "et {{count}} de plus",
+    "openInventories": "Inventaire",
+    "openJobs": "Tâches",
+    "completeInventories": "Indiquez l'adresse et les identifiants des inventaires restitués.",
+    "enableJobs": "Vérifiez les tâches restituées, puis activez-les.",
+    "keys": "{{count}} chaîne(s) chiffrée(s) attendent leurs clés. Chaque clé est essayée sur chaque chaîne.",
+    "key": "Clé de chiffrement {{number}}",
+    "anotherKey": "Ajouter une clé",
+    "tryKeys": "Essayer les clés",
+    "keyResult": "{{keyed}} point(s) de restauration ont reçu leur clé, {{unmatched}} ne s'ouvrent avec aucune et {{unreadable}} sont illisibles.",
+    "nothingLeft": "Il ne reste rien d'autre à faire."
+  },
+  "scan": {
+    "title": "Résultat de la dernière analyse",
+    "nothing": "Rien qui demande votre attention.",
+    "notInCatalog_one": "{{count}} session de sauvegarde de ce référentiel n’est pas dans le catalogue. La reconstruction depuis le référentiel peut l’enregistrer.",
+    "notInCatalog_other": "{{count}} sessions de sauvegarde de ce référentiel ne sont pas dans le catalogue. La reconstruction depuis le référentiel peut les enregistrer."
+  },
+  "manifests": {
+    "pendingTitle_one": "{{count}} point de restauration n’a pas de manifeste dans ce référentiel",
+    "pendingTitle_other": "{{count}} points de restauration n’ont pas de manifeste dans ce référentiel",
+    "pendingBody": "Le manifeste est l’enregistrement propre au référentiel d’un point de restauration. Sans lui, le point se restaure normalement, mais une reconstruction du catalogue depuis ce référentiel ne le trouverait pas. Une analyse ou une vérification enregistre les manifestes manquants.",
+    "pendingChip_one": "{{count}} sans manifeste",
+    "pendingChip_other": "{{count}} sans manifeste",
+    "saved_one": "Manifeste manquant de {{count}} point de restauration enregistré.",
+    "saved_other": "Manifestes manquants de {{count}} points de restauration enregistrés.",
+    "failed_one": "Le manifeste de {{count}} point de restauration n’a pas pu être enregistré : {{reason}}",
+    "failed_other": "Les manifestes de {{count}} points de restauration n’ont pas pu être enregistrés : {{reason}}"
+  },
+  "configBackups": {
+    "title": "Sauvegardes de configuration",
+    "description": "Copies chiffrées de la configuration de cette appliance. Le référentiel conserve l’actuelle et la précédente.",
+    "storeOpen": "Sauvegarder…",
+    "store": "Sauvegarder",
+    "storeTitle": "Sauvegarder la configuration vers {{name}}",
+    "storeDescription": "Enregistre une nouvelle copie actuelle. L’actuelle devient la précédente, et la précédente est remplacée.",
+    "stored": "Configuration enregistrée dans {{name}}",
+    "restoreOpen": "Restaurer…",
+    "restore": "Restaurer",
+    "restoring": "Restauration…",
+    "restoreTitle": "Restaurer la configuration depuis {{name}}",
+    "restoredFrom": "Configuration restaurée depuis {{name}}",
+    "restoreDescription": "Les tâches, les points de restauration avec leurs clés de chiffrement, les référentiels, les environnements et les utilisateurs de la sauvegarde entrent dans le catalogue de cette appliance.",
+    "restoreWarning": "Les enregistrements de même ID sont remplacés par ceux de la sauvegarde, tout le reste est conservé. Un compte portant le même nom qu’un compte de la sauvegarde est remplacé par celui-ci et déconnecté, le vôtre aussi s’il en fait partie. Les paramètres serveur de la sauvegarde ne sont pas appliqués.",
+    "restoredToast": "Configuration restaurée",
+    "passwordRequired": "Saisissez le mot de passe avec lequel la copie a été faite.",
+    "repositoryReplaced": "La sauvegarde contient son propre enregistrement de ce référentiel, qui a pris la place de l’existant.",
+    "copyLabel": "Copie à restaurer",
+    "which": {
+      "current": "Actuelle",
+      "previous": "Précédente"
+    },
+    "missing": "Aucune",
+    "unreadable": "Illisible : {{reason}}",
+    "unreadableShort": "illisible",
+    "madeBy": "Version {{version}} · serveur {{server}}"
+  },
+  "browse": {
+    "title": "Parcourir le réseau de {{name}}",
+    "description": "Choisissez le partage ou le dossier pour les sauvegardes. Un appareil absent de la liste s’ouvre par son nom ou son adresse IP.",
+    "address": "Emplacement sur le réseau",
+    "network": "Réseau",
+    "open": "Ouvrir",
+    "searching": "Recherche des appareils sur le réseau…",
+    "loading": "Ouverture…",
+    "username": "Compte",
+    "signIn": "Se connecter",
+    "retry": "Réessayer",
+    "back": "Retour",
+    "emptyNetwork": "Aucun serveur de fichiers trouvé. Saisissez ci-dessus le nom ou l’adresse IP du NAS.",
+    "emptyServer": "Cet appareil n’affiche aucun partage. Vous pouvez saisir le nom du partage ci-dessus.",
+    "emptyFolder": "Aucun dossier ici. Vous pouvez utiliser cet emplacement ou créer un dossier.",
+    "newFolder": "Nouveau dossier",
+    "create": "Créer",
+    "choose": "Utiliser ce dossier"
+  },
+  "device": {
+    "via": "via {{name}}",
+    "connected": "Le serveur atteint ce référentiel via l’appareil {{name}}.",
+    "offline": "L’appareil {{name}}, via lequel le serveur atteint ce référentiel, n’est pas connecté."
+  }
+}

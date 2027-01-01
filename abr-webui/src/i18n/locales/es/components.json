@@ -1,0 +1,75 @@
+{
+  "devicePicker": {
+    "label": "Accesible a través de",
+    "direct": "Directamente desde este servidor",
+    "notConnected": "{{name}} no está conectado ahora. Su red volverá a estar accesible cuando el dispositivo esté encendido y en línea.",
+    "offline": "{{name}} (no conectado)",
+    "tooOld": "{{name}} (el agente debe actualizarse a 1.5.0)"
+  },
+  "dataTable": {
+    "range": "{{start}}–{{end}} de {{total}}",
+    "selected_one": "{{count}} seleccionado",
+    "selected_other": "{{count}} seleccionados",
+    "previousPage": "Página anterior",
+    "nextPage": "Página siguiente"
+  },
+  "pipeline": {
+    "title": "Canalización",
+    "bottleneck": "Cuello de botella: {{label}}",
+    "bottleneckNone": "Cuello de botella: —",
+    "bottleneckHint": "Deducido de dónde espera la canalización de transferencia: contrapresión del repositorio frente a la espera de la lectura del invitado / la LAN. Una lectura de mejor esfuerzo de la canalización, no una medición de hardware.",
+    "bottleneckLabel": {
+      "source": "Origen (lectura del invitado)",
+      "network": "Red (LAN)",
+      "target": "Destino (repositorio)"
+    },
+    "stage": {
+      "source": {
+        "label": "Origen",
+        "sub": "lectura del invitado"
+      },
+      "network": {
+        "label": "Red",
+        "sub": "por la LAN"
+      },
+      "target": {
+        "label": "Destino",
+        "sub": "repositorio · físico"
+      },
+      "pulled": "leído",
+      "pool": "pool"
+    },
+    "caption": {
+      "staging": "Leyendo y preparando la imagen de origen en la appliance; la transferencia al host de destino comienza a continuación.",
+      "onWire": " ({{rate}} en el enlace)",
+      "incremental": "Reconstruyendo la imagen a <1>{{rate}}</1> lógicos: una copia incremental reemite la imagen completa desde el repositorio a través de localhost, por lo que no es el rendimiento del enlace ni de escritura en el repositorio.",
+      "processing": "Procesando <1>{{rate}}</1> de la imagen del invitado; la escritura en el repositorio es la huella física tras la compresión.",
+      "fallback": "La escritura en el repositorio son bytes físicos tras la compresión."
+    }
+  },
+  "logViewer": {
+    "filter": {
+      "info": "Información",
+      "warnings": "Advertencias",
+      "errors": "Errores"
+    },
+    "live": "en vivo",
+    "autoScroll": "Autodesplazamiento",
+    "autoScrollOn": "El autodesplazamiento está activado: la vista sigue las entradas más recientes. Haz clic, o desplázate hacia arriba, para detenerla aquí.",
+    "autoScrollOff": "El autodesplazamiento está desactivado: la vista se queda donde está mientras siguen llegando entradas. Haz clic, o desplázate hasta el final, para volver a seguir las más recientes.",
+    "stateOn": "activado",
+    "stateOff": "desactivado",
+    "newEntries_one": "{{count}} entrada nueva",
+    "newEntries_other": "{{count}} entradas nuevas",
+    "empty": {
+      "title": "Aún no hay salida de registro",
+      "description": "Las líneas se transmitirán aquí una vez que comience la ejecución."
+    }
+  },
+  "brand": {
+    "tagline": "Copia de seguridad y replicación"
+  },
+  "progressBar": {
+    "label": "Progreso"
+  }
+}

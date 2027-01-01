@@ -1,0 +1,834 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright © 2026 Norvitex OÜ (AltaStor.com)
+
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { type ColumnDef } from "@tanstack/react-table";
+import {
+  Plus,
+  RefreshCw,
+  Search,
+  Server,
+  Shield,
+  X,
+} from "@/lib/icons";
+import { PageHeader } from "@/components/PageHeader";
+import { DataTable } from "@/components/DataTable";
+import { StatusPill } from "@/components/StatusPill";
+import { EmptyState } from "@/components/EmptyState";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Hint } from "@/components/ui/tooltip";
+import { toast } from "@/components/ui/sonner";
+import { cn } from "@/lib/utils";
+import { formatStorage } from "@/lib/format";
+import { totalVmSizeGB } from "@/lib/vmSize";
+import { TimeStamp } from "@/components/TimeStamp";
+import { PROTECTION_META } from "@/lib/status";
+import { useWorldStore } from "@/store/world";
+import { useUiStore } from "@/store/ui";
+import type { Environment, MachinePlatform, ProtectionStatus, VM } from "@/types";
+import { VmIcon } from "./components/VmIcon";
+import { ProxmoxVmMarks } from "./components/ProxmoxVmMarks";
+import {
+  ProtectionFilterChips,
+  type ProtectionFilter,
+} from "./components/ProtectionFilterChips";
+import { ProtectionCoverageStrip } from "./components/ProtectionCoverageStrip";
+import { POWER_META, osFamilyLabel } from "./components/vm-presentation";
+import { ResizeHandle, useResizablePanel } from "@/components/ResizablePanel";
+import { EstateTree } from "./components/EstateTree";
+import { AddEnvironmentDialog } from "./components/AddEnvironmentDialog";
+import { EditEnvironmentDialog } from "./components/EditEnvironmentDialog";
+import { DeleteEnvironmentDialog } from "./components/DeleteEnvironmentDialog";
+import { WindowsAgentsCard, useAgents } from "./components/WindowsAgents";
+import { DirectoriesCard } from "./components/Directories";
+import { LinuxMachinesCard } from "./components/LinuxMachines";
+import { MachineGlyph } from "./components/MachineGlyph";
+import { WebServersCard } from "./components/WebServers";
+import { AGENT_SOURCES, agentRow, rowLink, vmRow, type MachineRow } from "./machines";
+import { InventoryBackupsDialog } from "@/features/inventory-backups/InventoryBackupsDialog";
+import { buildTree, collectVmIds, type TreeNode } from "./topology";
+import { restoreLink } from "@/features/restore/link";
+import { useCan } from "@/store/permissions";
+import { countOf } from "@/lib/count";
+
+type PowerFilter = "all" | VM["powerState"];
+type OsFilter = "all" | VM["osFamily"];
+
+/** Long enough to read a cause such as "Hyper-V host 192.168.13.135 rejected
+ *  the credentials for …: Failed to authenticate the user … with ntlm". */
+const FAILED_RESCAN_TOAST_MS = 10_000;
+
+/** Shown for at most this many failed environments; the rest are counted. */
+const LISTED_RESCAN_FAILURES = 3;
+
+/** A "Rescan all" verdict: the summary line, then each failed environment
+ *  with the appliance's reason for it. */
+function RescanFailures({
+  summary,
+  failures,
+}: {
+  summary: string;
+  failures: { name: string; reason: string | null }[];
+}) {
+  const { t } = useTranslation("inventory");
+  const listed = failures.slice(0, LISTED_RESCAN_FAILURES);
+  const more = failures.length - listed.length;
+  return (
+    <span className="flex flex-col gap-1">
+      <span>{summary}</span>
+      {listed.map((f, i) => (
+        <span key={i} className="break-words">
+          {t("rescan.failedCause", { name: f.name, reason: f.reason ?? t("rescan.noReason") })}
+        </span>
+      ))}
+      {more > 0 && <span>{t("rescan.moreFailed", { count: more })}</span>}
+    </span>
+  );
+}
+
+function isProtectionStatus(v: string | null): v is ProtectionStatus {
+  return v === "protected" || v === "warning" || v === "unprotected";
+}
+
+const MACHINE_PLATFORMS: MachinePlatform[] = ["windows", "linux", "web"];
+const PLATFORM_LABEL = {
+  windows: "machines.agentSource",
+  linux: "machines.linuxSource",
+  web: "machines.webSource",
+} as const;
+
+export default function InventoryPage() {
+  const { t } = useTranslation("inventory");
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [addEnvOpen, setAddEnvOpen] = useState(false);
+  const [rescanning, setRescanning] = useState(false);
+
+  // Live world data — re-renders on every simulation tick.
+  const vms = useWorldStore((s) => s.vms);
+  const environments = useWorldStore((s) => s.environments);
+  const hosts = useWorldStore((s) => s.hosts);
+  const jobs = useWorldStore((s) => s.jobs);
+  const restorePoints = useWorldStore((s) => s.restorePoints);
+  const rescanEnvironment = useWorldStore((s) => s.rescanEnvironment);
+  // Windows and Linux machines, from their backup agents, and web servers:
+  // sources of their own, listed beside the VMs.
+  const { data: agents = [] } = useAgents();
+  const canAdd = useCan("inventory.create");
+  const canRescan = useCan("inventory.rescan");
+  const canRestore = useCan("restore.start");
+  const canProtect = useCan("job.create");
+  const canViewJobs = useCan("job.view");
+
+  // envFilter from the global UI store seeds the environment filter (optional).
+  const globalEnvFilter = useUiStore((s) => s.envFilter);
+
+  const protectionParam = searchParams.get("protection");
+  // The estate tree's current selection — scopes the VM list below it. Null
+  // means the whole estate (no scope).
+  const [scope, setScope] = useState<TreeNode | null>(null);
+  const [protection, setProtection] = useState<ProtectionFilter>(
+    isProtectionStatus(protectionParam) ? protectionParam : "all",
+  );
+  const [envId, setEnvId] = useState<string>(globalEnvFilter !== "all" ? globalEnvFilter : "all");
+  const [os, setOs] = useState<OsFilter>("all");
+  const [power, setPower] = useState<PowerFilter>("all");
+  const [search, setSearch] = useState("");
+
+  const treeRow = useResizablePanel("altastor.inventory.estate-width", 300);
+
+  // Keep the protection filter in sync if the Dashboard drills in with a new param.
+  useEffect(() => {
+    if (isProtectionStatus(protectionParam)) setProtection(protectionParam);
+  }, [protectionParam]);
+
+  const tree = useMemo(() => buildTree(environments, hosts, vms), [environments, hosts, vms]);
+
+  const scopeVmIds = useMemo(() => (scope ? new Set(collectVmIds(scope)) : null), [scope]);
+
+  const envName = useMemo(
+    () => new Map(environments.map((e) => [e.id, e.name])),
+    [environments],
+  );
+  const hostName = useMemo(() => new Map(hosts.map((h) => [h.id, h.name])), [hosts]);
+
+  // Map vmId -> first backup job that covers it, for the "Protect / Back up now" action.
+  const jobForVm = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const j of jobs) {
+      for (const id of j.vmIds) if (!map.has(id)) map.set(id, j.id);
+    }
+    return map;
+  }, [jobs]);
+
+  // Map vmId -> total size of its restore points, for the Backup size column.
+  const backupSizeByVm = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const rp of restorePoints) {
+      map.set(rp.vmId, (map.get(rp.vmId) ?? 0) + rp.sizeGB);
+    }
+    return map;
+  }, [restorePoints]);
+
+  // Every machine, whatever its source: the VMs of the platforms, then the
+  // Windows and Linux machines of the agents and the web servers.
+  const rows = useMemo<MachineRow[]>(() => {
+    const labels = {
+      sources: {
+        windows: t("machines.agentSource"),
+        linux: t("machines.linuxSource"),
+        web: t("machines.webSource"),
+      },
+      location: t("machines.agentLocation"),
+      noJob: t("machines.agentNoJob"),
+      noBackupYet: t("machines.agentNoBackupYet"),
+      lastFailed: t("machines.agentLastFailed"),
+    };
+    return [
+      ...vms.map((v) =>
+        vmRow(
+          v,
+          envName.get(v.environmentId) ?? v.environmentId,
+          hostName.get(v.hostId) ?? v.hostId,
+          backupSizeByVm.get(v.id) ?? 0,
+        ),
+      ),
+      ...agents.map((a) => agentRow(a, jobs, labels)),
+    ];
+  }, [vms, agents, jobs, envName, hostName, backupSizeByVm, t]);
+
+  const counts = useMemo(() => {
+    const c: Record<ProtectionStatus, number> = { protected: 0, warning: 0, unprotected: 0 };
+    for (const r of rows) c[r.protection] += 1;
+    return c;
+  }, [rows]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return rows.filter((r) => {
+      // The estate tree holds the platforms only: a scope picked there shows
+      // its VMs.
+      if (scopeVmIds && !(r.vm && scopeVmIds.has(r.id))) return false;
+      if (protection !== "all" && r.protection !== protection) return false;
+      if (envId !== "all" && r.sourceId !== envId) return false;
+      if (os !== "all" && r.osFamily !== os) return false;
+      if (power !== "all") {
+        // An agent that reports counts as running, one that does not as off.
+        const state = r.vm ? r.vm.powerState : r.running ? "running" : "stopped";
+        if (state !== power) return false;
+      }
+      if (q) {
+        const hay = `${r.name} ${r.osLabel} ${r.detail} ${r.location}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [rows, scopeVmIds, protection, envId, os, power, search]);
+
+  const setProtectionFilter = (next: ProtectionFilter) => {
+    setProtection(next);
+    const params = new URLSearchParams(searchParams);
+    if (next === "all") params.delete("protection");
+    else params.set("protection", next);
+    setSearchParams(params, { replace: true });
+  };
+
+  // The attribute selects on the toolbar.
+  const selectFilterCount =
+    (envId !== "all" ? 1 : 0) +
+    (os !== "all" ? 1 : 0) +
+    (power !== "all" ? 1 : 0);
+
+  // What "Clear filters" is allowed to appear for. The protection chips are
+  // self-clearing — the "All" chip sits right there in the same control — so a
+  // chip alone must not summon a second button that undoes it; that reads as
+  // noise every time the operator taps a status. A select, the search box or a
+  // tree scope has no such escape hatch beside it, so those do summon it. The
+  // button still clears everything, protection included, when it is shown.
+  const hasClearableFilters = selectFilterCount > 0 || search.trim() !== "" || scope !== null;
+
+  // The empty state is a different question: "no rows match" is worth offering
+  // to undo whatever caused it, chip included.
+  const hasActiveFilters = protection !== "all" || hasClearableFilters;
+
+  const resetFilters = () => {
+    setProtection("all");
+    setEnvId("all");
+    setOs("all");
+    setPower("all");
+    setSearch("");
+    setScope(null);
+    const params = new URLSearchParams(searchParams);
+    params.delete("protection");
+    setSearchParams(params, { replace: true });
+  };
+
+  // The only way in the UI to pull freshly-discovered hosts/VMs from the
+  // hypervisors into the tree — used to live behind "Expand all" on the old
+  // Topology tab; now a standalone action next to the estate navigator.
+  //
+  // Every rescan has a verdict, and a failed one carries the appliance's own
+  // reason: "the host rejected the credentials" and "the host did not answer"
+  // need different fixes, so the toast must not guess which it was.
+  const handleRescan = async () => {
+    if (rescanning || environments.length === 0) return;
+    setRescanning(true);
+    try {
+      const results = await Promise.all(environments.map((env) => rescanEnvironment(env.id)));
+      const failures = environments.flatMap((env, i) => {
+        const r = results[i];
+        return r.ok ? [] : [{ name: env.name, reason: r.reason }];
+      });
+      const total = results.length;
+      const answered = total - failures.length;
+      if (failures.length === 0) {
+        toast.success(t("rescan.doneTitle"), {
+          description: t("rescan.doneDesc", { count: total }),
+        });
+        return;
+      }
+      const summary =
+        answered === 0 ? t("rescan.failedDesc", { count: total }) : t("rescan.partialDesc", { ok: answered, total });
+      const description = <RescanFailures summary={summary} failures={failures} />;
+      if (answered === 0) {
+        toast.error(t("rescan.failedTitle"), { description, duration: FAILED_RESCAN_TOAST_MS });
+      } else {
+        toast.warning(t("rescan.partialTitle"), { description, duration: FAILED_RESCAN_TOAST_MS });
+      }
+    } finally {
+      setRescanning(false);
+    }
+  };
+
+  const handleRescanEnvironment = async (env: Environment) => {
+    const result = await rescanEnvironment(env.id);
+    if (result.ok) {
+      toast.success(t("rescan.oneDoneTitle", { name: env.name }), {
+        description: t("rescan.oneDoneDesc", { count: result.vmCount }),
+      });
+    } else {
+      toast.error(t("rescan.oneFailedTitle", { name: env.name }), {
+        description: result.reason ? (
+          <span className="flex flex-col gap-1">
+            <span className="break-words">{result.reason}</span>
+            <span>{t("rescan.oneFailedDesc")}</span>
+          </span>
+        ) : (
+          t("rescan.oneFailedDesc")
+        ),
+        duration: result.reason ? FAILED_RESCAN_TOAST_MS : undefined,
+      });
+    }
+  };
+
+  const [deleteEnvTarget, setDeleteEnvTarget] = useState<Environment | null>(null);
+  const [backupsEnvTarget, setBackupsEnvTarget] = useState<Environment | null>(null);
+  const [editEnvTarget, setEditEnvTarget] = useState<Environment | null>(null);
+
+  const columns = useMemo<ColumnDef<MachineRow, unknown>[]>(
+    () => [
+      {
+        accessorKey: "name",
+        header: t("table.machine"),
+        cell: ({ row }) => {
+          const r = row.original;
+          return (
+            <div className="flex items-center gap-2.5">
+              {r.vm ? <VmIcon vm={r.vm} /> : <AgentIcon platform={r.agent!.platform} running={r.running} />}
+              <div className="min-w-0 max-w-[240px]">
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate font-medium">{r.name}</span>
+                  {r.vm && <ProxmoxVmMarks vm={r.vm} />}
+                </div>
+                <span className="block truncate text-xs text-muted-foreground">{r.detail}</span>
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: "location",
+        header: t("table.location"),
+        meta: { tooltip: t("table.locationHint") },
+        accessorFn: (r) => r.location,
+        cell: ({ row }) => (
+          <Hint label={row.original.location}>
+            <span className="block max-w-[180px] truncate text-sm text-muted-foreground">
+              {row.original.location}
+            </span>
+          </Hint>
+        ),
+      },
+      {
+        id: "size",
+        header: t("table.size"),
+        /* The orchestrator reports disk capacity but not per-VM used bytes, so a
+         * VM's size falls back to provisioned; an agent reports the used space
+         * of its volumes. The header hint says which number the reader is
+         * looking at. */
+        meta: { tooltip: t("table.sizeHint") },
+        accessorFn: (r) => r.sizeGB,
+        cell: ({ row }) => (
+          <span className="nums text-sm">
+            {/* Nobody counted a web server's files before its first backup */}
+            {row.original.agent?.platform === "web" ? "–" : formatStorage(row.original.sizeGB, 0)}
+          </span>
+        ),
+      },
+      {
+        id: "backupSize",
+        header: t("table.backupSize"),
+        meta: { tooltip: t("table.backupSizeHint") },
+        accessorFn: (r) => r.backupSizeGB,
+        cell: ({ row }) => (
+          <span className="nums text-sm">{formatStorage(row.original.backupSizeGB, 0)}</span>
+        ),
+      },
+      {
+        accessorKey: "protection",
+        header: t("table.protection"),
+        meta: { tooltip: t("table.protectionHint") },
+        // Severity order so descending surfaces the most exposed machines first.
+        sortingFn: (a, b) => {
+          const rank: Record<ProtectionStatus, number> = {
+            protected: 0,
+            warning: 1,
+            unprotected: 2,
+          };
+          return rank[a.original.protection] - rank[b.original.protection];
+        },
+        cell: ({ row }) => {
+          const r = row.original;
+          return (
+            <Hint label={r.protectionNote ?? PROTECTION_META[r.protection].label}>
+              <span className="inline-flex">
+                <StatusPill meta={PROTECTION_META[r.protection]} size="sm" />
+              </span>
+            </Hint>
+          );
+        },
+      },
+      {
+        accessorKey: "lastBackupAt",
+        header: t("table.lastBackup"),
+        meta: { tooltip: t("table.lastBackupHint") },
+        sortingFn: (a, b) => {
+          const av = a.original.lastBackupAt ? new Date(a.original.lastBackupAt).getTime() : 0;
+          const bv = b.original.lastBackupAt ? new Date(b.original.lastBackupAt).getTime() : 0;
+          return av - bv;
+        },
+        cell: ({ row }) => <TimeStamp value={row.original.lastBackupAt} />,
+      },
+      {
+        id: "points",
+        header: t("table.points"),
+        meta: { tooltip: t("table.pointsHint") },
+        accessorFn: (r) => r.points ?? -1,
+        cell: ({ row }) =>
+          row.original.points === null ? (
+            <span className="text-sm text-muted-foreground">—</span>
+          ) : (
+            <span className="nums text-sm">{row.original.points}</span>
+          ),
+      },
+      // OS sits at the END and carries only the family (Windows / Linux /
+      // macOS) — the full product string ("Microsoft Windows Server 2022
+      // (64-bit)") is the widest value in the table and the least often scanned,
+      // so it lives in the hover tooltip instead of a wide column.
+      {
+        id: "os",
+        header: t("table.os"),
+        // Sort by the family shown, not the raw product string behind the
+        // tooltip — sorting a column by a value it doesn't display is a
+        // usability trap ("Windows 11" and "Windows Server 2022" would sort
+        // apart under one identical-looking label).
+        accessorFn: (r) => osFamilyLabel(r.osFamily),
+        cell: ({ row }) => {
+          const r = row.original;
+          return (
+            <Hint label={r.osLabel || osFamilyLabel(r.osFamily)}>
+              <span className="block truncate text-sm text-muted-foreground">
+                {osFamilyLabel(r.osFamily)}
+              </span>
+            </Hint>
+          );
+        },
+      },
+      {
+        id: "action",
+        header: "",
+        enableSorting: false,
+        cell: ({ row }) => {
+          const r = row.original;
+          // The row itself is clickable, so each link stops the click from also
+          // reaching the row's own navigation.
+          if (r.agent) {
+            // A Windows machine opens its backup job on a click; only one
+            // without a job gets a button, to create one. Its files are not
+            // restored from here yet.
+            if (r.job || !canProtect) return null;
+            return (
+              <Button asChild variant="subtle" size="sm">
+                <Link to={rowLink(r)} onClick={(e) => e.stopPropagation()}>
+                  <Shield className="h-3.5 w-3.5" />
+                  {t("actions.protect")}
+                </Link>
+              </Button>
+            );
+          }
+          const vm = r.vm!;
+          if (vm.protection === "protected") {
+            if (!canRestore) return null;
+            return (
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground opacity-100 transition-opacity sm:opacity-0 sm:group-hover/row:opacity-100 sm:group-focus-within/row:opacity-100 sm:focus-visible:opacity-100"
+              >
+                <Link to={restoreLink(vm.id)} onClick={(e) => e.stopPropagation()}>
+                  {t("actions.restore")}
+                </Link>
+              </Button>
+            );
+          }
+          const coveringJob = jobForVm.get(vm.id);
+          // A template is kept to clone VMs from and never runs, so it is not
+          // offered for protection (ABR-741); a job can still include it.
+          if (!coveringJob && vm.proxmox?.template) return null;
+          if (coveringJob ? !canViewJobs : !canProtect) return null;
+          return (
+            <Button asChild variant="subtle" size="sm">
+              <Link
+                to={coveringJob ? `/jobs/${coveringJob}` : `/jobs/new/backup?vm=${vm.id}`}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Shield className="h-3.5 w-3.5" />
+                {t("actions.protect")}
+              </Link>
+            </Button>
+          );
+        },
+      },
+    ],
+    [jobForVm, t, canRestore, canProtect, canViewJobs],
+  );
+
+  const runningCount = rows.filter((r) => r.running).length;
+  // How much data is actually exposed, not just how many machines are. A count
+  // of three unprotected machines says nothing about whether that is a scratch
+  // box or the file server — the strip's percentage is a share, and this is its
+  // magnitude. Used bytes where the source reports them, provisioned where it
+  // doesn't, matching the Size column's own fallback; a VM listed by two
+  // environments counts once.
+  const exposedGB = useMemo(
+    () =>
+      totalVmSizeGB(vms.filter((v) => v.protection !== "protected")) +
+      rows
+        .filter((r) => r.kind === "agent" && r.protection !== "protected")
+        .reduce((sum, r) => sum + r.sizeGB, 0),
+    [vms, rows],
+  );
+  // The platforms, and the agents as one source of their own.
+  const sourceCount = environments.length + (agents.length > 0 ? 1 : 0);
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title={t("page.title")}
+        description={t("header.description", {
+          machines: countOf("machine", rows.length),
+          sources: countOf("source", sourceCount),
+          running: runningCount,
+        })}
+        actions={
+          <>
+            {/* Default size (h-9), not sm (h-8): the header actions and every
+                control on the toolbar below settle on one height. */}
+            {canRescan && (
+              <Hint label={t("rescan.tooltip")}>
+                <Button
+                  variant="outline"
+                  onClick={() => void handleRescan()}
+                  disabled={rescanning || environments.length === 0}
+                >
+                  <RefreshCw className={cn("h-4 w-4", rescanning && "animate-spin")} />
+                  {rescanning ? t("rescan.running") : t("actions.rescanAll")}
+                </Button>
+              </Hint>
+            )}
+            {canAdd && (
+              <Button onClick={() => setAddEnvOpen(true)}>
+                <Plus className="h-4 w-4" />
+                {t("actions.addEnvironment")}
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      {/* One compact coverage line — proportion + %, not a KPI grid restating the dashboard. */}
+      <ProtectionCoverageStrip
+        counts={counts}
+        total={rows.length}
+        running={runningCount}
+        exposedGB={exposedGB}
+      />
+
+      {/* Toolbar. The filters used to hide behind a "Filters" popover while
+          Backup jobs put its filter inline beside a wide search — same job, two
+          grammars. This is the Backup jobs grammar: a search that takes the
+          slack, the selects beside it, nothing hidden.
+
+          Two tiers, not one row. Protection is the estate's primary
+          segmentation and stays a control of its own; the selects narrow within
+          it. Below `lg` the search takes its own line and the selects wrap in
+          pairs — full width below `sm`. */}
+      <div className="space-y-3">
+        <ProtectionFilterChips
+          value={protection}
+          counts={counts}
+          total={rows.length}
+          onChange={setProtectionFilter}
+        />
+
+        <div className="flex flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-center">
+          {/* The 16rem floor is what makes the row wrap instead of collapse: a
+              search box you cannot read your own query in is worse than a
+              second line. */}
+          <div className="relative min-w-[16rem] flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t("search.placeholder")}
+              className="pl-9"
+              aria-label={t("search.aria")}
+            />
+          </div>
+
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <Select value={envId} onValueChange={setEnvId}>
+              <SelectTrigger
+                id="filter-environment"
+                aria-label={t("filters.environment")}
+                className="w-full sm:w-40"
+              >
+                <SelectValue placeholder={t("filters.placeholderEnvironment")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("filters.allEnvironments")}</SelectItem>
+                {environments.map((e) => (
+                  <SelectItem key={e.id} value={e.id}>
+                    {e.name}
+                  </SelectItem>
+                ))}
+                {MACHINE_PLATFORMS.filter((platform) => agents.some((a) => a.platform === platform)).map((platform) => (
+                  <SelectItem key={platform} value={AGENT_SOURCES[platform]}>
+                    {t(PLATFORM_LABEL[platform])}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={os} onValueChange={(v) => setOs(v as OsFilter)}>
+              <SelectTrigger id="filter-os" aria-label={t("filters.os")} className="w-full sm:w-40">
+                <SelectValue placeholder={t("filters.placeholderOs")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("filters.allOs")}</SelectItem>
+                <SelectItem value="windows">{t("filters.windows")}</SelectItem>
+                <SelectItem value="linux">{t("filters.linux")}</SelectItem>
+                <SelectItem value="macos">{t("filters.macos")}</SelectItem>
+                <SelectItem value="unknown">{t("filters.unknown")}</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <Select value={power} onValueChange={(v) => setPower(v as PowerFilter)}>
+              <SelectTrigger id="filter-power" aria-label={t("filters.power")} className="w-full sm:w-40">
+                <SelectValue placeholder={t("filters.placeholderPower")} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t("filters.anyPower")}</SelectItem>
+                {(Object.keys(POWER_META) as VM["powerState"][]).map((p) => (
+                  <SelectItem key={p} value={p}>
+                    {POWER_META[p].label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {hasClearableFilters && (
+              <Button variant="ghost" onClick={resetFilters} className="text-muted-foreground">
+                <X className="h-3.5 w-3.5" />
+                {t("filters.clear")}
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Body: the sources on the left — the estate tree of the platforms,
+          scoping the list, and the agents' machines and the web servers —
+          and every machine on the right. */}
+      <div
+        ref={treeRow.rowRef}
+        className="grid gap-4 lg:grid-cols-[var(--estate-w)_minmax(0,1fr)]"
+        style={{ "--estate-w": `${treeRow.width}px` } as React.CSSProperties}
+      >
+        {/* The estate tree, and under it the machines backed up through the
+            agent and the web servers: sources with machines, not VMs. */}
+        <div className="flex h-max min-w-0 flex-col gap-4">
+          {/* `relative` anchors the drag strip, which sits in the grid gap. */}
+          <Card className="relative h-max overflow-visible">
+            <ScopeHeader scope={scope} onClear={() => setScope(null)} total={rows.length} />
+            <div className="max-h-[64vh] overflow-y-auto overflow-x-hidden p-2">
+              <EstateTree
+                tree={tree}
+                selectedKey={scope?.key ?? null}
+                onSelectScope={setScope}
+                onEditEnvironment={setEditEnvTarget}
+                onRescanEnvironment={(env) => void handleRescanEnvironment(env)}
+                onDeleteEnvironment={setDeleteEnvTarget}
+                onShowInventoryBackups={setBackupsEnvTarget}
+              />
+            </div>
+            <ResizeHandle
+              width={treeRow.width}
+              onCommit={treeRow.commit}
+              onReset={treeRow.reset}
+              label={t("estate.resizeLabel")}
+            />
+          </Card>
+          <div className="space-y-4">
+            <WindowsAgentsCard />
+            <LinuxMachinesCard />
+            <WebServersCard />
+            <DirectoriesCard />
+          </div>
+        </div>
+
+        <div className="min-w-0">
+          <DataTable
+            columns={columns}
+            data={filtered}
+            // Two environments can list one VM (an ESXi host and its vCenter).
+            getRowId={(r) => r.key}
+            onRowClick={(r) => navigate(rowLink(r))}
+            initialSorting={[{ id: "protection", desc: true }]}
+            pageSize={10}
+            // Narrowing the estate should show the result from the top; a
+            // background refresh of the same machines should not move the page.
+            resetPageKey={`${scope?.key ?? ""}|${protection}|${envId}|${os}|${power}|${search.trim()}`}
+            rowClassName={() => "group/row"}
+            emptyState={
+              <EmptyState
+                icon={Server}
+                title={hasActiveFilters ? t("empty.filteredTitle") : t("empty.title")}
+                description={hasActiveFilters ? t("empty.filteredDesc") : t("empty.desc")}
+                action={
+                  hasActiveFilters ? (
+                    <Button variant="outline" size="sm" onClick={resetFilters}>
+                      {t("empty.clearFilters")}
+                    </Button>
+                  ) : canAdd ? (
+                    <Button size="sm" onClick={() => setAddEnvOpen(true)}>
+                      <Plus className="h-3.5 w-3.5" />
+                      {t("actions.addEnvironment")}
+                    </Button>
+                  ) : undefined
+                }
+                compact
+              />
+            }
+          />
+        </div>
+      </div>
+
+      <AddEnvironmentDialog open={addEnvOpen} onOpenChange={setAddEnvOpen} />
+      <EditEnvironmentDialog
+        environment={editEnvTarget}
+        open={editEnvTarget !== null}
+        onOpenChange={(o) => !o && setEditEnvTarget(null)}
+      />
+      <DeleteEnvironmentDialog
+        environment={deleteEnvTarget}
+        open={deleteEnvTarget !== null}
+        onOpenChange={(o) => !o && setDeleteEnvTarget(null)}
+      />
+      <InventoryBackupsDialog environment={backupsEnvTarget} onClose={() => setBackupsEnvTarget(null)} />
+    </div>
+  );
+}
+
+/* --------------------------------- scope ---------------------------------- */
+
+function ScopeHeader({
+  scope,
+  onClear,
+  total,
+}: {
+  scope: TreeNode | null;
+  onClear: () => void;
+  total: number;
+}) {
+  const { t } = useTranslation("inventory");
+  return (
+    <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+      <button
+        type="button"
+        onClick={onClear}
+        aria-current={scope === null ? "true" : undefined}
+        className={cn(
+          "flex items-center gap-2 px-1.5 py-1 text-left text-sm transition-colors",
+          scope === null ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
+        )}
+      >
+        <Server className="h-4 w-4" />
+        {t("scope.all")}
+        <span className="nums text-xs text-muted-foreground">{total}</span>
+      </button>
+      {scope !== null && (
+        <Button variant="ghost" size="sm" className="h-7 text-muted-foreground" onClick={onClear}>
+          <X className="h-3.5 w-3.5" />
+          {t("common:actions.clear")}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+
+/** A machine backed up through its agent, or a web server: its platform's mark,
+ *  with a dot for whether it answers, as a VM's icon has one for its power. */
+function AgentIcon({ platform, running }: { platform: MachinePlatform; running: boolean }) {
+  const { t } = useTranslation("inventory");
+  const status = running ? t("windowsAgents.online") : t("machines.agentOffline");
+  return (
+    <Hint label={`${t(PLATFORM_LABEL[platform])} · ${status}`}>
+      <span
+        className="relative flex h-7 w-7 shrink-0 items-center justify-center bg-muted/60 text-muted-foreground"
+        aria-label={`${t(PLATFORM_LABEL[platform])}, ${status}`}
+      >
+        <MachineGlyph platform={platform} className="h-3.5 w-3.5" />
+        <span
+          className={cn(
+            "absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-card",
+            running ? "bg-online" : "bg-muted-foreground/50",
+          )}
+        />
+      </span>
+    </Hint>
+  );
+}

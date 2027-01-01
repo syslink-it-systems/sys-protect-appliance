@@ -1,0 +1,81 @@
+{
+  "greeting": {
+    "morning": "Buenos días, {{name}}",
+    "afternoon": "Buenas tardes, {{name}}",
+    "evening": "Buenas noches, {{name}}",
+    "plain": "Bienvenido de nuevo"
+  },
+  "header": {
+    "loading": "Cargando estado de protección…",
+    "unavailable": "Estado de protección no disponible",
+    "descriptionVmOnly": "Protegiendo {{protected}} de {{vms}} en {{envs}} · {{points}}",
+    "descriptionWithPhysical": "Protegiendo {{protected}} de {{total}} VMs y {{physicalProtected}} de {{physicalTotal}} servidores físicos en {{env}} entornos · {{points}} puntos de restauración"
+  },
+  "error": {
+    "title": "No se pudo cargar el resumen del panel",
+    "body": "El dispositivo no respondió, así que estas cifras son desconocidas, no cero.",
+    "retry": "Reintentar"
+  },
+  "kpi": {
+    "coverage": {
+      "label": "Cobertura de protección",
+      "hint": "{{protected}} de {{vms}} protegidas",
+      "drill": "{{count}} sin proteger"
+    },
+    "success": {
+      "label": "Tasa de éxito en 24 h",
+      "hint": "{{runs}} · {{failed}} fallidas",
+      "drill": "Actividad"
+    }
+  },
+  "activity": {
+    "title": "Actividad de copias de seguridad",
+    "subtitle_one": "Últimos 14 días · {{count}} ejecución",
+    "subtitle_other": "Últimos 14 días · {{count}} ejecuciones",
+    "successRate": "tasa de éxito en el periodo",
+    "noRuns": "sin ejecuciones en el periodo",
+    "totalRuns": "Ejecuciones totales",
+    "ariaLabel": "Actividad de copias de seguridad: {{rate}} % de éxito en {{days}}, {{runs}} en total, {{failed}} fallidas.",
+    "ariaLabelNoRuns": "Actividad de copias de seguridad: no se registraron ejecuciones en {{days}} días, por lo que no hay tasa de éxito."
+  },
+  "donut": {
+    "title": "Estado de protección",
+    "center": "{{protected}} de {{total}} protegidas",
+    "ariaLabel": "Protección: {{coverage}} % de {{vms}} protegidas, {{warning}} fuera de RPO, {{unprotected}} sin proteger."
+  },
+  "live": {
+    "title": "Actividad en vivo",
+    "allActivity": "Actividad",
+    "statusNone": "No hay ejecuciones de copia de seguridad activas.",
+    "statusOne": "{{name}} en ejecución.",
+    "statusMany": "{{count}} ejecuciones de copia de seguridad en curso.",
+    "emptyNoRuns": "No hay ejecuciones activas en este momento.",
+    "emptyNextScheduled": "Próxima programada {{when}} ({{abs}}).",
+    "progressLabel": "Progreso de {{kind}} de {{name}}",
+    "staging": "Leyendo y preparando el origen",
+    "processing": "Procesando {{name}}",
+    "stagingShort": "preparando…",
+    "recentCompletions": "Finalizaciones recientes",
+    "recentEmpty": "Todavía no hay ejecuciones finalizadas."
+  },
+  "storage": {
+    "title": "Almacenamiento e inmutabilidad",
+    "repositories": "Repositorios",
+    "ofFree": "de {{total}} · {{free}} libres",
+    "usedAcross_one": "{{percent}} % utilizado en {{count}} repositorio",
+    "usedAcross_other": "{{percent}} % utilizado en {{count}} repositorios",
+    "capacityUnknown": "Capacidad no informada",
+    "storedAcross_one": "Almacenado en {{count}} repositorio",
+    "storedAcross_other": "Almacenado en {{count}} repositorios",
+    "repoCapacityUnknown": "Sin capacidad informada",
+    "tip": {
+      "shareAria": "Almacenamiento utilizado por repositorio",
+      "share": "{{used}} almacenados · {{percent}} % de {{total}}",
+      "usedOfFree": "{{used}} de {{capacity}} · {{free}} libres",
+      "backups": "Copias aquí: {{size}}",
+      "runningLow": "Quedándose sin espacio",
+      "criticallyFull": "Crítico de lleno",
+      "noCapacity": "Sin barra de uso: el proveedor no informa capacidad"
+    }
+  }
+}

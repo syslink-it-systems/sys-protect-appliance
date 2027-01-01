@@ -1,0 +1,506 @@
+# Changelog
+
+All notable changes to `abr-vmdk-tool`, `abr-vhdx-tool`, `abr-nbd-tool` and `nbdkit-abr-plugin` are recorded here.
+
+A release is a tag, `v<year>.<month>` and then `v<year>.<month>.<n>`, on its
+release branch (`v26.09.x` for 26.09); fixes reach a release branch from `main` by
+cherry-pick.
+
+## [Unreleased]
+
+`abr-vmdk-tool` runs on Windows as well as on Linux.
+`abr-nbd-tool` and `nbdkit-abr-plugin` back up and restore the disks of Proxmox VE VMs over NBD.
+
+### Changed
+
+- `backup` and `copy` send a backup to a repository on an SMB or NFS share while they write it, no more than 64 MiB behind,
+  instead of leaving up to gigabytes of it to the moment its file is closed. On a slow NAS that took minutes without a
+  sign of life.
+- The product is named SYS-PROTECT in the descriptions of the tools and of the
+  nbdkit plugin, as the product name of the Windows programs, and in the Windows
+  agent and its installer. Folders such as
+  `%ProgramData%\AltaStor\vddk` keep their names.
+- The Windows agent is, from 1.6.0 on, named SYS-PROTECT throughout: the program `sys-protect-agent.exe` in
+  `C:\Program Files\SYS-PROTECT\Agent`, the service `SysProtectAgent`, the installer `sys-protect-agent.msi`, the registry
+  key `HKLM\SOFTWARE\SYS-PROTECT\Agent` and the data and log in `%ProgramData%\SYS-PROTECT\Agent`. Installed over an
+  older agent, `abr-agent`, it replaces it and the machine stays signed up. A group policy that sets the server's address
+  in the registry has to name the new key.
+- `abr-agent` 1.4.0 goes on when the backup server's certificate or address changes. It keeps the key the server introduces
+  itself with, accepts another certificate only when the server proves with that key that it is its own, and tries the
+  server's other addresses, and the one in the registry, when it does not reach it. Installed over an older agent it
+  keeps the machine's identity.
+- `abr-agent` 1.3.1 installs its license, its notices and those of the
+  third-party software in it beside the program. Its installer names SYS-PROTECT
+  as the publisher; the program keeps the copyright of Norvitex OÜ.
+
+### Security
+
+- The Windows agent 1.6.1 closes ways by which an ordinary user of the machine could have gained its administrator rights:
+  - A data folder in `%ProgramData%` that such a user made before the agent was installed is put aside. The agent took it
+    for its own, with the server named in it.
+  - A restore does not write through a folder that such a user turned into a link, or can turn into one, and says so in its
+    report. Links that only Administrators can change are followed as before.
+  - Only SYSTEM and the Administrators may read the agent's registry key, which holds the registration token until the
+    agent has signed up.
+- The agent shows a server at which it signs up again that it is the same agent, without sending its key.
+- Reading a damaged or forged backup no longer reaches beyond the memory of its chunk: an index whose records do not fit
+  the backup is refused. The `abr-backup-lib` submodule comes from the repository of this fork.
+
+### Added
+
+- The Windows agent 1.7.0 checks every file it restores: it reads the file back from the disk and compares its SHA-256
+  with the backup's data before the file takes its place, and reports how many files passed.
+- `abr-agent` 1.5.0 is a backup server's way into the network the machine is in, for a server on the internet. It keeps a
+  WebSocket open to the server's HTTPS port, lists file servers, shares and folders for it, and carries connections to
+  addresses there. It writes a file backup straight to a share in its network, not over the internet and back.
+- `abr-agent`, the backup agent for Windows clients and servers, and its
+  installer `abr-agent.msi`, in `agent/`: the first stage of the backup
+  server's inventory source "Windows Client / Server". The service
+  `AltaStorAgent` signs up with the server using the registration token the
+  console gives (MSI properties `SERVER`, `TOKEN`, `THUMBPRINT`, or
+  `abr-agent register`), keeps its key encrypted with DPAPI in
+  `%ProgramData%\AltaStor\Agent`, and reports its machine and volumes over
+  HTTPS, pinning the server's certificate. It builds on its own, without
+  vcpkg; see [agent/README.md](agent/README.md).
+
+- `abr-agent` 1.1.0 backs up folders when a file-backup job of the server asks
+  for it in the answer to a report: it packs them into a tar (pax) archive as
+  it reads them and sends it to the server in parts of 8 MiB, leaving out what
+  the job's exclusions name, and reports the files, the archive's SHA-256 and
+  what it could not read.
+
+- `abr-agent` 1.3.0 makes incremental and differential file backups: it
+  fetches the index of the backup that the server's order builds on, sends only
+  the files whose size or time changed since, and lists what is gone in the
+  archive's last entry. File times travel and are restored to 100 ns.
+
+- `abr-agent` 1.2.0 restores files when the server asks for it: it fetches
+  the archive of the files to restore in parts, checks its SHA-256, and
+  writes each file where it was or below a folder, under a temporary name
+  until it is whole, with its time from the backup. Files that are there are
+  replaced only when the order says so, and otherwise named in its report
+  with those it could not write.
+
+- `abr-vhdx-tool restore --block-size BYTES` gives a dynamic disk that the
+  restore creates the block size of its source. With the default of 32 MiB
+  the copy of a disk made with 1 MiB blocks took more room than the original.
+  `--fixed` creates the target as a fixed disk, so that one no longer has to
+  be restored as dynamic and converted, which wrote the data twice and needed
+  room for both files. While Windows fills a fixed disk with zeros the tool
+  reports how far the creation is. (abr-disk-lib)
+
+- `--stdin-keys`, in every tool, also takes `access-key` and
+  `source-access-key`, and `nbdkit-abr-plugin` takes `access-key` in nbdkit's
+  `-FD` and `+FILE` forms, as it takes `secret-key`. The whole of a
+  repository's S3 credentials can so stay off the command line, where every
+  process on the host can read them. `--access-key` and a plain `access-key=`
+  work as before; for the plugin, an access key that itself starts with `-` or
+  `+` has to come from a descriptor or a file.
+
+- `--group-write`, in every tool: a file storage folder its group may write
+  into, such as the root of a repository an admin shares over SMB by hand for
+  the hosts, is opened instead of refused, and kept as it is. Others must
+  still have no access to it. Without the option the rule is as before: `750`
+  or stricter. The source of a `copy` never takes it.
+
+- `info --key`, in every tool: tells whether a key decrypts a backup, from its
+  first stored chunk, so a backup server can find which key each restore point
+  of a rebuilt catalog was written with.
+
+- `list --recursive` and `list --metadata`, in every tool: the names in every
+  subfolder as `subfolder/name`, and the names that hold a metadata blob, with
+  or without a backup, so a backup server can find its sessions and manifests
+  through the tool on file and S3 storage alike. A folder that cannot be read
+  fails the listing and is named in the error.
+
+- `meta_load --recursive` and `info --recursive`, in every tool: one run reads
+  the metadata called `--name` in every folder under `--path`, or what `info`
+  says of every backup there, several at a time (`--read-threads`, 8 on S3 and
+  4 otherwise). Each name gets one JSON line in `--target`, and one that cannot
+  be read has a line with the reason without failing the others. A backup is
+  read from its index header alone, so its records stay unread. On the lab S3
+  storage 40 manifests took 0.7 s this way, and 11 s with a process each.
+
+- `info` of a backup held immutable also reports `retention_till`, the moment
+  the hold ends.
+
+- `meta_load` tells a name that holds no blob from a blob that cannot be read:
+  `no metadata is stored under '<location>'`, with `"not_found": true` in the
+  `--json` error document.
+
+- `nbdkit-abr-plugin`, for Linux: an nbdkit plugin that serves a chain of
+  backups read-only over NBD as the disk it restores to, for Proxmox VE
+  restores, where `qemu-img` reads each disk from it. `folder`, `path` and
+  `chain` name the backups, on a file repository or with `mode=s3` on S3;
+  `key` and `secret-key` also take nbdkit's `-FD` and `+FILE` forms, which keep
+  secrets off the command line. It reads through backuplib's `ChainDecoder`,
+  one request at a time, with stored blocks fetched ahead on threads of their
+  own: `read-mode=ahead` for restores, `read-mode=cache` with `cache-size` and
+  `cache-chunks` for random access, `threads` and `read-ahead` for both, by
+  default 8 and 16 with `mode=s3` and 4 and 8 otherwise. It
+  reports where the chain holds data as block status, and refuses a chain that
+  starts with an incremental. A chain
+  on a file repository is opened before nbdkit writes its pidfile, so one that
+  does not open stops nbdkit first.
+
+- `empty`, in every tool: writes an incremental backup that holds no data on top
+  of `--parent`, with the parent's geometry, compression and encryption, for a
+  disk that has not changed since the parent was taken. A backup server records
+  one for a stopped VM that has not run since its last backup, instead of
+  reading the whole disk again. It is restored and merged like any other
+  incremental.
+
+- `abr-nbd-tool`, for Linux: backs up a disk exported over NBD, such as the
+  backup export Proxmox VE hands to a backup provider for each disk of a VM,
+  through libnbd and abr-disk-lib's new NBD backend. `--nbd` takes a Unix
+  socket path or an NBD URI and `--export` the export's name. A full backup
+  skips what the export reports as reading zero; `--type incremental
+  --change-id BITMAP` reads the blocks of a QEMU dirty bitmap, and an export
+  without that bitmap is an error rather than a full read. `--bwlimit` limits
+  the read rate, and `--discard` discards each range after reading it, which
+  frees the fleecing image of a PVE backup export. Restores and the storage
+  commands are the shared ones. Built where libnbd 1.18 or later is installed
+  (`ABR_BUILD_NBD_TOOL`), with an end-to-end test against
+  `qemu-storage-daemon` under `ctest`.
+
+- `abr-vmdk-tool.exe`, for Windows 10 / Windows Server 2016 and later: one self-contained `.exe` like
+  `abr-vhdx-tool.exe`, built beside it by the `windows` and `windows-cross` targets, with the same commands and
+  options as on Linux.
+  `--api vddk` loads `vixDiskLib.dll` beside the tool or from `PATH`, or the library `ABR_VMDK_TOOL_VDDK_DIR` (its
+  `bin`) or `ABR_VMDK_TOOL_VDDK_LIB` names; with no launcher on Windows, the tool reads both variables itself and
+  refuses one that does not resolve.
+  `--api soap` is built in too, and asks vSphere what changed for a VDDK incremental as on Linux.
+  The directory of a library named either way goes on the process's DLL search path, where VMware's library finds
+  the plugins it loads for itself.
+  VMware's VDDK for Windows (8.0.3 and 9.1) and LibreVDDK's Windows build both serve, over NBDSSL and NBD, and
+  either header builds the tool (`VDDK_DIR`).
+- Without `--vddk-config`, the Windows tool hands the VDDK its configuration in a file in the account's temporary
+  directory, created by the run alone and removed at its end, and `tmpDirectory` defaults to
+  `%ProgramData%\AltaStor\vddk` when that directory exists.
+
+### Fixed
+
+- The `abr-agent.msi` a backup server hands out with its settings written in installs again. Windows refused the one of
+  1.5.0 with error 1605, since the rows the server added were not in the order it reads the Property table in.
+- A backup or copy to S3 failed once it had stored about 49 to 78 GiB, after
+  uploading all of it: the data file is one multipart upload, S3 takes 10,000
+  parts in one, and every part had 5 to 8 MiB. The parts are now sized from
+  the disk. They start at 5 MiB and grow evenly, so that 10,000 of them hold
+  the whole disk, while a small backup of a large disk keeps small parts and
+  the memory they take. Disks up to 47 GiB upload as before. A disk over
+  47 TiB, more than S3 can take in one upload, is refused before anything is
+  written. It holds for every tool, for `backup` and for `copy`; the format
+  is unchanged. A part is no longer copied in memory before it is sent.
+  (abr-backup-lib)
+
+- Removing a backup deletes its index first, and the data only after it. A
+  removal that stopped halfway left a backup that was listed and failed at
+  its first read. While the index cannot be removed, as under Object Lock,
+  the data is kept as well. (abr-backup-lib)
+
+- An encrypted backup is refused when the system has no random data for its
+  key, instead of being written with a key that was never set.
+  (abr-backup-lib)
+
+- `abr-vhdx-tool` takes the Windows libraries it imports from System32
+  alone. Windows looks for a library that is not one of its known ones in the
+  folder of the executable first, and the tool is copied to Hyper-V hosts and
+  run there as an administrator, so a library of the same name beside it was
+  loaded with those rights. The executable now carries a load configuration
+  with the System32 search flag, which MinGW's linker does not write: the
+  build sets it right after the link (`cmake/set-load-config.py`, which needs
+  Python 3; MSVC gets `/DEPENDENTLOADFLAG`). Libraries loaded later by name
+  come from System32 as well.
+
+- On Windows the tools no longer let OpenSSL read a configuration file.
+  The OpenSSL that vcpkg builds looks for `openssl.cnf` in `/etc/ssl`, which
+  on Windows is `C:\etc\ssl`, a folder any local user may create, and loads
+  the provider libraries that file names. An encrypted backup or restore run
+  by an administrator so loaded a library of a local user's choice. Nothing
+  in the tools needs a configuration file. (abr-backup-lib)
+
+- An S3 repository opens without asking the EC2 instance metadata service
+  for a region when the caller names a region or an endpoint of its own.
+  Outside EC2 that question only waits for a connection to time out: 21
+  seconds on Windows, in every run of a tool. (abr-backup-lib)
+
+- `meta_save` on S3 refused a blob on standard input with `MissingContentLength`,
+  since a pipe has no length to give; the blob is read into memory first.
+
+- `meta_save` on a file storage wrote the blob in place, so a crash or a full
+  disk could leave a truncated blob, and created missing folders with the
+  process umask. It now writes a temporary file, flushes it, renames it over the
+  old blob and flushes the folder, and creates folders with `0750` and the blob
+  with `0640`.
+
+- `meta_save` and `meta_load` stored and read a blob at the top of an S3 bucket
+  as `/<name>.abrm`, a key `remove` and `retention` never touched.
+
+- A backup to a network share that lost writes the kernel made in the
+  background, say across a reconnect, was finalized as if complete: every
+  write had succeeded, and only closing the file reported the loss, which went
+  unchecked. The restore failed with a CRC mismatch. Such a backup now fails
+  and is discarded; the same holds for metadata saved with `meta_save`.
+- An S3 download that the SDK tried again after a failed attempt wrote past
+  the bytes the failed attempt had left in its buffer, so the read failed with
+  "Failed to flush response stream"; a retried metadata download would have
+  appended a second copy. Each attempt now starts from the beginning, and a
+  metadata download that cannot be written to its target fails instead of
+  reporting success.
+- A file repository's failed create, open, write or read now says why, from
+  errno, in an `Error:` line, which `--json` reports as the error. A failed
+  write used to print a meaningless byte count instead.
+
+- On Linux, a tool whose output went to a process that had ended died of
+  SIGPIPE at its next progress line, before it could discard a partial
+  backup. That is what a stopped backup task does to the tools it runs: it
+  ends them and the process reading their output together, and the partial
+  backup stayed in the repository. The tools now ignore SIGPIPE, so the write
+  fails instead and an interrupted backup is still discarded.
+
+- Each index record of a backup carried three reserved bytes that the writer
+  never set, though the format defines them as zero: they held whatever the
+  memory had held before, so two backups of the same data were not identical.
+  They are now zero. Restores were not affected, and backups written before
+  are read as they are.
+
+- `abr-vmdk-tool --api soap` without `--thumbprint` accepted a certificate
+  that any trusted CA had issued, for whatever host. It now also requires the
+  certificate to name the host it connects to, as an IP address or a DNS
+  name, and a failed handshake says why, such as "IP address mismatch". On
+  Linux it finds the trusted CAs where Debian/Ubuntu, RHEL/Fedora and SUSE
+  keep them, or where `SSL_CERT_FILE` and `SSL_CERT_DIR` say, rather than
+  only where the OpenSSL it was built with looks. A `--thumbprint` still
+  replaces both checks.
+
+### Changed
+
+- A full `abr-vhdx-tool backup --vhdx` reads only the blocks that the disk, or
+  a parent of a differencing disk, has allocated. It read the whole virtual
+  size until now, also the parts that were never written. A disk that does not
+  tell what it has allocated is still read whole. (abr-disk-lib)
+
+- On Linux, `abr-vmdk-tool`, `abr-nbd-tool` and `nbdkit-abr-plugin` load
+  OpenSSL, curl and zlib from the system, so that their security fixes come with
+  the system's updates. vcpkg builds the AWS SDK against them in place of its
+  own static copies, which `abr-nbd-tool` and `nbdkit-abr-plugin` carried until
+  now; `abr-vmdk-tool` linked the system's before them, and no longer needs to.
+  The configure refuses a Linux build where vcpkg built any of them.
+
+- The `tmpDirectory` of the tool's own VDDK configuration is written in double quotes, as VMware's guide writes it, so
+  that a `#` in the directory is not read as a comment.
+
+- A restore with `--api soap` compresses the VMDK stream it uploads on up to
+  8 threads, and on Windows an HTTPS connection is no longer held to about
+  45 MiB/s.
+
+- `restore` and `copy` read their chains through backuplib's `ChainDecoder`:
+  threads fetch and decode the stored blocks ahead of the copy, so S3 requests
+  overlap and decompression and decryption use several cores, and a block
+  split by a newer backup's block is decoded once instead of once per part.
+  `--read-threads` and `--read-ahead` set how many threads and blocks; by
+  default 8 and 16 for a chain on S3 and 4 and 8 otherwise. The chain's merge
+  plan comes from backuplib as well.
+
+## [v26.11] - 2026-11-26
+
+`abr-vmdk-tool` reaches VMware disks over the vSphere SOAP API as well as through the VDDK.
+Both tools restore a chain of backups in one run, copy incrementals, hold a backup under Object Lock until a date and
+read their secrets from standard input.
+
+### Security
+
+- The Windows agent 1.6.1 closes ways by which an ordinary user of the machine could have gained its administrator rights:
+  - A data folder in `%ProgramData%` that such a user made before the agent was installed is put aside. The agent took it
+    for its own, with the server named in it.
+  - A restore does not write through a folder that such a user turned into a link, or can turn into one, and says so in its
+    report. Links that only Administrators can change are followed as before.
+  - Only SYSTEM and the Administrators may read the agent's registry key, which holds the registration token until the
+    agent has signed up.
+- The agent shows a server at which it signs up again that it is the same agent, without sending its key.
+
+### Added
+
+- `abr-vmdk-tool --api soap`: VMware disks over the vSphere SOAP API and HTTPS,
+  through vsphere-soap-lib, with no VDDK on the host. Backups of powered-off
+  and running VMs, at a `--snapshot` or at a snapshot of the tool's own, full
+  or incremental by changed block tracking, reporting `next_change_id` for the
+  next incremental. Restores of a whole disk, a full backup or a chain that
+  starts with one, overwriting a VM's disk in place or creating a new one,
+  attached to a VM or placed at a datastore path. `--quiesce`, `--cluster` and
+  `--resource-pool` go with it. `--api vddk` stays the default where the
+  tool is built with the VDDK, and the tool now builds with either or both
+  (`ABR_DISK_WITH_VDDK`, `ABR_DISK_WITH_SOAP`).
+  A disk created on a VM goes on a controller with a free unit, SCSI first on a VM without disks.
+- `abr-vmdk-tool --vddk-config FILE`: a configuration file handed to the VDDK when it starts (`VixDiskLib_InitEx`), for
+  its transport and logging settings.
+  A file that cannot be read is an error rather than a silent fall back to the VDDK's defaults, and `--api soap`
+  refuses the option.
+- Without `--vddk-config`, `abr-vmdk-tool` hands the VDDK a configuration of its own.
+  It switches on writes over NBD and HotAdd for LibreVDDK, which keeps them off by default, and sets `tmpDirectory` to
+  `/var/log/altastor-backup/vddk`, or to the directory `ABR_VMDK_TOOL_VDDK_TMPDIR` names, when that directory exists.
+  The VDDK's logs and temporary files are then kept there; the tool never creates the directory.
+- `ABR_VMDK_TOOL_VDDK_LIB`, read by the launcher: the VDDK library file itself, under whatever name it has, in place
+  of a VDDK root.
+  Its directory leads the library search path and the tool loads exactly that file.
+  Setting it together with `ABR_VMDK_TOOL_VDDK_DIR` is refused.
+
+- `restore --source-names LIST`, in both tools: restore a chain of backups in
+  one run in place of `--name`, the backup to start from first and the
+  incrementals on top of it in order, checked as `copy` checks it. Each block is
+  written once, as the last backup that changed it holds it. A chain that
+  starts with an incremental needs `--force`, like a single one. Under `--json`
+  a chain is reported with `source`, `source_names` and `merged_from` in place
+  of `backup` and `name`. The `--source-<...>` storage options are now refused
+  by `restore` rather than ignored.
+- `copy` of a single backup, full or incremental, and of a chain that starts
+  with an incremental, in both tools. The new backup is of the same kind as the
+  first one of the chain; several incrementals merge into one incremental of
+  the first one's parent, which `restore --force` applies like any other. A
+  second repository, and a disk restored from it, can so be kept up to date
+  one new backup at a time rather than by copying the whole disk again. Under
+  `--json`, `kind` reports `incremental` for such a copy.
+- `--retention-till DATE`, in `backup`, `copy` and `retention` of both tools:
+  hold a backup under S3 Object Lock until a moment given in UTC, as
+  `YYYY-MM-DDTHH:MM:SSZ`, rather than for `--retention` days counted from the
+  moment the backup is created. Every disk of a VM can so be held until the
+  same date, however long each one takes to back up. The two options are
+  mutually exclusive; a date already passed is refused. Under `--json` the hold
+  is reported as `retention_till` in place of `retention_days`. `--ret` is no
+  longer an unambiguous prefix of `--retention`.
+- `--stdin-keys`, in both tools: read the secrets from standard input as
+  `name=value` lines rather than from the command line, where every process on
+  the host can read them. It takes `key`, `secret-key`, `source-key` and
+  `source-secret-key`, and in `abr-vmdk-tool` also `password`, the vCenter or
+  ESXi password. Input ends at an empty line or at EOF; the rest of stdin is
+  left for `remove`'s confirmation and `meta_save`'s data. A trailing `\r` is
+  dropped, for PowerShell and Windows consoles. An unknown name, a name given
+  twice, an empty value, and a secret given both on the command line and on
+  stdin are refused. Error messages name the secret but never show its value.
+- `test/hyperv/Test-SmbShare.ps1`: backs up every disk of a VM, full and
+  incremental, to a repository on an SMB share, verifies it there and checks
+  the restores by SHA-256, with and without encryption. The share is
+  connected from a `SecureString`, so its password is on no command line.
+- `hv.py run --secret PARAM=VAR`, which passes a local variable to a test
+  script as a `SecureString` parameter rather than in the script text, which
+  PowerShell 5.1 may log. The Hyper-V test scripts now pass every key through
+  `--stdin-keys`.
+- `abr-backup-lib/doc/abr-backup-format.md` describes the `.abr` format field by field: the index and the data file,
+  chunking and zero blocks, encryption, the integrity checks and the commit protocol.
+- `NOTICE` and `THIRD-PARTY-NOTICES.md`: the attribution of the tools, and the notices and licenses of the third-party
+  software each tool has built in. `cmake --install` puts them in `share/doc/abr-disk-tools` along with `LICENSE`.
+- The READMEs and the manual name LibreVDDK, a free and open-source drop-in replacement for VMware's VDDK library, and
+  describe how `abr-vmdk-tool` is built and run with it.
+
+### Fixed
+
+- `retention` on a name that holds only metadata, such as a VM manifest stored
+  with `meta_save` next to the backups of its disks, held the `.abrm` but then
+  failed with NoSuchKey on the `.abrd` and `.abri` it never had. The index now
+  decides what a name holds: with it, `.abrd` and `.abri` are held as before;
+  without it, the `.abrm` alone is. A name that holds neither, or an index
+  without its data, is reported as such.
+- A header, index or chunk whose stored CRC32C was 0 was read unchecked, since 0 used to mean "not checksummed": a
+  zeroed field, or a chunk whose real checksum is 0, passed `restore`, `copy` and `verify`.
+  Every CRC32C is now checked whatever its value.
+
+### Changed
+
+- `abr-vhdx-tool.exe` is built against the Universal C Runtime (UCRT) rather
+  than `msvcrt.dll`. The cross build uses `x86_64-w64-mingw32ucrt-g++`
+  (Debian's `g++-mingw-w64-ucrt64`) by default, and `ABR_MINGW_TRIPLE` names
+  another UCRT toolchain; a native build needs the MSYS2 UCRT64 environment.
+  A non-UCRT compiler is refused at configure time.
+- An incremental over the VDDK asks vSphere what changed since `--change-id` through the SOAP API
+  (`QueryChangedDiskAreas`), and reads the data through the VDDK as before.
+  It takes a tool built with the SOAP API and a disk on a host; a local VMDK has no incrementals.
+- A backup whose records point into a data file other than its own, which no version writes, is refused, and the
+  tools no longer build on a big-endian host, where the index would not match the format.
+  Backups written by earlier versions restore unchanged, encrypted ones included.
+- The copyright lines of the sources and of the Windows version resource read Norvitex OÜ (AltaStor.com).
+- The `abr-disk-lib` submodule comes from a new repository, whose history starts in November 2026.
+  The `abr-disk-lib` commits that the 26.09 tags pin are not in it.
+
+## [v26.09.2] - 2026-10-15
+
+Three changes from `main`, cherry-picked onto `v26.09.x`.
+
+### Security
+
+- The Windows agent 1.6.1 closes ways by which an ordinary user of the machine could have gained its administrator rights:
+  - A data folder in `%ProgramData%` that such a user made before the agent was installed is put aside. The agent took it
+    for its own, with the server named in it.
+  - A restore does not write through a folder that such a user turned into a link, or can turn into one, and says so in its
+    report. Links that only Administrators can change are followed as before.
+  - Only SYSTEM and the Administrators may read the agent's registry key, which holds the registration token until the
+    agent has signed up.
+- The agent shows a server at which it signs up again that it is the same agent, without sending its key.
+
+### Added
+
+- `ABR_VERSION`, numeric with up to four parts of 0..65535, sets the project
+  version and the `FILEVERSION`/`PRODUCTVERSION` of every `.exe`;
+  `ABR_VERSION_STRING`, any text, is what `--version` prints and the version
+  resource's strings. Both are checked before `project()`.
+
+### Fixed
+
+- `abr-vmdk-tool` exited 0 from every backup or restore that failed after its
+  disk was opened: an `atexit` handler that libvmacore registers ends the
+  process with a hard-coded 0, overriding `main`'s return value. A restore
+  from a backup with a corrupted data file reported the CRC32C mismatch and
+  `"status": "error"`, yet a caller going by the exit status took it as a
+  success. The tool now flushes its streams and leaves through `_exit()` with
+  the status the command returned.
+- Backups against a standalone ESXi host failed with "The command is not
+  supported on remote objects".
+
+### Security
+
+- MinGW builds are hardened for every target: `-fstack-protector-strong`,
+  `_FORTIFY_SOURCE=2` outside Debug unless already given, and explicit
+  `--dynamicbase`, `--nxcompat` and `--high-entropy-va`, so a package build
+  can drop the distribution's ELF-only flags safely.
+
+## [v26.09.1] - 2026-10-13
+
+The same commit as 26.09; no changes.
+
+## [v26.09] - 2026-10-13
+
+The first release from this repository, which joins `abr-vmdk-tools`,
+`abr-vhdx-tools` and their shared `abr-tools-lib` (now `common/`) into one
+tree that builds one tool per virtual disk format:
+
+- `abr-vmdk-tool`, for Linux: plain files and VMware VMDKs, local or on an
+  ESXi host or a vCenter, through the VDDK.
+- `abr-vhdx-tool`, for Windows 10 / Server 2016 and later: plain files, disks
+  and volumes, and Hyper-V VHD, VHDX and AVHDX through the Windows virtual
+  disk service.
+
+Both have the same commands (`backup`, `restore`, `copy`, `list`, `info`,
+`verify`, `remove`, `retention`, `meta_save`, `meta_load`), the same options
+apart from their hypervisor's own, the same `--json` results, and read and
+write the same `.abr` repositories on file and S3 storage.
+
+### Security
+
+- The Windows agent 1.6.1 closes ways by which an ordinary user of the machine could have gained its administrator rights:
+  - A data folder in `%ProgramData%` that such a user made before the agent was installed is put aside. The agent took it
+    for its own, with the server named in it.
+  - A restore does not write through a folder that such a user turned into a link, or can turn into one, and says so in its
+    report. Links that only Administrators can change are followed as before.
+  - Only SYSTEM and the Administrators may read the agent's registry key, which holds the registration token until the
+    agent has signed up.
+- The agent shows a server at which it signs up again that it is the same agent, without sending its key.
+
+### Added
+
+- `ABR_TARGET` (`linux`, `windows`, `windows-cross`, `auto`) chooses what a
+  build is for, and the `linux`, `windows` and `windows-cross` presets build
+  each in a directory of its own.
+- `ABR_ENABLED_TOOLS` names the tools to build (`vmdk`, or `vmdk,vhdx`), in
+  place of the per-tool `ABR_BUILD_<FMT>_TOOL` switches, which still apply
+  when it is empty. Naming a tool the target cannot build, or one that does
+  not exist, stops the configure.
+- `VDDK_DIR` defaults to `../vddk`, beside the repository checkout.

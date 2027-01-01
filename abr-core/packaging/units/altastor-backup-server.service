@@ -1,0 +1,31 @@
+[Unit]
+Description=SYS-PROTECT Backup & Replication server
+Documentation=https://github.com/syslink-it-systems/sys-protect-appliance
+Wants=network-online.target mongod.service altastor-backup-shares.socket altastor-backup-mounts.socket
+After=network-online.target mongod.service smbd.service altastor-backup-shares.socket altastor-backup-mounts.socket
+
+[Service]
+Type=simple
+NotifyAccess=main
+User=altastor-backup
+Group=altastor-backup
+WorkingDirectory=/opt/altastor-backup
+Environment=PYTHONUNBUFFERED=1 HOME=/var/lib/altastor-backup
+EnvironmentFile=/etc/altastor-backup/server.conf
+ExecStart=/opt/altastor-backup/.venv/bin/python -m python.srv.backup_server
+StateDirectory=altastor-backup
+LogsDirectory=altastor-backup
+LogsDirectoryMode=0750
+CacheDirectory=altastor-backup
+# Ports 443 and 80 are all the server may do beyond a normal account.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+# Every client holds a connection open: with the usual 1024 files a single one could use them all up.
+LimitNOFILE=65536
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=90
+
+[Install]
+WantedBy=multi-user.target
