@@ -5,7 +5,7 @@
 # Gives a server that runs from its source tree the VDDK transport: builds LibreVDDK, installs it where the server
 # looks for it (librevddk/ next to the launcher's folder), and builds abr-vmdk-tool again against its headers.
 #
-#   LIBREVDDK_DIR        the librevddk checkout, by default next to this repository; cloned when it is missing
+#   LIBREVDDK_DIR        the LibreVDDK sources, by default the folder beside abr-core
 #   ABR_DISK_TOOLS_DIR   the abr-disk-tools checkout, by default the one the launcher comes from
 
 set -euo pipefail
@@ -35,11 +35,8 @@ install_build_tools() {
   run_as_root apt-get install -y "${missing[@]}"
 }
 
-fetch_librevddk() {
-  [[ -f "${LIBREVDDK_DIR}/Makefile" ]] && return
-  local origin
-  origin="$(git -C "${REPO_ROOT}" remote get-url origin)"
-  git clone "${origin/abr-core/librevddk}" "${LIBREVDDK_DIR}"
+check_librevddk() {
+  [[ -f "${LIBREVDDK_DIR}/Makefile" ]] || die "No LibreVDDK sources at ${LIBREVDDK_DIR}; set LIBREVDDK_DIR."
 }
 
 build_librevddk() {
@@ -87,7 +84,7 @@ build_disk_tool() {
 # The server follows a linked launcher too, and looks for librevddk/ from where the launcher really is.
 LAUNCHER="$(readlink -f "${LAUNCHER}")"
 install_build_tools
-fetch_librevddk
+check_librevddk
 LIBREVDDK_DIR="$(cd "${LIBREVDDK_DIR}" && pwd)"
 build_librevddk
 install_library

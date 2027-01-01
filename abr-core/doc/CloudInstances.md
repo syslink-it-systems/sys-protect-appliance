@@ -29,9 +29,10 @@ change on any agent.
 Debian 13 with [Docker Engine](https://docs.docker.com/engine/install/debian/), and a MongoDB that the machine reaches.
 
 ```bash
-git clone https://github.com/syslink-it-systems/abr-core.git
+git clone https://github.com/syslink-it-systems/sys-protect-appliance.git
+cd sys-protect-appliance
 abr-core/packaging/cloud/install-host.sh
-wget https://github.com/syslink-it-systems/abr-core/releases/latest/download/sys-protect-server_amd64.deb
+wget https://github.com/syslink-it-systems/sys-protect-appliance/releases/latest/download/sys-protect-server_amd64.deb
 sys-protect-instance build-image sys-protect-server_amd64.deb sys-protect:VERSION
 ```
 

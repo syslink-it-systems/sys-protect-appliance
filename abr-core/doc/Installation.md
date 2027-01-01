@@ -3,7 +3,7 @@
 One command installs SYS-PROTECT on a fresh Debian 13, as root:
 
 ```bash
-wget -qO- https://github.com/syslink-it-systems/abr-core/releases/latest/download/install.sh | bash
+wget -qO- https://github.com/syslink-it-systems/sys-protect-appliance/releases/latest/download/install.sh | bash
 ```
 
 It takes a few minutes and ends with the address of the web console, the user and a password made for this
@@ -71,19 +71,19 @@ the NAS. Then add the host in the web console under Inventory, with an account t
 one release instead of the newest:
 
 ```bash
-wget -qO- https://github.com/syslink-it-systems/abr-core/releases/download/v26.12.1/install.sh \
-  | SYSPROTECT_BASE_URL=https://github.com/syslink-it-systems/abr-core/releases/download/v26.12.1 bash
+wget -qO- https://github.com/syslink-it-systems/sys-protect-appliance/releases/download/v27.1.1/install.sh \
+  | SYSPROTECT_BASE_URL=https://github.com/syslink-it-systems/sys-protect-appliance/releases/download/v27.1.1 bash
 ```
 
 ## Making a release
 
-The workflow `.github/workflows/release.yml` builds the package on Debian 13 from this repository and the `main`
-branches of `abr-webui`, `abr-disk-tools` and `librevddk`, and publishes it as a release. On the repository's Actions
+The workflow `.github/workflows/release.yml` builds the package on Debian 13 from this repository and publishes it as a
+release. On the repository's Actions
 page, choose Release, then Run workflow, and enter a version higher than the last one, like `26.12.1`. A pushed tag
-`v26.12.1` does the same. Without a version the workflow only builds the package.
+`v27.1.1` does the same. Without a version the workflow only builds the package.
 
-The same build on a Debian 13 machine, as root, with the four repositories beside each other and the submodules of
-`abr-disk-tools` fetched:
+The same build on a Debian 13 machine, as root, in `abr-core` of a checkout with its submodule fetched
+(`git submodule update --init --recursive`):
 
 ```bash
 packaging/build-deps.sh

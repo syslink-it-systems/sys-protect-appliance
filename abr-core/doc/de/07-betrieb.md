@@ -8,7 +8,7 @@ Führen Sie als `root` denselben Befehl wie bei der Installation aus, **wenn kei
 neu und bricht laufende Backups ab.
 
 ```bash
-wget -qO- https://github.com/syslink-it-systems/abr-core/releases/latest/download/install.sh | bash
+wget -qO- https://github.com/syslink-it-systems/sys-protect-appliance/releases/latest/download/install.sh | bash
 ```
 
 Einstellungen, Jobs und Backups bleiben erhalten. SYS-PROTECT aktualisiert sich nicht von selbst. Debian und die Datenbank

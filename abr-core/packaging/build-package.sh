@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Builds the server package for Debian 13 (amd64) from this checkout and the ones beside it:
+# Builds the server package for Debian 13 (amd64) from this folder and the ones beside it:
 #
 #   packaging/build-package.sh [STEP...]
 #
@@ -14,7 +14,7 @@
 #   deb         the package from all of that, with the Python modules the server needs
 #
 # Settings:
-#   SOURCES_DIR   the folder with the abr-webui, abr-disk-tools and librevddk checkouts (default: beside this one)
+#   SOURCES_DIR   the folder with abr-webui, abr-disk-tools and the other parts (default: beside this one)
 #   BUILD_DIR     where everything is built (default: build/package)
 #   VERSION       the package's version, like 26.12.1 (default: 26.11+<commits>.g<commit>)
 #   JOBS          how many compilers run at a time (default: one per processor)
@@ -74,8 +74,8 @@ build_web() {
 }
 
 configure_disk_tools() {
-  [[ -f "${DISK_TOOLS}/abr-disk-lib/vsphere-soap-lib/CMakeLists.txt" ]] || \
-    die "The submodules of ${DISK_TOOLS} are missing: git -C ${DISK_TOOLS} submodule update --init --recursive"
+  [[ -f "${SOURCES_DIR}/abr-backup-lib/third_party/crc32c/CMakeLists.txt" ]] || \
+    die "The crc32c submodule is missing: git -C ${SOURCES_DIR} submodule update --init --recursive"
   cmake -S "${DISK_TOOLS}" -G Ninja -DCMAKE_BUILD_TYPE=Release -DABR_BACKUP_BUILD_UNIT_TESTS=OFF \
     -DABR_VERSION="$(tool_version)" -DABR_VERSION_STRING="$(package_version)" "$@"
 }

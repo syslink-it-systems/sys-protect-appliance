@@ -7,8 +7,8 @@ name: Agent rollout on Windows
 on:
   pull_request:
     paths:
-      - "python/srv/services/directory/**"
-      - "python/tests/manual/windows_rollout_test.py"
+      - "abr-core/python/srv/services/directory/**"
+      - "abr-core/python/tests/manual/windows_rollout_test.py"
       - ".github/workflows/agent-rollout.yml"
   workflow_dispatch:
 
@@ -28,7 +28,9 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*_amd64.deb' --output server.deb
+          # Until this repository has its first release, the last one of abr-core
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*_amd64.deb' --output server.deb ||
+            curl -fsSL --retry 3 -o server.deb https://github.com/syslink-it-systems/abr-core/releases/latest/download/sys-protect-server_amd64.deb
           dpkg-deb -x server.deb server
           cp server/opt/altastor-backup/tools/sys-protect-agent/sys-protect-agent.msi .
       - uses: actions/upload-artifact@v7
@@ -41,6 +43,9 @@ jobs:
     needs: installer
     runs-on: windows-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: abr-core
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v6
@@ -49,6 +54,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: agent
+          path: abr-core
       - run: python -m pip install --quiet -r python/requirements.txt
       - name: An administrator and remote management, as Windows Server has it
         run: |

@@ -12,8 +12,8 @@
 #                   makes a folder a tool, and README.md for adding one
 #   nbdkit-plugin/  nbdkit-abr-plugin, which serves a chain over NBD for
 #                   Proxmox VE restores
-#   abr-backup-lib/ the .abr format and its storage (submodule)
-#   abr-disk-lib/   the disk backends (submodule)
+#   ../abr-backup-lib/ the .abr format and its storage
+#   ../abr-disk-lib/   the disk backends
 #
 # What is built is decided by parameters:
 #

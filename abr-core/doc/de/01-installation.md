@@ -32,7 +32,7 @@ Debian-Server ein, wenn kein Spiegelserver eingerichtet ist.
 Als `root` auf dem Debian-Server:
 
 ```bash
-wget -qO- https://github.com/syslink-it-systems/abr-core/releases/latest/download/install.sh | bash
+wget -qO- https://github.com/syslink-it-systems/sys-protect-appliance/releases/latest/download/install.sh | bash
 ```
 
 Das dauert einige Minuten. Am Ende zeigt das Skript die Adresse der Web-Konsole, den Benutzer (`admin`) und ein Passwort,

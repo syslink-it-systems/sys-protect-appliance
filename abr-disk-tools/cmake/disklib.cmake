@@ -15,15 +15,15 @@
 # before the add_subdirectory; a backend no enabled tool asked for is left to
 # the library's own reading of the target.
 
-# The disk library: the submodule, unless pointed at another checkout -- for
+# The disk library: the folder beside abr-disk-tools, unless pointed at another checkout -- for
 # working on a change to abr-disk-lib together with the tools that need it.
-set(ABR_DISKLIB_DIR "${CMAKE_SOURCE_DIR}/abr-disk-lib"
+set(ABR_DISKLIB_DIR "${CMAKE_SOURCE_DIR}/../abr-disk-lib"
     CACHE PATH "abr-disk-lib source tree")
 
 if(NOT EXISTS "${ABR_DISKLIB_DIR}/CMakeLists.txt")
     message(FATAL_ERROR
         "abr-disk-lib is missing at ${ABR_DISKLIB_DIR}.\n"
-        "Run 'git submodule update --init --recursive', or name another checkout\n"
+        "Name another source tree\n"
         "with -DABR_DISKLIB_DIR=/path/to/abr-disk-lib."
     )
 endif()

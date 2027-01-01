@@ -2,7 +2,7 @@
 # Copyright © 2026 Norvitex OÜ (AltaStor.com)
 #
 #   make test                 the unit tests, under taint checks as pvedaemon runs the provider
-#   make binaries             abr-nbd-tool and nbdkit-abr-plugin, built from the abr-disk-tools submodule
+#   make binaries             abr-nbd-tool and nbdkit-abr-plugin, built from ../abr-disk-tools
 #   make install DESTDIR=...  what the package installs: the Perl modules, the binaries and the nbd module's
 #                             loading at boot
 #   make deb                  the package, build/abr-pve-backup_<version>_<arch>.deb
@@ -26,7 +26,7 @@ DIRTY := $(if $(shell git status --porcelain --untracked-files=no 2>/dev/null),.
 VERSION := $(BASE_VERSION)+$(BUILD_NUMBER).g$(COMMIT)$(DIRTY)
 endif
 SHALLOW := $(shell git rev-parse --is-shallow-repository 2>/dev/null)
-DISK_TOOLS := $(shell git -C abr-disk-tools rev-parse --short=12 HEAD)
+DISK_TOOLS := $(shell git log -1 --format=%h --abbrev=12 -- ../abr-disk-tools ../abr-backup-lib ../abr-disk-lib)
 
 BUILD = build
 TOOLS_BUILD = $(BUILD)/disk-tools
@@ -46,7 +46,7 @@ test:
 
 # Only what the provider runs: no VMware backends, no unit tests, and the nbdkit plugin required.
 binaries:
-	cmake -S abr-disk-tools -B $(TOOLS_BUILD) -G Ninja -DABR_TARGET=linux -DCMAKE_BUILD_TYPE=Release \
+	cmake -S ../abr-disk-tools -B $(TOOLS_BUILD) -G Ninja -DABR_TARGET=linux -DCMAKE_BUILD_TYPE=Release \
 	    -DABR_ENABLED_TOOLS=nbd -DABR_BUILD_NBDKIT_PLUGIN=ON -DABR_DISK_WITH_VDDK=OFF -DABR_DISK_WITH_SOAP=OFF \
 	    -DABR_BACKUP_BUILD_UNIT_TESTS=OFF -DABR_VERSION=$(BASE_VERSION) \
 	    -DABR_VERSION_STRING=$(BASE_VERSION)+g$(DISK_TOOLS)

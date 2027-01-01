@@ -20,7 +20,7 @@
 #   ABR_DISK_WITH_VDDK   AUTO | ON | OFF   VMware VMDK through the VDDK
 #   VDDK_DIR             an extracted VDDK, for its headers
 #   ABR_DISK_WITH_SOAP   AUTO | ON | OFF   VMware VMDK through the vSphere SOAP API (vsphere-soap-lib)
-#   VSPHERE_SOAP_LIB_DIR vsphere-soap-lib's source tree (default: the submodule)
+#   VSPHERE_SOAP_LIB_DIR vsphere-soap-lib's source tree (default: the folder beside this one)
 #   ABR_DISK_WITH_NBD    AUTO | ON | OFF   NBD exports through libnbd, such as Proxmox VE's backup exports; Linux only
 #   ABR_DISK_BUILD_TESTS ON | OFF          the self-test (default: ON standalone)
 cmake_minimum_required(VERSION 3.20)
@@ -84,7 +84,7 @@ set_property(CACHE ABR_DISK_WITH_SOAP PROPERTY STRINGS AUTO ON OFF)
 set_property(CACHE ABR_DISK_WITH_NBD PROPERTY STRINGS AUTO ON OFF)
 
 set(VDDK_DIR "" CACHE PATH "Path to the VMware VDDK root (its include/ is what the build needs)")
-set(VSPHERE_SOAP_LIB_DIR "${CMAKE_CURRENT_LIST_DIR}/vsphere-soap-lib" CACHE PATH "vsphere-soap-lib source tree")
+set(VSPHERE_SOAP_LIB_DIR "${CMAKE_CURRENT_LIST_DIR}/../vsphere-soap-lib" CACHE PATH "vsphere-soap-lib source tree")
 
 foreach(_abr_disk_backend IN ITEMS VHDX VDDK SOAP NBD)
     if(NOT ABR_DISK_WITH_${_abr_disk_backend} MATCHES "^(AUTO|ON|OFF)$")
@@ -128,8 +128,8 @@ if(_abr_disk_vddk AND NOT EXISTS "${_abr_disk_vddk_header}")
         "Point CMake at an extracted VDDK with -DVDDK_DIR=/path/to/vddk")
 endif()
 
-# VMware without the VDDK: vsphere-soap-lib, a submodule, speaks the vSphere SOAP API and HTTPS itself. AUTO is
-# "where the submodule is" on a target other than Windows, where it has not been built yet; Boost and pugixml are
+# VMware without the VDDK: vsphere-soap-lib, beside this folder, speaks the vSphere SOAP API and HTTPS itself. AUTO is
+# "where the library is" on a target other than Windows, where it has not been built yet; Boost and pugixml are
 # found or fetched by the library itself.
 if(EXISTS "${VSPHERE_SOAP_LIB_DIR}/CMakeLists.txt")
     set(_abr_disk_soap_present TRUE)
@@ -148,7 +148,7 @@ endif()
 if(_abr_disk_soap AND NOT _abr_disk_soap_present)
     message(FATAL_ERROR
         "ABR_DISK_WITH_SOAP=ON, but vsphere-soap-lib is not at ${VSPHERE_SOAP_LIB_DIR}.\n"
-        "Run 'git submodule update --init --recursive', or name another checkout with -DVSPHERE_SOAP_LIB_DIR=")
+        "Name another source tree with -DVSPHERE_SOAP_LIB_DIR=")
 endif()
 
 # NBD: libnbd, found through pkg-config, in version 1.18 or later for nbd_block_status_64. AUTO is "on a Linux target

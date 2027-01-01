@@ -16,8 +16,8 @@ if(NOT "ABR_DISK_HAVE_VDDK" IN_LIST _abr_vmdk_tool_disk_defs
    AND NOT "ABR_DISK_HAVE_SOAP" IN_LIST _abr_vmdk_tool_disk_defs)
     message(FATAL_ERROR
         "abr-vmdk-tool needs the VDDK or the SOAP API, and abr-disk-lib was configured with neither.\n"
-        "Point CMake at a LibreVDDK tree or an extracted VDDK with -DVDDK_DIR=/path/to/vddk, or fetch the\n"
-        "vsphere-soap-lib submodule with 'git submodule update --init --recursive'."
+        "Point CMake at a LibreVDDK tree or an extracted VDDK with -DVDDK_DIR=/path/to/vddk, or\n"
+        "vsphere-soap-lib with -DVSPHERE_SOAP_LIB_DIR=/path/to/vsphere-soap-lib."
     )
 endif()
 

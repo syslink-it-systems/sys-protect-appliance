@@ -6,10 +6,10 @@ name: Agent for Linux
 on:
   pull_request:
     paths:
-      - "python/srv/linux_agent/**"
-      - "python/srv/services/file_backup/**"
-      - "python/srv/services/agents.py"
-      - "python/tests/manual/linux_agent_test.py"
+      - "abr-core/python/srv/linux_agent/**"
+      - "abr-core/python/srv/services/file_backup/**"
+      - "abr-core/python/srv/services/agents.py"
+      - "abr-core/python/tests/manual/linux_agent_test.py"
       - ".github/workflows/linux-agent.yml"
   workflow_dispatch:
 
@@ -19,6 +19,10 @@ permissions:
 concurrency:
   group: linux-agent-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: abr-core
 
 jobs:
   agent:

@@ -73,7 +73,6 @@ at run time.
 Three targets, chosen with one parameter:
 
 ```bash
-git submodule update --init                            # vsphere-soap-lib, for the SOAP backend
 cmake -S . -B build -DABR_DISK_TARGET=linux            # Linux, natively
 cmake -S . -B build -DABR_DISK_TARGET=windows          # Windows, natively (MSVC, or MinGW under MSYS2)
 cmake -S . -B build -DABR_DISK_TARGET=windows-cross    # Windows, from Linux, with MinGW-w64
@@ -93,7 +92,7 @@ cmake --preset windows-cross && cmake --build --preset windows-cross
 | `ABR_DISK_WITH_VHDX` | `AUTO`, `ON`, `OFF` | `AUTO` | The Hyper-V backend. `AUTO` is on for a Windows target. `ON` for any other target is an error. |
 | `ABR_DISK_WITH_VDDK` | `AUTO`, `ON`, `OFF` | `AUTO` | The VMware backend. `AUTO` is on when `VDDK_DIR` has the headers, for a Linux or a Windows target. |
 | `VDDK_DIR` | a path | empty | An extracted VDDK, or the developer kit or source tree of [LibreVDDK](https://github.com/AltaStor/librevddk). Only `include/vixDiskLib.h` is needed to build: the library is bound at run time. Both headers lay the structures out for Windows themselves. |
-| `ABR_DISK_WITH_SOAP` | `AUTO`, `ON`, `OFF` | `AUTO` | The VMware backend without the VDDK. `AUTO` is on for a non-Windows target when the `vsphere-soap-lib` submodule is there; on Windows it has to be asked for. Boost and pugixml are found installed or fetched by that library. |
+| `ABR_DISK_WITH_SOAP` | `AUTO`, `ON`, `OFF` | `AUTO` | The VMware backend without the VDDK. `AUTO` is on for a non-Windows target when the `vsphere-soap-lib` folder is there; on Windows it has to be asked for. Boost and pugixml are found installed or fetched by that library. |
 | `VSPHERE_SOAP_LIB_DIR` | a path | `vsphere-soap-lib/` | Another checkout of vsphere-soap-lib. |
 | `ABR_DISK_WITH_NBD` | `AUTO`, `ON`, `OFF` | `AUTO` | The NBD backend. `AUTO` is on for a Linux target when pkg-config finds libnbd 1.18 or later (`libnbd-dev` on Debian and Ubuntu). `ON` without it, or for another target, is an error. |
 | `ABR_DISK_BUILD_TESTS` | `ON`, `OFF` | `ON` standalone, `OFF` in a tool | The self-test. |
@@ -161,7 +160,7 @@ src/  file_disk.cpp           the exported file classes
       soap_detail.h           what the users of vsphere-soap-lib share
       nbd_disk.cpp            Nbd::, over libnbd
       disk_detail.h           what the exported classes share
-vsphere-soap-lib/             the SOAP backend's library (submodule)
+../vsphere-soap-lib/          the SOAP backend's library
 cmake/select-target.cmake     ABR_DISK_TARGET -> a toolchain
       mingw-w64-x86_64.cmake  the cross toolchain
 test/selftest.cpp

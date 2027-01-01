@@ -1,11 +1,14 @@
 # Builds the server package on Debian 13 and publishes it as a release, which
-# https://github.com/<owner>/abr-core/releases/latest/download/install.sh installs. It is started by hand with a
-# version like 26.12.1, or by a tag like v26.12.1. Started without a version, it only keeps the package with the run.
+# https://github.com/<owner>/<repository>/releases/latest/download/install.sh installs. It is started by hand with a
+# version like 26.12.1, or by a tag like v26.12.1. Started without a version, or by a pull request that changes how the
+# package is built, it only keeps the package with the run.
 name: Release
 
 on:
   push:
     tags: ["v[0-9]*"]
+  pull_request:
+    paths: [".github/workflows/release.yml", ".gitmodules", "abr-core/packaging/build-*.sh"]
   workflow_dispatch:
     inputs:
       version:
@@ -36,21 +39,8 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates git
       - uses: actions/checkout@v7
         with:
-          path: abr-core
           fetch-depth: 0
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/abr-webui
-          path: abr-webui
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/abr-disk-tools
-          path: abr-disk-tools
           submodules: recursive
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/librevddk
-          path: librevddk
       # Not in "env" of the job: github.workspace names a folder outside the container there.
       - run: |
           git config --global --add safe.directory '*'

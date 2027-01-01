@@ -37,7 +37,7 @@ only. Stand-ins for PVE's modules live in `t/lib`, and stand-ins for `abr-nbd-to
 
 ## The binaries
 
-`abr-nbd-tool` and `nbdkit-abr-plugin` come from the abr-disk-tools submodule, which has end-to-end tests of its own:
+`abr-nbd-tool` and `nbdkit-abr-plugin` come from `../abr-disk-tools`, which has end-to-end tests of its own:
 backups of a `qemu-storage-daemon` export with a dirty bitmap, the way PVE exports a disk, and restores of the chains
 served by nbdkit and read with `qemu-img`, each compared with the export. They need `qemu-utils`, `nbdkit` and
 `libnbd-bin`. After `make binaries`:
@@ -46,8 +46,8 @@ served by nbdkit and read with `qemu-img`, each compared with the export. They n
 ctest --test-dir build/disk-tools --output-on-failure
 ```
 
-runs both in about ten seconds. The scripts are `abr-disk-tools/test/nbd/test-nbd-tool.sh` and
-`abr-disk-tools/test/nbdkit/test-nbdkit-plugin.sh`; their headers say what each checks.
+runs both in about ten seconds. The scripts are `../abr-disk-tools/test/nbd/test-nbd-tool.sh` and
+`../abr-disk-tools/test/nbdkit/test-nbdkit-plugin.sh`; their headers say what each checks.
 
 ## A node of the test cluster
 

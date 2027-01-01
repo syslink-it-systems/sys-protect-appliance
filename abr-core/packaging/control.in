@@ -7,7 +7,7 @@ Depends: @SHLIBS@, python3 (>= 3.13), python3 (<< 3.14), python3-guestfs, nbdkit
 Recommends: mongodb-org-server
 Section: admin
 Priority: optional
-Homepage: https://github.com/syslink-it-systems/abr-core
+Homepage: https://github.com/syslink-it-systems/sys-protect-appliance
 Description: SYS-PROTECT Backup & Replication server
  Backs up and restores the virtual machines of Hyper-V, VMware and Proxmox VE,
  and the files of Windows machines. This package holds the server, its web

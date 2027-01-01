@@ -35,9 +35,9 @@ vmdk-tool/, vhdx-tool/, nbd-tool/
 nbdkit-plugin/  nbdkit-abr-plugin, which serves a chain read-only over NBD
                 for Proxmox VE restores
 abr-backup-lib/ the .abr format and its file and S3 storage, the backuplib
-                library (submodule, syslink-it-systems/abr-backup-lib)
-abr-disk-lib/   the disk backends behind IDiskReader/IDiskWriter (submodule,
-                AltaStor/abr-disk-lib)
+                library (the folder beside this one)
+abr-disk-lib/   the disk backends behind IDiskReader/IDiskWriter (the
+                folder beside this one)
 cmake/          target and toolchain selection, the tool mechanism
 doc/            the manuals; testing on Hyper-V
 test/hyperv/    the end-to-end test of abr-vhdx-tool
@@ -103,7 +103,7 @@ Common to every build:
   ~/vcpkg/bootstrap-vcpkg.sh          # bootstrap-vcpkg.bat on Windows
   ```
 
-- the `abr-backup-lib` and `abr-disk-lib` submodules, initialized:
+- the crc32c submodule of `abr-backup-lib`, initialized:
 
   ```bash
   git submodule update --init --recursive
@@ -122,8 +122,8 @@ Common to every build:
   [LibreVDDK](https://github.com/AltaStor/librevddk), a free and open-source drop-in replacement for VMware's
   library, can stand in for the VDDK in both places: its developer kit has the headers to build with, and its
   library is loaded in place of VMware's (see [vmdk-tool/README.md](vmdk-tool/README.md#running-it))
-- for the SOAP API, abr-disk-lib's `vsphere-soap-lib` submodule, which the
-  `--recursive` above fetches, and Boost 1.75 or later (Asio, Beast, JSON) and
+- for the SOAP API, the `vsphere-soap-lib` folder beside
+  this one, and Boost 1.75 or later (Asio, Beast, JSON) and
   pugixml, found installed (`CMAKE_PREFIX_PATH`) or else fetched by the
   configure
 - `libcrc32c`, installed on the system or resolvable through vcpkg
@@ -246,7 +246,7 @@ The parameters:
 | `ABR_BUILD_NBDKIT_PLUGIN` | `AUTO`, `ON`, `OFF` | `AUTO` | Whether to build `nbdkit-abr-plugin`. `AUTO` builds it on Linux where `pkg-config` finds nbdkit 1.30 or later; `ON` without it is an error. When it is built, the libraries are built position independent, since the plugin is a shared object. |
 | `ABR_MINGW_TRIPLE` | a target triple | `x86_64-w64-mingw32ucrt` | `windows-cross` only: the MinGW-w64 compiler, `<triple>-g++` on `PATH`. It has to target UCRT. |
 | `VDDK_DIR` | a path | `../vddk`, beside the repository | The VDDK or a LibreVDDK source tree, for `abr-vmdk-tool`. Only `include/vixDiskLib.h` has to exist to build. |
-| `ABR_DISK_WITH_VDDK`, `ABR_DISK_WITH_SOAP` | `AUTO`, `ON`, `OFF` | `AUTO` | The two ways `abr-vmdk-tool` reaches VMware, `--api vddk` and `--api soap`. `AUTO` builds the VDDK where its headers are, and SOAP where its submodule is on Linux; for Windows `abr-vmdk-tool` asks for SOAP. `ON` makes a missing one an error. The tool needs at least one. |
+| `ABR_DISK_WITH_VDDK`, `ABR_DISK_WITH_SOAP` | `AUTO`, `ON`, `OFF` | `AUTO` | The two ways `abr-vmdk-tool` reaches VMware, `--api vddk` and `--api soap`. `AUTO` builds the VDDK where its headers are, and SOAP where its library is on Linux; for Windows `abr-vmdk-tool` asks for SOAP. `ON` makes a missing one an error. The tool needs at least one. |
 | `VSPHERE_SOAP_LIB_DIR` | a path | `abr-disk-lib/vsphere-soap-lib/` | Another checkout of vsphere-soap-lib, for a change to both at once. |
 | `ABR_BACKUPLIB_DIR` | a path | `abr-backup-lib/` | Another checkout of the backup library, for a change to both at once. |
 | `ABR_DISKLIB_DIR` | a path | `abr-disk-lib/` | Another checkout of the disk library, for a change to both at once. |
@@ -370,8 +370,8 @@ The backend itself -- the classes derived from `IDiskReader` and `IDiskWriter`
 
 ## Authors and license
 
-abr-disk-tools is developed by [AltaStor.com](https://altastor.com), copyright © 2026 Norvitex OÜ, as are its
-submodules abr-backup-lib and abr-disk-lib, and abr-disk-lib's vsphere-soap-lib.
+abr-disk-tools is developed by [AltaStor.com](https://altastor.com), copyright © 2026 Norvitex OÜ, as are
+abr-backup-lib, abr-disk-lib and vsphere-soap-lib beside it.
 It is licensed under the [Apache License, Version 2.0](LICENSE), marked in the source files with an
 `SPDX-License-Identifier: Apache-2.0` line.
 A redistribution keeps the attribution in [NOTICE](NOTICE).

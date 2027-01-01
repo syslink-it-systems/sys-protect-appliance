@@ -6,7 +6,7 @@ name: Agent on Windows
 
 on:
   pull_request:
-    paths: ["agent/**", ".github/workflows/agent-windows.yml"]
+    paths: ["abr-disk-tools/agent/**", "abr-disk-tools/cmake/**", ".github/workflows/agent-windows.yml"]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +15,10 @@ permissions:
 concurrency:
   group: agent-windows-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: abr-disk-tools
 
 jobs:
   test:
@@ -43,7 +47,9 @@ jobs:
     container: debian:trixie
     timeout-minutes: 15
     steps:
-      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates cmake curl git ninja-build g++-mingw-w64-ucrt64 msitools wixl
+      # Before the checkout there is no abr-disk-tools to run in
+      - working-directory: /
+        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates cmake curl git ninja-build g++-mingw-w64-ucrt64 msitools wixl
       - uses: actions/checkout@v7
       - name: Build
         run: |
@@ -67,7 +73,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: installers
-          path: installers/
+          path: abr-disk-tools/installers/
           if-no-files-found: error
 
   install:
@@ -79,6 +85,6 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: installers
-          path: installers
+          path: abr-disk-tools/installers
       - name: Install, upgrade and remove
         run: agent/test/windows_install_test.ps1 -Folder installers

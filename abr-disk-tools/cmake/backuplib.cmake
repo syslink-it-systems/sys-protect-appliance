@@ -15,15 +15,15 @@
 # particular -- has to exist before backuplib looks for it. This file only ever
 # declares.
 
-# The backup library: the submodule, unless pointed at another checkout -- for
+# The backup library: the folder beside abr-disk-tools, unless pointed at another checkout -- for
 # working on a change to backuplib together with the tools that need it.
-set(ABR_BACKUPLIB_DIR "${CMAKE_SOURCE_DIR}/abr-backup-lib"
+set(ABR_BACKUPLIB_DIR "${CMAKE_SOURCE_DIR}/../abr-backup-lib"
     CACHE PATH "backuplib (abr-backup-lib) source tree")
 
 if(NOT EXISTS "${ABR_BACKUPLIB_DIR}/CMakeLists.txt")
     message(FATAL_ERROR
         "backuplib is missing at ${ABR_BACKUPLIB_DIR}.\n"
-        "Run 'git submodule update --init --recursive', or name another checkout\n"
+        "Name another source tree\n"
         "with -DABR_BACKUPLIB_DIR=/path/to/abr-backup-lib."
     )
 endif()

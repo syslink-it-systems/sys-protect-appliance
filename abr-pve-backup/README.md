@@ -39,7 +39,8 @@ src/PVE/BackupProvider/Plugin/Abr/
 src/abr-node-helper
                   the node helper: the only command abr-core's SSH key runs on a node
 formats/          the run and result files: JSON schemas, examples and the format description
-abr-disk-tools/   submodule: abr-nbd-tool and nbdkit-abr-plugin, built into the package
+../abr-disk-tools/
+                  abr-nbd-tool and nbdkit-abr-plugin, built into the package
 package/          the package: its control template, maintainer scripts, copyright, third-party notices and the
                   script that puts it together
 t/                the unit tests; t/lib stands in for the PVE modules they touch, t/bin for the binaries
@@ -51,13 +52,12 @@ The formats are the contract with abr-core: see [formats/README.md](formats/READ
 ## The package
 
 ```bash
-git submodule update --init abr-disk-tools
-git -C abr-disk-tools submodule update --init abr-backup-lib abr-disk-lib
+git submodule update --init --recursive
 make binaries
 make deb
 ```
 
-`make binaries` builds `abr-nbd-tool` and `nbdkit-abr-plugin` in release mode from the abr-disk-tools submodule, with
+`make binaries` builds `abr-nbd-tool` and `nbdkit-abr-plugin` in release mode from `../abr-disk-tools`, with
 only what the provider runs. Its configure fetches the AWS SDK through vcpkg (`$VCPKG_ROOT` or `~/vcpkg`), and the
 build needs what abr-disk-tools' README lists for Linux, libnbd and nbdkit's plugin headers included. Build on
 Debian 13, the base of Proxmox VE 9, so that the package depends on the libraries the nodes have.

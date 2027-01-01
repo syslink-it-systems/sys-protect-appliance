@@ -134,4 +134,4 @@ endif()
 
 # The tool reaches VMware through the VDDK, the vSphere SOAP API, or both: abr-disk-lib
 # builds each by its own AUTO reading (the VDDK where its headers are, SOAP where its
-# submodule is), and vmdk-tool/CMakeLists.txt refuses a library with neither.
+# library is), and vmdk-tool/CMakeLists.txt refuses a library with neither.

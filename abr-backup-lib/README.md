@@ -111,7 +111,7 @@ that any local user can create, and loads the libraries that file names.
 
 ## Building
 
-This repository vendors [google/crc32c](https://github.com/google/crc32c)
+This folder vendors [google/crc32c](https://github.com/google/crc32c)
 as a submodule fallback, so clone it with submodules (or run
 `git submodule update --init --recursive` after a plain clone):
 

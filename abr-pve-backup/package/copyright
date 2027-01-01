@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: abr-pve-backup
-Source: https://github.com/AltaStor/abr-pve-backup
+Source: https://github.com/syslink-it-systems/sys-protect-appliance
 
 Files: *
 Copyright: 2026 Norvitex OÜ (AltaStor.com)
