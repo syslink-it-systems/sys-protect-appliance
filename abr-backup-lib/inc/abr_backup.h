@@ -1,0 +1,243 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright © 2026 Norvitex OÜ (AltaStor.com)
+//
+// AltaStor backup definitions
+//
+#pragma once
+
+#include <stdint.h>
+#include <vector>
+#include <string>
+#include <memory>
+
+namespace Abr
+{
+    enum ImmutabilityMode {
+        NONE = 0,
+        GOVERNANCE = 1,
+        COMPLIANCE = 2
+    };
+
+    struct BackupInfo {
+        uint64_t sectors; // total number of sectors in the original data
+
+        uint16_t sectorSize; // sector size of the original data
+
+        uint16_t phySectorSize; // physical sector size of the original data
+
+        uint32_t alignment; // alignment of data chunks in the backup file
+
+        uint32_t minDataBlock; // minimum size of a data block in the backup file
+
+        uint32_t maxDataBlock; // maximum size of a data block in the backup file
+
+        uint8_t compression; // 0 - none, 1-9 - Zstd compression level for the backup data
+
+        uint8_t encryption; // 0 - none, 1 - AES-256-GCM encryption  
+
+        // 0 - full, 1 - incremental. An incremental holds only the blocks that
+        // changed since its parent, so it is not restorable on its own.
+        uint8_t incremental;
+
+        ImmutabilityMode m_immutabilityMode; // immutability mode of the backup, if any
+
+        int m_immutabilityDays; // retention period of the backup, in days, if any
+
+        // The moment the retention of the backup ends, in seconds since the Unix epoch (UTC), if any.
+        // When set it takes the place of m_immutabilityDays, so that a caller holding several backups
+        // until the same moment gets the same date on all of them, however long each one takes to write.
+        int64_t m_immutabilityUntil;
+
+        uint64_t orig_data_size; // total size of the original data in bytes
+
+        uint64_t stored_data_size; // total size of the stored and optionally compressed data in bytes
+    };
+
+    //
+    // Backup interface
+    //
+    class IBackup
+    {
+    public:
+        virtual const BackupInfo& getInfo() = 0;
+
+        virtual bool saveDataRange(void *pDataBuf, uint32_t dataLength, uint64_t origOffset) = 0;
+
+        virtual bool finalizeBackup(bool abort = false) = 0;
+    };
+
+    //
+    // Restore interface
+    //
+    struct Range {
+        Range(uint64_t offset_, uint32_t length_)
+            : offset(offset_)
+            , length(length_)
+        {}
+
+        uint64_t offset;
+        uint32_t length;
+    };
+
+    //
+    // loadDataRange and checkDataRange may be called from several threads at once: the storage backends read at
+    // an offset of their own. The other calls are made by one thread at a time.
+    //
+    class IRestore
+    {
+    public:
+        virtual const BackupInfo& getInfo() = 0;
+
+        virtual bool getDataRanges(std::vector<Range> &ranges) = 0;
+
+        virtual bool loadDataRange(uint32_t rangeIndex, void *pDataBuf, uint32_t length, uint32_t offset) = 0;
+
+        virtual bool checkDataRange(uint32_t rangeIndex, std::vector<char> &tempBuf) = 0;
+
+        virtual bool close() = 0;
+
+        virtual bool remove() = 0;
+    };
+
+
+    struct BackupManagerParams
+    {
+        uint32_t m_size; // size of the structure, used for versioning and validation
+
+        bool m_createFolderIfMissing;
+
+        std::string m_folder; // folder path or bucket name
+
+        // A file storage folder may let its group write, as one an admin shares over SMB by hand for the hosts
+        // that write into it. Others must still have no access to it.
+        bool m_groupMayWrite = false;
+    };
+
+    //
+    // A name a storage location holds: a backup, a metadata blob, or both under the same name
+    //
+    struct StoredName
+    {
+        std::string name; // relative to the listed path, subfolders joined with '/'
+
+        bool backup = false; // an index is stored under the name, so a backup is there
+
+        bool metadata = false; // a metadata blob is stored under the name
+    };
+
+    //
+    // Whether a metadata blob is stored under a name, so a caller can tell a missing blob from one
+    // that cannot be read
+    //
+    enum class MetaDataPresence {
+        PRESENT,
+        ABSENT,
+        UNKNOWN // the storage did not say, for example because a folder on the way cannot be read
+    };
+
+    struct BackupFolderInfo
+    {
+        ImmutabilityMode m_immutabilitySupported = ImmutabilityMode::NONE;
+        
+        ImmutabilityMode m_immutabilityCurrent = ImmutabilityMode::NONE;
+
+        int m_immutabilityDays = 0; // how long new backups are retained, in days
+    };
+
+    //
+    // Interface of a backup manager
+    //
+    class IBackupManager
+    {
+    public:
+        virtual ~IBackupManager() = default;
+
+        virtual bool initialize(const BackupManagerParams& params) = 0;
+        
+        virtual bool listBackups(const std::string &path, std::vector<std::string> &backups) = 0;
+
+        virtual bool createBackup(const std::string &path, const std::string &name, const BackupInfo& info,
+                         std::shared_ptr<IBackup> &pBackup, const std::string encryptionKey = "") = 0;
+        
+        virtual bool openBackup(const std::string &path, const std::string &name,
+                         std::shared_ptr<IRestore> &pRestore, const std::string decryptionKey = "") = 0;
+
+        virtual bool loadMetaData(const std::string &path, const std::string &name, std::ostream &metaData) = 0;
+
+        virtual bool saveMetaData(const std::string &path, const std::string &name, std::istream &metaData) = 0;
+
+        virtual bool deleteBackup(const std::string &path, const std::string &name) = 0;
+
+        // Lists the names stored under path that hold a backup, metadata or both, sorted by name. With recursive
+        // the names in every subfolder are listed too, as "subfolder/name". The default lists the backups of
+        // path alone, for a storage that cannot tell more.
+        virtual bool listNames(const std::string &path, bool recursive, std::vector<StoredName> &names)
+        {
+            if (recursive) {
+                return false;
+            }
+            std::vector<std::string> backups;
+            if (!listBackups(path, backups)) {
+                return false;
+            }
+            for (const auto &backup : backups) {
+                StoredName entry;
+                entry.name = backup;
+                entry.backup = true;
+                names.push_back(entry);
+            }
+            return true;
+        }
+
+        // Reads what a backup says about itself from its index header and, from storage that holds backups
+        // immutable, the hold it is under. The index records stay unread, which verify is what checks.
+        // May be called from several threads at once, as loadMetaData() and metaDataPresence() may.
+        virtual bool readBackupInfo(const std::string &path, const std::string &name, BackupInfo &info)
+        {
+            std::shared_ptr<IRestore> pRestore;
+            if (!openBackup(path, name, pRestore)) {
+                return false;
+            }
+            info = pRestore->getInfo();
+            return pRestore->close();
+        }
+
+        // Tells whether a metadata blob is stored under the name
+        virtual MetaDataPresence metaDataPresence(const std::string &, const std::string &)
+        {
+            return MetaDataPresence::UNKNOWN;
+        }
+
+        // Changes the immutability a stored backup is already held under to the
+        // given mode and period, the period counted from now. Storage that
+        // holds nothing immutable has no retention to change and refuses.
+        virtual bool updateRetention(const std::string &, const std::string &, ImmutabilityMode, int)
+        {
+            return false;
+        }
+
+        // The same, held until the given moment, in seconds since the Unix epoch (UTC).
+        virtual bool updateRetentionUntil(const std::string &, const std::string &, ImmutabilityMode, int64_t)
+        {
+            return false;
+        }
+
+        const BackupFolderInfo& getFolderInfo() const {
+            return m_folderInfo;
+        };
+         
+        const std::string& getFolder() const {
+            return m_folder;
+        }
+
+    protected:
+        std::string m_folder;
+
+        BackupFolderInfo m_folderInfo;
+    };
+
+    //
+    // Factory method to create a backup manager instance based on the specified mode and parameters
+    //
+    std::shared_ptr<Abr::IBackupManager> createBackupManager(const std::string &mode, const Abr::BackupManagerParams& params);
+}
