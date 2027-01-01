@@ -1,0 +1,1044 @@
+{
+  "saved": {
+    "title": "Configuración guardada"
+  },
+  "page": {
+    "title": "Configuración",
+    "description": "Configura la apariencia, las notificaciones y la seguridad de la consola.",
+    "unreachable": {
+      "title": "No se pudo leer la configuración de este dispositivo",
+      "description": "El appliance no pudo cargar sus ajustes. Los valores que aparecen a continuación pueden ser predeterminados o estar desactualizados. Los cambios no se pueden guardar hasta que los ajustes vuelvan a cargarse."
+    }
+  },
+  "rail": {
+    "sectionLabel": "Sección de configuración",
+    "sectionsNav": "Secciones de configuración",
+    "sectionAnnounce": "Configuración de {{section}}"
+  },
+  "sections": {
+    "appearance": {
+      "label": "Apariencia",
+      "blurb": "Tema, idioma y acento"
+    },
+    "notifications": {
+      "label": "Notificaciones",
+      "blurb": "Notificaciones por correo, mensajería y consola"
+    },
+    "security": {
+      "label": "Seguridad",
+      "blurb": "Acceso, sesiones y HTTPS"
+    },
+    "vmware": {
+      "label": "VMware",
+      "blurb": "LibreVDDK, VDDK o SOAP"
+    },
+    "history": {
+      "label": "Historial",
+      "blurb": "Cuánto tiempo se conservan las ejecuciones y los registros de auditoría"
+    },
+    "users": {
+      "label": "Usuarios",
+      "blurb": "Usuarios, roles y permisos"
+    },
+    "about": {
+      "label": "Acerca de",
+      "blurb": "Versión, licencia y enlaces"
+    }
+  },
+  "controls": {
+    "unsavedChanges": "Cambios sin guardar",
+    "saveChanges": "Guardar cambios",
+    "removeItem": "Eliminar {{value}}",
+    "saveUnavailable": "Dispositivo inaccesible: guardar deshabilitado",
+    "saveLocally": "Guardar en este navegador"
+  },
+  "units": {
+    "cores": "núcleos"
+  },
+  "toast": {
+    "connectLive": "Conéctate a una appliance activa para usar esto.",
+    "copyFailed": "No se pudo copiar al portapapeles"
+  },
+  "appearance": {
+    "title": "Apariencia",
+    "description": "Ajusta la consola a tu gusto. El tema se aplica al instante; el resto se guarda con la sección.",
+    "savedDescription": "Preferencias de apariencia actualizadas.",
+    "language": {
+      "label": "Idioma",
+      "description": "El idioma de visualización de la consola."
+    },
+    "theme": {
+      "label": "Tema",
+      "description": "Oscuro por defecto: la appliance está más a gusto de noche.",
+      "dark": "Oscuro",
+      "light": "Claro"
+    },
+    "accent": {
+      "label": "Acento",
+      "description": "El color de resaltado para los estados seleccionados y el foco."
+    },
+    "swatch": {
+      "emerald": "Esmeralda",
+      "cyan": "Hielo",
+      "blue": "Azul",
+      "violet": "Violeta",
+      "amber": "Ámbar"
+    },
+    "density": {
+      "label": "Densidad",
+      "description": "El modo compacto reduce las filas de las tablas y los espacios.",
+      "comfortable": "Cómoda",
+      "compact": "Compacta"
+    },
+    "reduceMotion": {
+      "label": "Reducir el movimiento",
+      "description": "Minimizar las animaciones y transiciones en toda la consola."
+    },
+    "autoCollapse": {
+      "label": "Contraer barra lateral automáticamente",
+      "description": "Reducir la barra de navegación a iconos en ventanas más estrechas."
+    },
+    "timeZone": {
+      "label": "Zona horaria",
+      "value": "{{zone}} ({{offset}})",
+      "description": "Todas las horas de la consola se muestran en la zona horaria de su navegador, con su desfase (GMT+3); pase el puntero por encima para verlas en UTC. La programación de un trabajo se muestra en la zona del trabajo, con su hora al lado cuando difieren. La zona del navegador la fija su sistema operativo."
+    }
+  },
+  "notifications": {
+    "savedDescription": "Preferencias de notificación actualizadas.",
+    "events": {
+      "title": "Notificaciones en la consola",
+      "description": "Avisos en este navegador mientras la consola está abierta; solo se guardan en este navegador. El correo se configura arriba.",
+      "jobFailure": {
+        "label": "Fallo de trabajo",
+        "blurb": "Una ejecución de copia de seguridad falla o da errores"
+      },
+      "jobSuccess": {
+        "label": "Trabajo correcto",
+        "blurb": "Una ejecución se completa sin problemas"
+      },
+      "capacityWarning": {
+        "label": "Aviso de capacidad",
+        "blurb": "Un repositorio se acerca a su límite"
+      },
+      "restoreCompleted": {
+        "label": "Restauración completada",
+        "blurb": "Una recuperación finaliza"
+      }
+    }
+  },
+  "security": {
+    "access": {
+      "title": "Acceso y política",
+      "description": "Cambia la contraseña de tu cuenta."
+    },
+    "session": {
+      "title": "Cierre de sesión por inactividad",
+      "description": "Cuánto tiempo sigue abierta la sesión de la consola mientras no está. Un clic, una tecla, un desplazamiento o un cambio de página cuentan como actividad; las actualizaciones en segundo plano de la consola y mover el puntero no.",
+      "label": "Cerrar sesión tras",
+      "hint": "Se aplica de inmediato a esta sesión y a sus próximos inicios de sesión en este navegador; las demás cuentas conservan el suyo. Un minuto antes, la consola pregunta si sigue ahí.",
+      "savedDescription": "Tiempo de inactividad actualizado.",
+      "applyFailed": {
+        "title": "Tiempo de inactividad no aplicado",
+        "description": "Se guardó localmente, pero no se pudo contactar con el equipo — se aplicará en el próximo inicio de sesión."
+      },
+      "hours_one": "{{count}} hora",
+      "hours_other": "{{count}} horas",
+      "minutes_one": "{{count}} minuto",
+      "minutes_other": "{{count}} minutos",
+      "limit": "Haya actividad o no, esta sesión termina a las {{time}}: el límite del appliance desde el inicio de sesión.",
+      "noLimit": "El appliance no fija un límite desde el inicio de sesión: una sesión activa sigue abierta."
+    },
+    "certificate": {
+      "title": "Certificado HTTPS",
+      "description": "El certificado con el que se sirven esta consola y la API REST. Ambas solo son accesibles por HTTPS; las solicitudes HTTP se redirigen.",
+      "loading": "Leyendo el certificado…",
+      "loadFailed": "No se pudo leer el certificado del equipo.",
+      "badge": {
+        "generated": "Generado",
+        "administrator": "Propio",
+        "expired": "Caducado"
+      },
+      "issuedTo": "Emitido para",
+      "issuedBy": "Emitido por",
+      "selfSigned": "Autofirmado",
+      "names": "Válido para",
+      "validUntil": "Caduca",
+      "daysLeft_one": "(queda {{count}} día)",
+      "daysLeft_other": "(quedan {{count}} días)",
+      "expiredAgo": "(caducó: {{rel}})",
+      "key": "Clave",
+      "intermediates_one": "{{count}} intermedio",
+      "intermediates_other": "{{count}} intermedios",
+      "fingerprint": "Huella SHA-256",
+      "copyFingerprint": "Copiar huella",
+      "sourceGenerated": "Generado por este equipo y renovado automáticamente antes de caducar. Los navegadores muestran una advertencia de certificado no fiable hasta que instales uno de una autoridad de certificación de confianza.",
+      "sourceInstalled": "Instalado por {{user}} el {{when}}. No se renueva automáticamente: instala uno nuevo antes de que caduque.",
+      "sourceManual": "Colocado manualmente en el equipo. No se renueva automáticamente: instala uno nuevo antes de que caduque.",
+      "anAdministrator": "un administrador",
+      "replace": "Reemplazar certificado",
+      "revert": "Volver a autofirmado",
+      "revertFailed": "No se pudo revertir el certificado",
+      "warning": {
+        "agentsKnowOnlyThis_one": "{{count}} agente de Windows solo acepta el certificado con el que se instaló y queda sin conexión cuando cambia: {{names}}. Instale el agente actual encima antes de cambiar el certificado.",
+        "agentsKnowOnlyThis_other": "{{count}} agentes de Windows solo aceptan el certificado con el que se instalaron y quedan sin conexión cuando cambia: {{names}}. Instale el agente actual encima antes de cambiar el certificado.",
+        "expired": "Este certificado ha caducado. Los navegadores lo rechazan sin una excepción explícita: instala uno nuevo.",
+        "expiresSoon_one": "Este certificado caduca en {{count}} día y no se renueva automáticamente.",
+        "expiresSoon_other": "Este certificado caduca en {{count}} días y no se renueva automáticamente.",
+        "expiresSoonAutoRenew_one": "Este certificado caduca en {{count}} día; el equipo lo renueva automáticamente.",
+        "expiresSoonAutoRenew_other": "Este certificado caduca en {{count}} días; el equipo lo renueva automáticamente.",
+        "noNames": "El certificado no incluye nombres de host ni direcciones IP (nombres alternativos del sujeto). Los navegadores ignoran el nombre común, así que lo rechazan para cualquier dirección.",
+        "namesNotCovered": "Ninguno de los nombres o direcciones de este equipo ({{names}}) figura en el certificado. Los navegadores mostrarán una advertencia salvo que la consola se abra con un nombre incluido en el certificado."
+      },
+      "toast": {
+        "installed": "Certificado instalado",
+        "reverted": "Certificado autofirmado restaurado",
+        "reloaded": "Las conexiones nuevas ya lo usan. Recarga esta página para que este navegador también cambie.",
+        "nextStart": "Guardado. El equipo lo usará a partir del próximo reinicio.",
+        "reload": "Recargar"
+      },
+      "revertDialog": {
+        "title": "¿Volver a un certificado autofirmado?",
+        "description": "Se eliminan el certificado instalado y su clave; el equipo genera un nuevo certificado autofirmado y lo usa de inmediato. Los navegadores volverán a mostrar una advertencia de certificado no fiable, y los clientes de la CLI que confiaban en la clave actual deberán confiar en la nueva.",
+        "confirm": "Revertir"
+      },
+      "form": {
+        "title": "Instalar un certificado",
+        "intro": "Usa un certificado emitido por tu autoridad de certificación o uno autofirmado propio. El equipo comprueba el par antes de reemplazar nada, así que un error deja el certificado actual en su sitio.",
+        "certificateLabel": "Certificado (PEM)",
+        "certificateHint": "Primero el certificado del servidor y después los certificados intermedios. Un archivo .pem combinado que también contenga la clave rellena ambos campos.",
+        "privateKeyLabel": "Clave privada (PEM)",
+        "privateKeyHint": "RSA (2048 bits o más) o EC (P-256, P-384, P-521). Se guarda en el equipo y solo su servicio puede leerla.",
+        "passphraseLabel": "Frase de paso de la clave (opcional)",
+        "passphraseHint": "Solo para una clave cifrada. Se usa una vez para leerla y no se guarda.",
+        "loadFile": "Cargar archivo",
+        "fileTooLarge": "{{name}} es demasiado grande para ser un certificado o una clave PEM.",
+        "fileNotPem": "{{name}} no contiene ningún certificado ni clave privada PEM. Convierte primero los archivos DER o PKCS#12 (.pfx) a PEM.",
+        "certificateRequired": "Pega o carga el certificado.",
+        "privateKeyRequired": "Pega o carga la clave privada.",
+        "installFailed": "El equipo no pudo instalar este certificado.",
+        "afterInstall": "Las conexiones nuevas reciben el certificado de inmediato. Los clientes de la CLI que confiaban en la clave anterior rechazarán la conexión hasta que confíen en la nueva.",
+        "install": "Instalar certificado",
+        "installing": "Instalando…"
+      }
+    },
+    "changePassword": {
+      "currentLabel": "Contraseña actual",
+      "newLabel": "Nueva contraseña",
+      "confirmLabel": "Confirmar nueva contraseña",
+      "requirements": "Al menos {{count}} caracteres.",
+      "currentRequired": "Introduce tu contraseña actual.",
+      "tooShort": "Debe tener al menos {{count}} caracteres.",
+      "mismatch": "Las contraseñas no coinciden.",
+      "submit": "Cambiar contraseña",
+      "submitting": "Cambiando…",
+      "success": "Contraseña cambiada."
+    },
+    "roles": {
+      "admin": {
+        "label": "Administrador",
+        "blurb": "Control total, incluidas seguridad y usuarios"
+      },
+      "operator": {
+        "label": "Operador",
+        "blurb": "Ejecutar trabajos y restauraciones; sin cambios de política"
+      },
+      "viewer": {
+        "label": "Observador",
+        "blurb": "Solo lectura en toda la appliance"
+      }
+    },
+    "userStatus": {
+      "active": "Activo",
+      "invited": "Invitado",
+      "disabled": "Deshabilitado"
+    },
+    "users": {
+      "title": "Usuarios",
+      "description": "Personas que pueden iniciar sesión en esta appliance y lo que pueden hacer.",
+      "invite": "Invitar usuario",
+      "columns": {
+        "user": "Usuario",
+        "role": "Rol",
+        "status": "Estado",
+        "mfa": "MFA",
+        "lastActive": "Última actividad"
+      },
+      "mfaOn": "Activado",
+      "mfaOff": "Desactivado",
+      "empty": {
+        "title": "Sin usuarios",
+        "description": "Invita a alguien para empezar."
+      },
+      "removeUserAction": "Eliminar usuario",
+      "menu": {
+        "actionsAria": "Acciones para {{name}}",
+        "changeRole": "Cambiar rol",
+        "enableAccount": "Habilitar cuenta",
+        "disableAccount": "Deshabilitar cuenta"
+      }
+    },
+    "removeUser": {
+      "title": "¿Eliminar a {{name}}?",
+      "description": "Perderá el acceso a esta appliance de inmediato. Su historial de auditoría se conserva. Esto no se puede deshacer."
+    },
+    "tokens": {
+      "title": "Tokens de API",
+      "description": "Credenciales para la API de SYS-PROTECT, la CLI y las integraciones.",
+      "create": "Crear token",
+      "empty": {
+        "title": "Sin tokens de API",
+        "description": "Crea un token para autenticar la API, la CLI o el proveedor de Terraform."
+      },
+      "fullAccess": "Acceso completo",
+      "readOnly": "Solo lectura",
+      "created": "Creado el {{date}}",
+      "lastUsed": "Último uso {{value}}",
+      "never": "nunca",
+      "revokeAria": "Revocar {{name}}",
+      "hidePrefix": "Ocultar prefijo del token",
+      "revealPrefix": "Mostrar prefijo del token",
+      "copyPrefix": "Copiar prefijo del token"
+    },
+    "revokeToken": {
+      "title": "¿Revocar {{name}}?",
+      "description": "Cualquier cliente que use este token perderá el acceso de inmediato. Esto no se puede deshacer.",
+      "confirm": "Revocar token"
+    },
+    "toast": {
+      "roleUpdated": "Rol actualizado",
+      "roleUpdatedDesc": "{{name}} → {{role}}",
+      "userDisabled": "Usuario deshabilitado",
+      "userEnabled": "Usuario habilitado",
+      "invitationSent": "Invitación enviada",
+      "invitationSentDesc": "{{name}} ({{role}})",
+      "userRemoved": "Usuario eliminado",
+      "tokenPrefixCopied": "Prefijo del token copiado",
+      "tokenRevoked": "Token revocado"
+    },
+    "keyEscrow": {
+      "title": "Custodia de claves de cifrado",
+      "description": "Una copia de sus claves de cifrado de copias de seguridad que sobrevive a este dispositivo.",
+      "warning": "Las claves de las copias cifradas solo existen en el catálogo de este dispositivo. Si pierde el catálogo, esos puntos de restauración no se podrán descifrar, aunque los datos sigan a salvo en el repositorio. Exporte con regularidad y guarde el archivo en otro sitio.",
+      "passwordLabel": "Contraseña del archivo",
+      "passwordHint": "Al menos {{count}} caracteres. Es lo único que protege las claves y credenciales del archivo.",
+      "confirmLabel": "Confirmar contraseña del archivo",
+      "tooShort": "Use al menos {{count}} caracteres.",
+      "mismatch": "Las contraseñas no coinciden.",
+      "submit": "Exportar catálogo",
+      "exporting": "Exportando…",
+      "toast": {
+        "done": "Catálogo exportado",
+        "doneDescription": "{{jobs}} y {{backups}}, con sus claves de cifrado. Guárdelo fuera de este dispositivo.",
+        "failed": "No se pudo exportar el catálogo",
+        "failedDescription": "El dispositivo no generó ningún archivo. Inténtelo de nuevo en un momento."
+      },
+      "import": {
+        "title": "Importar un archivo",
+        "description": "Recupere los trabajos y los puntos de restauración, con sus claves de cifrado, desde un archivo exportado aquí o en otro appliance: tras una reconstrucción, o en uno nuevo.",
+        "open": "Importar archivo…",
+        "dialogTitle": "Importar un archivo del catálogo",
+        "dialogDescription": "Los trabajos del archivo, los puntos de restauración con sus claves de cifrado, los repositorios, los entornos y los usuarios pasan al catálogo de este appliance.",
+        "warning": "Los registros con el mismo ID se sobrescriben con los del archivo, y todo lo demás se conserva. Una cuenta con el mismo nombre que una del archivo se sustituye por ella y se cierra su sesión, también la suya si está entre ellas. La configuración del servidor del archivo no se aplica.",
+        "fileLabel": "Archivo",
+        "chooseFile": "Elegir archivo…",
+        "noFile": "Ningún archivo elegido (.abrsnap)",
+        "fileRequired": "Elija el archivo que desea importar.",
+        "passwordRequired": "Introduzca la contraseña con la que se exportó el archivo.",
+        "submit": "Importar",
+        "importing": "Importando…",
+        "toast": "Archivo del catálogo importado",
+        "failed": "No se pudo importar el archivo. Vuelva a intentarlo en un momento.",
+        "refusal": {
+          "wrong_password": "Esa contraseña no abre este archivo.",
+          "invalid_export": "Este fichero no es un archivo del catálogo de la custodia de claves. {{detail}}",
+          "incompatible_export": "Este archivo procede de una versión que este appliance no puede importar. {{detail}}"
+        },
+        "done": "{{file}} importado.",
+        "tables": {
+          "jobs": "Trabajos",
+          "backups": "Puntos de restauración",
+          "repositories": "Repositorios",
+          "hypervisors": "Entornos",
+          "users": "Usuarios"
+        },
+        "replacedUsers": "Sustituidas por las cuentas del archivo con el mismo nombre, y con la sesión cerrada: {{list}}.",
+        "settings_one": "El archivo también contiene {{count}} ajuste del servidor, que una importación no aplica.",
+        "settings_other": "El archivo también contiene {{count}} ajustes del servidor, que una importación no aplica.",
+        "downloadSettings": "Descargarlos",
+        "settingsHeader": "# Configuración del servidor de un archivo del catálogo. Los secretos aparecen como ***: complételos antes de usarla."
+      },
+      "repositoryOption": "Repositorio: {{name}}",
+      "target": {
+        "label": "Exportar a",
+        "file": "Archivo (descarga)",
+        "repositoryHint": "Se guarda como la copia de configuración actual del repositorio; la que había se conserva como la anterior."
+      },
+      "source": {
+        "label": "Importar desde",
+        "file": "Archivo exportado"
+      },
+      "schedule": {
+        "title": "Exportar de forma programada",
+        "description": "Un trabajo de copia de configuración guarda el mismo archivo en uno o varios repositorios cada día, cada semana, cada mes o a intervalos regulares.",
+        "create": "Nuevo trabajo de copia de configuración"
+      }
+    }
+  },
+  "vmware": {
+    "title": "Acceso a VMware",
+    "description": "Cómo SYS-PROTECT lee y escribe los discos de las VM de vCenter y ESXi. Todo entorno sin API ni biblioteca VDDK propias usa estos valores; la configuración avanzada de un entorno los sobrescribe.",
+    "liveOnly": "Conéctese a un appliance real para ver y cambiar cómo accede a los discos de VMware.",
+    "loading": "Leyendo la configuración de acceso a VMware…",
+    "loadFailed": "No se pudo leer la configuración de acceso a VMware.",
+    "api": {
+      "label": "API predeterminada",
+      "hint": "LibreVDDK lee y escribe los discos mediante la biblioteca VDDK que incluye SYS-PROTECT. VDDK usa el VDDK de VMware, cuya biblioteca indica abajo por su ruta completa. SOAP no necesita ninguna biblioteca en el appliance.",
+      "optionUnavailable": "{{api}} (no disponible)",
+      "optionNotInstalled": "{{api}} (no instalado)"
+    },
+    "library": {
+      "label": "Biblioteca VDDK predeterminada",
+      "hint": "La ruta completa de la libvixDiskLib.so de VMware en el appliance. Debe quedarse en la carpeta lib64 de su paquete VDDK: sus plugins de transporte solo se encuentran a través de esa carpeta.",
+      "found": "Encontradas en este appliance:",
+      "pathMissing": "Escriba la ruta completa de la biblioteca VDDK de VMware.",
+      "libreMissing": "LibreVDDK no está instalado en este appliance. Elija VDDK y escriba la ruta completa de la biblioteca de VMware, o elija SOAP.",
+      "inEffect": "En vigor",
+      "missing": "el archivo no existe en el appliance",
+      "unsupported": "El abr-vmdk-tool de este appliance no puede cargar un archivo de biblioteca con nombre. Instale una versión más reciente de SYS-PROTECT para elegir uno; mientras tanto se usa la biblioteca del directorio VDDK."
+    },
+    "directory": {
+      "label": "Directorio VDDK",
+      "environment": "Definido con ABR_VMDK_TOOL_VDDK_DIR en el appliance. El VDDK de VMware instalado ahí tiene su biblioteca en lib64/libvixDiskLib.so.",
+      "default": "La carpeta vddk junto a abr-vmdk-tool. El VDDK de VMware instalado ahí tiene su biblioteca en lib64/libvixDiskLib.so."
+    },
+    "updateAll": {
+      "label": "Aplicar a los entornos con configuración propia",
+      "hintNone": "Un entorno vCenter o ESXi puede tener su propia API o biblioteca VDDK, fijada al editarlo en Inventario; esta opción las elimina al guardar. Ahora ninguno la tiene: todos los entornos usan los valores de arriba.",
+      "hint_one": "{{count}} entorno tiene API o biblioteca VDDK propias: {{names}}. Guardar con esta opción marcada las elimina, y usa estos valores.",
+      "hint_other": "{{count}} entornos tienen API o biblioteca VDDK propias: {{names}}. Guardar con esta opción marcada las elimina, y usan estos valores."
+    },
+    "confirm": {
+      "title_one": "¿Actualizar {{count}} entorno?",
+      "title_other": "¿Actualizar {{count}} entornos?",
+      "description": "Se eliminan la API y la biblioteca VDDK definidas en {{names}}, que pasan a usar los valores del servidor. Las sesiones ya creadas conservan los valores con los que empezaron.",
+      "action_one": "Actualizar {{count}} entorno y guardar",
+      "action_other": "Actualizar {{count}} entornos y guardar"
+    },
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Acceso a VMware guardado",
+    "updated_one": "{{count}} entorno usa ahora estos valores: {{names}}",
+    "updated_other": "{{count}} entornos usan ahora estos valores: {{names}}",
+    "saveFailed": "No se guardó el acceso a VMware"
+  },
+  "history": {
+    "title": "Historial",
+    "description": "Cuánto tiempo conserva el appliance las sesiones terminadas y los registros de auditoría.",
+    "loading": "Leyendo los límites del historial…",
+    "loadFailed": "No se pudieron leer los límites del historial.",
+    "sessions": {
+      "title": "Historial de sesiones",
+      "description": "Copias de seguridad, restauraciones y las demás ejecuciones terminadas que aparecen en Actividad. Las sesiones más antiguas se eliminan automáticamente; una sesión que aún se necesita, como la que nombra un punto de restauración, se conserva sea cual sea su antigüedad.",
+      "oneStaysOn": "Uno de los dos límites permanece activo: el appliance mantiene sus sesiones en memoria."
+    },
+    "audit": {
+      "title": "Registro de auditoría",
+      "description": "Cada comando de la consola, la CLI y la API, con el usuario y el resultado.",
+      "forever": "Se conserva siempre",
+      "foreverHint": "Con ambos límites desactivados, el registro de auditoría se conserva para siempre y sigue creciendo."
+    },
+    "fields": {
+      "sessionDays": {
+        "label": "Conservar durante"
+      },
+      "sessionCount": {
+        "label": "Conservar como máximo"
+      },
+      "auditDays": {
+        "label": "Conservar durante"
+      },
+      "auditCount": {
+        "label": "Conservar como máximo"
+      }
+    },
+    "units": {
+      "days_one": "{{n}} día",
+      "days_other": "{{n}} días",
+      "sessions_one": "{{n}} sesión",
+      "sessions_other": "{{n}} sesiones",
+      "records_one": "{{n}} registro",
+      "records_other": "{{n}} registros",
+      "daysShort": "días",
+      "sessionsShort": "sesiones",
+      "recordsShort": "registros"
+    },
+    "defaultHint": "Predeterminado: {{value}}.",
+    "noLimit": "Sin límite",
+    "rangeError": "Un número entero de {{low}} a {{high}}, o Sin límite.",
+    "count": {
+      "sessions_one": "{{n}} sesión",
+      "sessions_other": "{{n}} sesiones",
+      "audit_one": "{{n}} registro de auditoría",
+      "audit_other": "{{n}} registros de auditoría"
+    },
+    "stats": {
+      "keptNow": "conservados ahora",
+      "oldest": "el más antiguo del <1></1>",
+      "lastCleanup": "última limpieza <1></1>, {{removed}} eliminados",
+      "noCleanup": "aún no se ha hecho ninguna limpieza"
+    },
+    "updated": "Último cambio <1></1>.",
+    "updatedBy": "Último cambio <1></1> por {{user}}.",
+    "resetDefaults": "Restablecer valores predeterminados",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "saved": "Límites del historial guardados",
+    "savedRemoved": "La limpieza eliminó {{sessions}} y {{audit}}.",
+    "saveFailed": "No se pudieron guardar los límites del historial",
+    "readOnly": "Su rol puede ver estos límites, pero no cambiarlos.",
+    "confirm": {
+      "title": "¿Eliminar el historial ahora?",
+      "description": "Se eliminarán ahora {{records}}. Esta acción no se puede deshacer.",
+      "and": " y ",
+      "action": "Guardar y eliminar"
+    },
+    "note": {
+      "sessions": {
+        "both": "Las sesiones de más de {{days}} días, y todas salvo las {{n}} más recientes, se eliminan automáticamente.",
+        "days_one": "Las sesiones de más de {{count}} día se eliminan automáticamente.",
+        "days_other": "Las sesiones de más de {{count}} días se eliminan automáticamente.",
+        "count": "Solo se conservan las {{n}} sesiones más recientes; las más antiguas se eliminan automáticamente.",
+        "forever": "Las sesiones se conservan para siempre."
+      },
+      "audit": {
+        "both": "Los registros de auditoría de más de {{days}} días, y todos salvo los {{n}} más recientes, se eliminan automáticamente.",
+        "days_one": "Los registros de auditoría de más de {{count}} día se eliminan automáticamente.",
+        "days_other": "Los registros de auditoría de más de {{count}} días se eliminan automáticamente.",
+        "count": "Solo se conservan los {{n}} registros de auditoría más recientes; los más antiguos se eliminan automáticamente.",
+        "forever": "El registro de auditoría se conserva para siempre."
+      },
+      "link": "Configuración del historial"
+    }
+  },
+  "about": {
+    "brand": {
+      "tagline": "Copias de seguridad grabadas en piedra.",
+      "basedOn": "Basado en AltaStor de Norvitex OÜ (licencia Apache 2.0), © 2026 Norvitex OÜ. SYS-PROTECT es una versión modificada, independiente de AltaStor y sin su respaldo."
+    },
+    "appliance": {
+      "title": "Servidor de copia de seguridad",
+      "applianceName": "Nombre del servidor de copia de seguridad",
+      "hostname": "Nombre de host",
+      "version": "Versión del servidor",
+      "webuiBuild": "Compilación de la consola web",
+      "build": "Compilación",
+      "os": "Sistema operativo",
+      "kernel": "Kernel",
+      "uptime": "Tiempo de actividad",
+      "cpu": "CPU",
+      "memory": "Memoria",
+      "probeFailed": "No se pudieron leer los detalles de hardware del dispositivo. Los campos que él reporta se muestran como «—».",
+      "timezone": "Zona horaria",
+      "timezoneValue": "{{zone}}, fijada en el appliance"
+    },
+    "license": {
+      "title": "Recursos"
+    },
+    "links": {
+      "documentation": {
+        "label": "Documentación",
+        "blurb": "Guía para administradores, en alemán"
+      },
+      "github": {
+        "label": "GitHub",
+        "blurb": "Código fuente y versiones"
+      },
+      "support": {
+        "label": "Soporte",
+        "blurb": "support@syslink.at"
+      },
+      "licenses": {
+        "label": "Licencias de código abierto",
+        "blurb": "Software de terceros en esta consola"
+      }
+    }
+  },
+  "createToken": {
+    "copyTitle": "Copia tu token",
+    "createTitle": "Crear token de API",
+    "copyDescription": "Esta es la única vez que se muestra el token completo. Guárdalo en un lugar seguro.",
+    "createDescription": "Los tokens autentican la API y la CLI de SYS-PROTECT. Limítalos al mínimo necesario.",
+    "copyAria": "Copiar token",
+    "treatLikePassword": "Trátalo como una contraseña. Cualquiera que tenga este token puede actuar como cliente <0>{{scope}}</0>.",
+    "scopeFull": "de acceso completo",
+    "scopeReadOnly": "de solo lectura",
+    "nameLabel": "Nombre",
+    "scopesLabel": "Ámbitos",
+    "readOnly": {
+      "title": "Solo lectura",
+      "blurb": "Consultar el estado; sin cambios"
+    },
+    "fullAccess": {
+      "title": "Acceso completo",
+      "blurb": "Ejecutar trabajos y restauraciones"
+    },
+    "create": "Crear token",
+    "toast": {
+      "created": "Token creado"
+    }
+  },
+  "inviteUser": {
+    "title": "Invitar usuario",
+    "description": "Recibirá una invitación para establecer una contraseña y registrar la MFA.",
+    "name": "Nombre completo",
+    "email": "Correo",
+    "role": "Rol",
+    "send": "Enviar invitación"
+  },
+  "users": {
+    "title": "Usuarios",
+    "description": "Quién puede iniciar sesión y el único rol que tiene cada uno.",
+    "add": "Añadir usuario",
+    "loading": "Cargando usuarios…",
+    "loadFailed": "No se pudieron cargar los usuarios.",
+    "column": {
+      "user": "Usuario",
+      "role": "Rol",
+      "enabled": "Habilitado",
+      "created": "Creado"
+    },
+    "you": "tú",
+    "roleFor": "Rol de {{name}}",
+    "noRole": "Sin rol válido",
+    "enabledFor": "{{name}} puede iniciar sesión",
+    "state": {
+      "enabled": "Habilitado",
+      "disabled": "Deshabilitado"
+    },
+    "deleteUser": "Eliminar {{name}}",
+    "editUser": "Editar {{name}}",
+    "lastAdminNote": "Deshabilitar a un usuario o darle una contraseña nueva cierra todas sus sesiones. Nadie puede cambiar su propio rol, ni asignar un rol o modificar a un usuario que permita más que su propio rol. El último administrador habilitado no se puede degradar, deshabilitar ni eliminar, para que siempre haya alguien que gestione los usuarios.",
+    "ownRole": "No puedes cambiar tu propio rol: debe hacerlo otro usuario que pueda gestionar usuarios.",
+    "ownAccount": "Es su propia cuenta: otro usuario que pueda gestionar usuarios puede desactivarla o eliminarla.",
+    "roleBeyondYours": "Este rol permite funciones que el tuyo no permite, así que no puedes asignarlo.",
+    "userBeyondYours": "El rol de {{name}} permite funciones que el tuyo no permite, así que no puedes modificar ni eliminar a este usuario.",
+    "toast": {
+      "updated": "{{name}} actualizado",
+      "updateFailed": "El usuario no se modificó",
+      "created": "{{name}} añadido",
+      "createFailed": "El usuario no se añadió.",
+      "deleted": "{{name}} eliminado",
+      "deleteFailed": "El usuario no se eliminó"
+    },
+    "form": {
+      "title": "Añadir usuario",
+      "description": "El usuario inicia sesión con este nombre y contraseña, y puede hacer lo que permita el rol.",
+      "name": "Nombre de usuario",
+      "fullName": "Nombre completo (opcional)",
+      "role": "Rol",
+      "rolePlaceholder": "Elige un rol",
+      "password": "Contraseña",
+      "passwordHint": "Al menos {{count}} caracteres.",
+      "confirm": "Confirmar contraseña",
+      "submit": "Añadir usuario",
+      "nameRequired": "Introduce un nombre de usuario.",
+      "roleRequired": "Elige el rol del usuario.",
+      "passwordTooShort": "Debe tener al menos {{count}} caracteres.",
+      "mismatch": "Las contraseñas no coinciden."
+    },
+    "edit": {
+      "title": "Editar {{name}}",
+      "description": "Cambia el nombre con el que el usuario inicia sesión y su contraseña. El rol, y si puede iniciar sesión, se eligen en la lista.",
+      "renameHint": "El usuario inicia sesión con el nombre nuevo y conserva su contraseña.",
+      "password": "Contraseña nueva",
+      "passwordHint": "Déjala vacía para conservar la actual. Una contraseña nueva necesita al menos {{count}} caracteres y cierra todas las sesiones del usuario.",
+      "passwordUnchanged": "Sin cambios",
+      "ownPassword": "Tu propia contraseña se cambia en Configuración → Seguridad, que pide la actual.",
+      "submit": "Guardar cambios"
+    },
+    "deleteDialog": {
+      "title": "¿Eliminar {{name}}?",
+      "description": "El usuario se desconecta en todas partes y ya no puede iniciar sesión. Sus entradas en el registro de auditoría se conservan."
+    }
+  },
+  "roles": {
+    "title": "Roles y permisos",
+    "description": "Los roles que puede tener un usuario, integrados y personalizados.",
+    "add": "Nuevo rol",
+    "loading": "Cargando roles…",
+    "loadFailed": "No se pudieron cargar los roles.",
+    "column": {
+      "function": "Función",
+      "role": "Rol",
+      "type": "Tipo",
+      "users": "Usuarios",
+      "allowed": "Permitidas"
+    },
+    "allowed": "Permitido",
+    "disabled": "Deshabilitado",
+    "builtIn": "Integrado",
+    "custom": "Personalizado",
+    "yours": "el tuyo",
+    "allowedCount": "{{count}} de {{total}}",
+    "clonedFrom": "Clonado de {{name}}",
+    "cloneRole": "Clonar {{name}}",
+    "editRole": "Editar {{name}}",
+    "deleteRole": "Eliminar {{name}}",
+    "matrixTitle": "Permisos por función",
+    "matrixDescription": "Lo que permite cada rol, función por función. Todo lo que un rol no permite está deshabilitado.",
+    "reason": {
+      "builtIn": "Los roles integrados no se pueden modificar ni eliminar. Clona uno para crear el tuyo.",
+      "ownRole": "Es tu propio rol: debe modificarlo otro usuario que pueda gestionar roles.",
+      "beyondYours": "Este rol permite funciones que el tuyo no permite, así que no puedes modificarlo ni eliminarlo.",
+      "beyondYoursClone": "Este rol permite funciones que el tuyo no permite, así que no puedes clonarlo."
+    },
+    "builtInNote": "Los roles integrados no se pueden modificar, renombrar ni eliminar; clona uno para crear un rol personalizado. Todos los roles permiten iniciar y cerrar sesión y cambiar la propia contraseña. Un cambio en un rol personalizado se aplica a sus usuarios en su siguiente acción, sin volver a iniciar sesión.",
+    "area": {
+      "auth": "Inicio de sesión y sesión",
+      "dashboard": "Panel",
+      "system": "Appliance",
+      "tls": "Certificado HTTPS",
+      "user": "Usuarios",
+      "role": "Roles",
+      "audit": "Registro de auditoría",
+      "repository": "Repositorios",
+      "inventory": "Inventarios",
+      "job": "Trabajos",
+      "session": "Sesiones",
+      "backup": "Copias de seguridad",
+      "restore": "Restauración"
+    },
+    "editor": {
+      "titleCreate": "Nuevo rol",
+      "titleClone": "Clonar {{name}}",
+      "titleEdit": "Editar {{name}}",
+      "description": "El rol permite exactamente las funciones marcadas aquí; todo lo demás está deshabilitado. Solo puedes conceder lo que permite tu propio rol.",
+      "name": "Nombre",
+      "descriptionLabel": "Descripción (opcional)",
+      "nameRequired": "Escribe un nombre para el rol.",
+      "nameTaken": "Ya existe un rol llamado «{{name}}».",
+      "tooLong": "Como máximo {{count}} caracteres.",
+      "permissions": "Permisos",
+      "count": "{{count}} de {{total}} funciones permitidas",
+      "filter": "Filtrar funciones",
+      "noMatch": "Ninguna función coincide con «{{query}}».",
+      "alwaysAllowed": "Todos los roles permiten esto.",
+      "beyondYours": "Tu rol no permite esto, así que no puedes concederlo.",
+      "areaToggle": "Todas las funciones de {{area}}",
+      "submitCreate": "Crear rol",
+      "submitEdit": "Guardar cambios",
+      "usersHint_one": "{{count}} usuario tiene este rol y recibe el cambio en su siguiente acción.",
+      "usersHint_other": "{{count}} usuarios tienen este rol y reciben el cambio en su siguiente acción."
+    },
+    "toast": {
+      "created": "{{name}} creado",
+      "createFailed": "No se creó el rol",
+      "updated": "{{name}} actualizado",
+      "updateFailed": "No se modificó el rol",
+      "deleted": "{{name}} eliminado",
+      "deleteFailed": "No se eliminó el rol"
+    },
+    "deleteDialog": {
+      "title": "¿Eliminar {{name}}?",
+      "description": "Ya no se podrá asignar este rol a nadie. Sus entradas en el registro de auditoría se conservan.",
+      "inUse_one": "{{name}} está asignado a {{names}}. Asígnale otro rol primero y luego elimínalo.",
+      "inUse_other": "{{name}} está asignado a {{count}} usuarios: {{names}}. Asígnales otro rol primero y luego elimínalo.",
+      "inUseNoNames_one": "{{name}} está asignado a {{count}} usuario. Asígnale otro rol primero y luego elimínalo.",
+      "inUseNoNames_other": "{{name}} está asignado a {{count}} usuarios. Asígnales otro rol primero y luego elimínalo."
+    }
+  },
+  "email": {
+    "title": "Notificaciones por correo",
+    "description": "El appliance envía un correo a los destinatarios de abajo, a través de su servidor SMTP, cuando ocurre un evento elegido.",
+    "enable": "Enviar notificaciones por correo",
+    "on": "Activadas",
+    "off": "Desactivadas",
+    "folded": {
+      "kept_one": "Desactivado. La configuración se conserva para cuando lo active: {{server}}, {{count}} destinatario.",
+      "kept_other": "Desactivado. La configuración se conserva para cuando lo active: {{server}}, {{count}} destinatarios.",
+      "empty": "Desactivado. Actívelo para configurar el servidor SMTP, el remitente y los destinatarios.",
+      "show": "Mostrar configuración",
+      "hide": "Ocultar configuración"
+    },
+    "unsaved": "Sin guardar",
+    "liveOnly": "Conéctese a un appliance real para configurar las notificaciones por correo.",
+    "loading": "Leyendo la configuración de correo…",
+    "loadFailed": "No se pudo leer la configuración de correo del appliance.",
+    "saved": "Notificaciones por correo guardadas.",
+    "saveFailed": "Configuración de correo no guardada",
+    "lastChanged": "Último cambio por {{user}},",
+    "server": {
+      "title": "Servidor SMTP",
+      "host": "Servidor",
+      "port": "Puerto",
+      "security": "Seguridad de la conexión",
+      "noEncryption": "Ninguna",
+      "securityHint": {
+        "starttls": "Conecta sin cifrar y pasa a TLS antes de iniciar sesión (normalmente el puerto 587).",
+        "ssl": "TLS desde el primer byte (normalmente el puerto 465).",
+        "none": "Nada se cifra, tampoco la contraseña. Solo para un relay en una red de confianza (normalmente el puerto 25)."
+      },
+      "verifyTls": "Verificar el certificado del servidor",
+      "verifyTlsOn": "El appliance debe confiar en el certificado y este debe nombrar a este servidor.",
+      "verifyTlsOff": "Se acepta cualquier certificado, así que una máquina intermedia podría leer el correo y el inicio de sesión.",
+      "timeout": "Tiempo de espera (segundos)",
+      "timeoutHint": "Cuánto esperar al servidor, de 5 a 300."
+    },
+    "auth": {
+      "title": "Autenticación",
+      "password": "Usuario y contraseña",
+      "none": "Ninguna",
+      "noneHint": "Para un relay que acepta correo del appliance sin iniciar sesión.",
+      "unencryptedWarning": "La conexión no está cifrada, así que el inicio de sesión viaja en claro. Elija STARTTLS o SSL/TLS.",
+      "username": "Usuario",
+      "passwordLabel": "Contraseña"
+    },
+    "secret": {
+      "stored": "Guardado en el appliance. Déjelo vacío para conservarlo.",
+      "keepPlaceholder": "•••••••• (guardado)",
+      "willClear": "Se quita al guardar.",
+      "remove": "Quitar",
+      "keep": "Conservar",
+      "optional": "{{label}} (opcional)"
+    },
+    "addresses": {
+      "title": "Remitente y destinatarios",
+      "sender": "Dirección del remitente",
+      "senderName": "Nombre del remitente",
+      "recipients": "Destinatarios",
+      "addRecipient": "Añadir destinatario",
+      "recipientsHint": "Cada notificación va a todos. Pulse Intro para añadir una dirección."
+    },
+    "events": {
+      "title": "Eventos que envían correo",
+      "hint": "Active un evento para enviar un correo a los destinatarios cuando ocurra.",
+      "threshold": "Enviar cuando un repositorio esté lleno al",
+      "names": {
+        "job.failed": "Trabajo de copia fallido",
+        "job.warning": "Trabajo de copia terminado con advertencias",
+        "job.succeeded": "Trabajo de copia correcto",
+        "restore.failed": "Restauración fallida",
+        "restore.succeeded": "Restauración terminada",
+        "repository.low_space": "Repositorio quedándose sin espacio",
+        "system.clock_jump": "El reloj del servidor saltó hacia delante",
+        "tls.certificate_expiring": "Certificado HTTPS a punto de caducar"
+      },
+      "descriptions": {
+        "job.failed": "Terminó una ejecución de un trabajo y falló la copia de al menos una VM. Una notificación por ejecución con todas las VM.",
+        "job.warning": "Terminó una ejecución, se copiaron todas las VM y al menos una copia dio una advertencia.",
+        "job.succeeded": "Terminó una ejecución y se copiaron todas las VM sin advertencias.",
+        "restore.failed": "Falló la restauración de una VM.",
+        "restore.succeeded": "Terminó la restauración de una VM.",
+        "repository.low_space": "Tras una copia, el disco de un repositorio local o SMB está lleno hasta el umbral o más. Se envía de nuevo cuando baja del umbral y vuelve a llenarse.",
+        "system.clock_jump": "El reloj del servidor avanzó más de lo esperado, así que la retención no borra nada hasta que un administrador confirme la hora.",
+        "tls.certificate_expiring": "Un certificado HTTPS instalado por un administrador caduca en 14 días o ya ha caducado. Se comprueba a diario."
+      }
+    },
+    "test": {
+      "send": "Enviar correo de prueba",
+      "sending": "Enviando…",
+      "to": "Enviar la prueba a",
+      "toPlaceholder": "Prueba a (por defecto: los destinatarios)",
+      "unreachable": "El appliance no respondió.",
+      "sent": "Correo de prueba enviado a {{to}} ({{ms}} ms).",
+      "refused": "El servidor rechazó: {{list}}.",
+      "checkInbox": "Compruebe que llegó; un filtro de spam aún podría retenerlo. Se usaron los cambios sin guardar, pero no se guardaron.",
+      "stage": "falló en: {{stage}}",
+      "failure": {
+        "smtp_connection_failed": "No se pudo conectar con el servidor SMTP",
+        "smtp_tls_failed": "Falló la conexión segura",
+        "smtp_auth_failed": "El servidor SMTP rechazó el inicio de sesión",
+        "smtp_sender_refused": "El servidor SMTP rechazó la dirección del remitente",
+        "smtp_recipients_refused": "El servidor SMTP rechazó a los destinatarios",
+        "smtp_error": "El servidor SMTP no aceptó el mensaje",
+        "other": "No se envió el correo de prueba"
+      }
+    },
+    "history": {
+      "title": "Envíos recientes",
+      "empty": "Aún no se ha enviado nada.",
+      "retryAt": "Próximo intento",
+      "status": {
+        "sent": "Enviado",
+        "failed": "Fallido",
+        "retrying": "Reintentando",
+        "queued": "En cola",
+        "cancelled": "Cancelado"
+      }
+    },
+    "error": {
+      "summary_one": "{{count}} ajuste necesita corrección antes de guardar o probar.",
+      "summary_other": "{{count}} ajustes necesitan corrección antes de guardar o probar.",
+      "host": "No es un nombre de host ni una dirección IP.",
+      "hostRequired": "Introduzca el nombre de host o la IP del servidor SMTP.",
+      "port": "Introduzca un puerto de 1 a 65535.",
+      "timeout": "Introduzca de 5 a 300 segundos.",
+      "usernameRequired": "Introduzca el usuario con el que se inicia sesión.",
+      "passwordRequired": "Introduzca la contraseña de ese usuario.",
+      "address": "No es una dirección de correo.",
+      "senderRequired": "Introduzca la dirección desde la que se envían las notificaciones.",
+      "recipients": "No es una dirección de correo: {{list}}.",
+      "recipientsRequired": "Añada al menos un destinatario.",
+      "threshold": "Introduzca de 50 a 99."
+    }
+  },
+  "chat": {
+    "saved": "Configuración de {{name}} guardada.",
+    "saveFailed": "Configuración de {{name}} no guardada",
+    "setup": "Cómo configurarlo",
+    "apprise": {
+      "via": "Los mensajes salen a través de Apprise {{version}} en el appliance.",
+      "missing": "Apprise no está instalado en el appliance (el paquete apprise), así que no se puede enviar ningún mensaje. Pida que lo instalen; hasta entonces, las plataformas se pueden configurar, pero no activar ni probar."
+    },
+    "events": {
+      "title": "Eventos que envían un mensaje",
+      "hint": "Se eligen aparte de los eventos que envían correo. Los mensajes salen aunque el correo esté desactivado."
+    },
+    "test": {
+      "send": "Enviar mensaje de prueba",
+      "sending": "Enviando…",
+      "sent": "Mensaje de prueba enviado a {{to}} ({{ms}} ms).",
+      "check": "Compruebe que llegó. Se usaron los cambios sin guardar, pero no se guardaron.",
+      "partly": "Sí llegó a: {{list}}.",
+      "failure": {
+        "connection_failed": "No se pudo conectar con el servicio",
+        "tls_failed": "Falló la conexión segura",
+        "delivery_refused": "El servicio rechazó el mensaje",
+        "delivery_failed": "El servicio no aceptó el mensaje",
+        "timed_out": "El envío tardó demasiado y se detuvo",
+        "apprise_missing": "Apprise no está instalado en el appliance",
+        "apprise_not_started": "No se pudo iniciar Apprise",
+        "apprise_url_refused": "Apprise no puede leer esta configuración",
+        "apprise_failed": "Apprise falló",
+        "other": "No se envió el mensaje de prueba"
+      }
+    },
+    "history": {
+      "to": "a {{list}}"
+    },
+    "storedHost": "La URL guardada lleva a {{host}}."
+  },
+  "telegram": {
+    "title": "Telegram",
+    "description": "Un bot de Telegram escribe en los chats de abajo cuando ocurre un evento elegido.",
+    "settings": "Bot y chats",
+    "botToken": "Token del bot",
+    "botTokenHint": "El token que dio @BotFather al crear el bot.",
+    "botId": "Bot {{id}}.",
+    "chats": "Chats",
+    "addChat": "Añadir chat",
+    "chatsHint": "Hasta {{max}}. El ID de un grupo o canal es negativo, como -1001234567890; un canal público también puede ser @nombre. Pulse Intro para añadirlo.",
+    "setup": {
+      "bot": "En Telegram, pida a @BotFather un bot nuevo (/newbot) y copie el token que le da.",
+      "add": "Añada el bot a cada grupo o canal donde deba escribir (en un canal, como administrador que puede publicar). Para un chat privado, inicie un chat con el bot.",
+      "chatId": "El ID de un chat: envíe allí un mensaje, abra https://api.telegram.org/bot<token>/getUpdates y lea chat.id."
+    },
+    "error": {
+      "token": "No es un token de bot: tiene la forma 123456789:AAE…, como lo da @BotFather.",
+      "tokenRequired": "Introduzca el token del bot.",
+      "chats": "No es un ID de chat: {{list}}.",
+      "chatsRequired": "Añada al menos un chat.",
+      "tooMany": "Como mucho {{max}} chats."
+    }
+  },
+  "messaging": {
+    "title": "Plataformas de mensajería",
+    "description": "Mensajes a Telegram, Slack, Discord o ntfy cuando ocurre un evento elegido, enviados a través de Apprise en el appliance.",
+    "experimental": "Las plataformas de mensajería siguen en desarrollo. Su configuración puede cambiar en una versión posterior, o pueden retirarse, y un mensaje puede llegar tarde o no llegar. Mantenga el correo activado para las alertas que no puede perderse.",
+    "liveOnly": "Conéctese a un appliance real para configurar las plataformas de mensajería.",
+    "loading": "Leyendo las plataformas de mensajería…",
+    "loadFailed": "No se pudieron leer las plataformas de mensajería del appliance.",
+    "add": "Añadir una plataforma",
+    "addPlaceholder": "Elija una plataforma…",
+    "allAdded": "Todas las plataformas están añadidas",
+    "addTitle": "Añadir {{name}}",
+    "addSave": "Añadir",
+    "empty": "No hay ninguna plataforma de mensajería configurada. Elija una arriba para añadirla.",
+    "emptyReadOnly": "No hay ninguna plataforma de mensajería configurada.",
+    "notSaved": "Sin guardar",
+    "pending": "Aún sin configurar: Editar para terminarla, o Quitar.",
+    "summary": {
+      "bot": "Bot {{id}}",
+      "chats_one": "{{count}} chat",
+      "chats_other": "{{count}} chats",
+      "host": "A {{host}}",
+      "events": "{{on}} de {{total}} eventos",
+      "never": "Aún no se ha enviado nada."
+    },
+    "enable": "Enviar mensajes",
+    "enableNamed": "Enviar mensajes de {{name}}",
+    "edit": "Editar",
+    "view": "Ver",
+    "remove": "Quitar",
+    "close": "Cerrar",
+    "switchedOn": "{{name}} activado.",
+    "switchedOff": "{{name}} desactivado.",
+    "toggleFailed": "{{name}} no cambió",
+    "removed": "{{name}} quitado.",
+    "removeFailed": "{{name}} no se quitó",
+    "removeDialog": {
+      "title": "¿Quitar {{name}}?",
+      "description": "Su configuración y su {{secret}} se borran del appliance, y no se envía nada hasta que se vuelva a añadir. Su historial de envíos se conserva."
+    },
+    "secret": {
+      "telegram": "token del bot",
+      "slack": "URL del webhook",
+      "discord": "URL del webhook",
+      "ntfy": "URL del topic"
+    }
+  },
+  "slack": {
+    "title": "Slack",
+    "description": "Un webhook entrante de Slack publica cada evento elegido en su canal.",
+    "settings": "Webhook",
+    "url": "URL del webhook",
+    "urlPlaceholder": "https://hooks.slack.com/services/…",
+    "urlHint": "La URL del webhook entrante.",
+    "target": "el webhook",
+    "setup": {
+      "steps": "En Slack, abra su app en api.slack.com/apps (o cree una), active Incoming Webhooks, añada un webhook al canal y copie su URL."
+    },
+    "error": {
+      "url": "No es una URL de webhook de Slack: tiene la forma https://hooks.slack.com/services/T…/B…/….",
+      "urlRequired": "Introduzca la URL del webhook."
+    }
+  },
+  "discord": {
+    "title": "Discord",
+    "description": "Un webhook de Discord publica cada evento elegido en su canal.",
+    "settings": "Webhook",
+    "url": "URL del webhook",
+    "urlPlaceholder": "https://discord.com/api/webhooks/…",
+    "urlHint": "La URL del webhook del canal.",
+    "target": "el webhook",
+    "setup": {
+      "steps": "En Discord, abra los ajustes del canal, Integraciones, Webhooks; cree un webhook y use Copiar URL del webhook."
+    },
+    "error": {
+      "url": "No es una URL de webhook de Discord: tiene la forma https://discord.com/api/webhooks/123…/….",
+      "urlRequired": "Introduzca la URL del webhook."
+    }
+  },
+  "ntfy": {
+    "title": "ntfy",
+    "description": "Publica cada evento elegido en un topic de ntfy, en ntfy.sh o en un servidor propio; las apps de ntfy lo muestran como notificación push.",
+    "settings": "Topic",
+    "url": "URL del topic",
+    "urlPlaceholder": "https://ntfy.sh/…",
+    "urlHint": "https://ntfy.sh/<topic> o https://<su servidor>/<topic>.",
+    "target": "el topic",
+    "token": "Token de acceso",
+    "tokenHint": "Solo para un servidor con control de acceso: un token que pueda publicar en el topic.",
+    "setup": {
+      "topic": "Elija un nombre de topic: letras, dígitos, - y _. En ntfy.sh cualquiera que conozca un topic puede leerlo, así que elija uno largo y difícil de adivinar.",
+      "server": "En un servidor propio con control de acceso, cree un token (ntfy token add <user>, o Cuenta > Tokens de acceso en su app web) para un usuario que pueda publicar en el topic.",
+      "app": "Suscríbase al mismo topic en la app de ntfy del teléfono o en su app web. Los fallos llegan con prioridad alta."
+    },
+    "error": {
+      "url": "No es una URL de topic de ntfy: tiene la forma https://ntfy.sh/<topic> o https://<su servidor>/<topic>.",
+      "urlRequired": "Introduzca la URL del topic.",
+      "token": "No es un token de acceso de ntfy: empieza por tk_."
+    }
+  }
+}

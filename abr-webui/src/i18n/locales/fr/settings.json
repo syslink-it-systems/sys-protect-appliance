@@ -1,0 +1,1044 @@
+{
+  "saved": {
+    "title": "Paramètres enregistrés"
+  },
+  "page": {
+    "title": "Paramètres",
+    "description": "Configurez l’apparence, les notifications et la sécurité de la console.",
+    "unreachable": {
+      "title": "Impossible de lire la configuration de cette appliance",
+      "description": "L’appliance n’a pas pu charger ses paramètres. Les valeurs ci-dessous peuvent être des valeurs par défaut ou être obsolètes. Les modifications ne peuvent pas être enregistrées tant que les paramètres n’ont pas été rechargés."
+    }
+  },
+  "rail": {
+    "sectionLabel": "Section des paramètres",
+    "sectionsNav": "Sections des paramètres",
+    "sectionAnnounce": "Paramètres {{section}}"
+  },
+  "sections": {
+    "appearance": {
+      "label": "Apparence",
+      "blurb": "Thème, langue et accentuation"
+    },
+    "notifications": {
+      "label": "Notifications",
+      "blurb": "Notifications par e-mail, messagerie et console"
+    },
+    "security": {
+      "label": "Sécurité",
+      "blurb": "Accès, sessions et HTTPS"
+    },
+    "vmware": {
+      "label": "VMware",
+      "blurb": "LibreVDDK, VDDK ou SOAP"
+    },
+    "history": {
+      "label": "Historique",
+      "blurb": "Durée de conservation des exécutions et des entrées d’audit"
+    },
+    "users": {
+      "label": "Utilisateurs",
+      "blurb": "Utilisateurs, rôles et autorisations"
+    },
+    "about": {
+      "label": "À propos",
+      "blurb": "Version, licence et liens"
+    }
+  },
+  "controls": {
+    "unsavedChanges": "Modifications non enregistrées",
+    "saveChanges": "Enregistrer les modifications",
+    "removeItem": "Supprimer {{value}}",
+    "saveUnavailable": "Appliance injoignable — enregistrement désactivé",
+    "saveLocally": "Enregistrer dans ce navigateur"
+  },
+  "units": {
+    "cores": "cœurs"
+  },
+  "toast": {
+    "connectLive": "Connectez-vous à une appliance active pour utiliser cette fonction.",
+    "copyFailed": "Impossible de copier dans le presse-papiers"
+  },
+  "appearance": {
+    "title": "Apparence",
+    "description": "Adaptez la console à vos goûts. Le thème s’applique instantanément ; le reste est enregistré avec la section.",
+    "savedDescription": "Préférences d’apparence mises à jour.",
+    "language": {
+      "label": "Langue",
+      "description": "La langue d’affichage de la console."
+    },
+    "theme": {
+      "label": "Thème",
+      "description": "Sombre par défaut — l’appliance se sent mieux la nuit.",
+      "dark": "Sombre",
+      "light": "Clair"
+    },
+    "accent": {
+      "label": "Accentuation",
+      "description": "La couleur de mise en évidence des états sélectionnés et du focus."
+    },
+    "swatch": {
+      "emerald": "Émeraude",
+      "cyan": "Glace",
+      "blue": "Bleu",
+      "violet": "Violet",
+      "amber": "Ambre"
+    },
+    "density": {
+      "label": "Densité",
+      "description": "Le mode compact resserre les lignes de tableau et les espacements.",
+      "comfortable": "Confortable",
+      "compact": "Compact"
+    },
+    "reduceMotion": {
+      "label": "Réduire les animations",
+      "description": "Minimiser les animations et les transitions dans toute la console."
+    },
+    "autoCollapse": {
+      "label": "Réduire automatiquement la barre latérale",
+      "description": "Réduire la barre de navigation à des icônes sur les fenêtres plus étroites."
+    },
+    "timeZone": {
+      "label": "Fuseau horaire",
+      "value": "{{zone}} ({{offset}})",
+      "description": "Toutes les heures de la console s’affichent dans le fuseau de votre navigateur, avec leur décalage (GMT+3) ; survolez-en une pour la voir en UTC. La planification d’une tâche s’affiche dans le fuseau de la tâche, avec votre heure à côté quand elles diffèrent. Le fuseau du navigateur est celui de votre système d’exploitation."
+    }
+  },
+  "notifications": {
+    "savedDescription": "Préférences de notification mises à jour.",
+    "events": {
+      "title": "Notifications dans la console",
+      "description": "Fenêtres dans ce navigateur tant que la console est ouverte ; enregistrées dans ce navigateur uniquement. L’e-mail se règle plus haut.",
+      "jobFailure": {
+        "label": "Échec de tâche",
+        "blurb": "Une exécution de sauvegarde échoue ou génère des erreurs"
+      },
+      "jobSuccess": {
+        "label": "Réussite de tâche",
+        "blurb": "Une exécution se termine proprement"
+      },
+      "capacityWarning": {
+        "label": "Avertissement de capacité",
+        "blurb": "Un référentiel approche de sa limite"
+      },
+      "restoreCompleted": {
+        "label": "Restauration terminée",
+        "blurb": "Une récupération se termine"
+      }
+    }
+  },
+  "security": {
+    "access": {
+      "title": "Accès et politique",
+      "description": "Modifiez le mot de passe de votre compte."
+    },
+    "session": {
+      "title": "Déconnexion après inactivité",
+      "description": "Combien de temps la console reste connectée pendant votre absence. Un clic, une frappe, un défilement ou un changement de page comptent comme activité ; les actualisations en arrière-plan de la console et un pointeur qui bouge seulement ne comptent pas.",
+      "label": "Se déconnecter après",
+      "hint": "S’applique immédiatement à cette session et à vos prochaines connexions sur ce navigateur ; les autres comptes gardent leur propre réglage. Une minute avant, la console demande si vous êtes toujours là.",
+      "savedDescription": "Délai d’inactivité mis à jour.",
+      "applyFailed": {
+        "title": "Délai d’inactivité non appliqué",
+        "description": "Enregistrée localement, mais l'appliance était injoignable — elle s'appliquera à la prochaine connexion."
+      },
+      "hours_one": "{{count}} heure",
+      "hours_other": "{{count}} heures",
+      "minutes_one": "{{count}} minute",
+      "minutes_other": "{{count}} minutes",
+      "limit": "Quelle que soit l’activité, cette session se termine à {{time}} : la limite de l’appliance depuis la connexion.",
+      "noLimit": "L’appliance ne fixe aucune limite depuis la connexion : une session active reste connectée."
+    },
+    "certificate": {
+      "title": "Certificat HTTPS",
+      "description": "Le certificat avec lequel cette console et l'API REST sont servies. Elles ne sont accessibles qu'en HTTPS ; les requêtes HTTP sont redirigées.",
+      "loading": "Lecture du certificat…",
+      "loadFailed": "Impossible de lire le certificat de l'appliance.",
+      "badge": {
+        "generated": "Généré",
+        "administrator": "Personnalisé",
+        "expired": "Expiré"
+      },
+      "issuedTo": "Délivré à",
+      "issuedBy": "Délivré par",
+      "selfSigned": "Autosigné",
+      "names": "Valide pour",
+      "validUntil": "Expire le",
+      "daysLeft_one": "({{count}} jour restant)",
+      "daysLeft_other": "({{count}} jours restants)",
+      "expiredAgo": "(expiré : {{rel}})",
+      "key": "Clé",
+      "intermediates_one": "{{count}} intermédiaire",
+      "intermediates_other": "{{count}} intermédiaires",
+      "fingerprint": "Empreinte SHA-256",
+      "copyFingerprint": "Copier l'empreinte",
+      "sourceGenerated": "Généré par cette appliance et renouvelé automatiquement avant son expiration. Les navigateurs affichent un avertissement de certificat non approuvé tant que vous n'en installez pas un d'une autorité de certification de confiance.",
+      "sourceInstalled": "Installé par {{user}} le {{when}}. Il n'est pas renouvelé automatiquement — installez-en un nouveau avant son expiration.",
+      "sourceManual": "Déposé manuellement sur l'appliance. Il n'est pas renouvelé automatiquement — installez-en un nouveau avant son expiration.",
+      "anAdministrator": "un administrateur",
+      "replace": "Remplacer le certificat",
+      "revert": "Revenir à l'autosigné",
+      "revertFailed": "Impossible de rétablir le certificat",
+      "warning": {
+        "agentsKnowOnlyThis_one": "{{count}} agent Windows n'accepte que le certificat de son installation et passe hors ligne lorsqu'il change : {{names}}. Installez l'agent actuel par-dessus avant de changer le certificat.",
+        "agentsKnowOnlyThis_other": "{{count}} agents Windows n'acceptent que le certificat de leur installation et passent hors ligne lorsqu'il change : {{names}}. Installez l'agent actuel par-dessus avant de changer le certificat.",
+        "expired": "Ce certificat a expiré. Les navigateurs le refusent sans exception explicite — installez-en un nouveau.",
+        "expiresSoon_one": "Ce certificat expire dans {{count}} jour et n'est pas renouvelé automatiquement.",
+        "expiresSoon_other": "Ce certificat expire dans {{count}} jours et n'est pas renouvelé automatiquement.",
+        "expiresSoonAutoRenew_one": "Ce certificat expire dans {{count}} jour ; l'appliance le renouvelle automatiquement.",
+        "expiresSoonAutoRenew_other": "Ce certificat expire dans {{count}} jours ; l'appliance le renouvelle automatiquement.",
+        "noNames": "Le certificat ne contient aucun nom d'hôte ni adresse IP (noms alternatifs du sujet). Les navigateurs ignorent le nom commun et le refusent donc pour toute adresse.",
+        "namesNotCovered": "Aucun des noms ou adresses de cette appliance ({{names}}) ne figure dans le certificat. Les navigateurs afficheront un avertissement sauf si la console est ouverte via un nom présent dans le certificat."
+      },
+      "toast": {
+        "installed": "Certificat installé",
+        "reverted": "Certificat autosigné rétabli",
+        "reloaded": "Les nouvelles connexions l'utilisent déjà. Rechargez cette page pour que ce navigateur bascule aussi.",
+        "nextStart": "Enregistré. L'appliance l'utilisera à partir de son prochain redémarrage.",
+        "reload": "Recharger"
+      },
+      "revertDialog": {
+        "title": "Revenir à un certificat autosigné ?",
+        "description": "Le certificat installé et sa clé sont supprimés ; l'appliance génère un nouveau certificat autosigné et l'utilise immédiatement. Les navigateurs afficheront de nouveau un avertissement, et les clients CLI qui faisaient confiance à la clé actuelle devront faire confiance à la nouvelle.",
+        "confirm": "Rétablir"
+      },
+      "form": {
+        "title": "Installer un certificat",
+        "intro": "Utilisez un certificat délivré par votre autorité de certification, ou votre propre certificat autosigné. L'appliance vérifie la paire avant de remplacer quoi que ce soit ; en cas d'erreur, le certificat actuel reste en place.",
+        "certificateLabel": "Certificat (PEM)",
+        "certificateHint": "D'abord le certificat du serveur, puis les certificats intermédiaires. Un fichier .pem combiné contenant aussi la clé remplit les deux champs.",
+        "privateKeyLabel": "Clé privée (PEM)",
+        "privateKeyHint": "RSA (2048 bits ou plus) ou EC (P-256, P-384, P-521). Stockée sur l'appliance, lisible uniquement par son service.",
+        "passphraseLabel": "Phrase secrète de la clé (facultatif)",
+        "passphraseHint": "Uniquement pour une clé chiffrée. Utilisée une fois pour la lire, jamais stockée.",
+        "loadFile": "Charger un fichier",
+        "fileTooLarge": "{{name}} est trop volumineux pour être un certificat ou une clé PEM.",
+        "fileNotPem": "{{name}} ne contient ni certificat ni clé privée PEM. Convertissez d'abord les fichiers DER ou PKCS#12 (.pfx) en PEM.",
+        "certificateRequired": "Collez ou chargez le certificat.",
+        "privateKeyRequired": "Collez ou chargez la clé privée.",
+        "installFailed": "L'appliance n'a pas pu installer ce certificat.",
+        "afterInstall": "Les nouvelles connexions reçoivent le certificat immédiatement. Les clients CLI qui faisaient confiance à la clé précédente refuseront de se connecter tant qu'ils ne feront pas confiance à la nouvelle.",
+        "install": "Installer le certificat",
+        "installing": "Installation…"
+      }
+    },
+    "changePassword": {
+      "currentLabel": "Mot de passe actuel",
+      "newLabel": "Nouveau mot de passe",
+      "confirmLabel": "Confirmer le nouveau mot de passe",
+      "requirements": "Au moins {{count}} caractères.",
+      "currentRequired": "Saisissez votre mot de passe actuel.",
+      "tooShort": "Doit contenir au moins {{count}} caractères.",
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "submit": "Changer le mot de passe",
+      "submitting": "Modification…",
+      "success": "Mot de passe modifié."
+    },
+    "roles": {
+      "admin": {
+        "label": "Administrateur",
+        "blurb": "Contrôle total, y compris la sécurité et les utilisateurs"
+      },
+      "operator": {
+        "label": "Opérateur",
+        "blurb": "Exécuter les tâches et restaurations ; aucun changement de politique"
+      },
+      "viewer": {
+        "label": "Observateur",
+        "blurb": "Lecture seule sur toute l’appliance"
+      }
+    },
+    "userStatus": {
+      "active": "Actif",
+      "invited": "Invité",
+      "disabled": "Désactivé"
+    },
+    "users": {
+      "title": "Utilisateurs",
+      "description": "Les personnes qui peuvent se connecter à cette appliance et ce qu’elles peuvent faire.",
+      "invite": "Inviter un utilisateur",
+      "columns": {
+        "user": "Utilisateur",
+        "role": "Rôle",
+        "status": "Statut",
+        "mfa": "MFA",
+        "lastActive": "Dernière activité"
+      },
+      "mfaOn": "Activé",
+      "mfaOff": "Désactivé",
+      "empty": {
+        "title": "Aucun utilisateur",
+        "description": "Invitez quelqu’un pour commencer."
+      },
+      "removeUserAction": "Supprimer l’utilisateur",
+      "menu": {
+        "actionsAria": "Actions pour {{name}}",
+        "changeRole": "Changer de rôle",
+        "enableAccount": "Activer le compte",
+        "disableAccount": "Désactiver le compte"
+      }
+    },
+    "removeUser": {
+      "title": "Supprimer {{name}} ?",
+      "description": "L’accès à cette appliance sera immédiatement perdu. L’historique d’audit est conservé. Cette action est irréversible."
+    },
+    "tokens": {
+      "title": "Jetons API",
+      "description": "Identifiants pour l’API SYS-PROTECT, la CLI et les intégrations.",
+      "create": "Créer un jeton",
+      "empty": {
+        "title": "Aucun jeton API",
+        "description": "Créez un jeton pour authentifier l’API, la CLI ou le fournisseur Terraform."
+      },
+      "fullAccess": "Accès complet",
+      "readOnly": "Lecture seule",
+      "created": "Créé le {{date}}",
+      "lastUsed": "Dernière utilisation {{value}}",
+      "never": "jamais",
+      "revokeAria": "Révoquer {{name}}",
+      "hidePrefix": "Masquer le préfixe du jeton",
+      "revealPrefix": "Afficher le préfixe du jeton",
+      "copyPrefix": "Copier le préfixe du jeton"
+    },
+    "revokeToken": {
+      "title": "Révoquer {{name}} ?",
+      "description": "Tout client utilisant ce jeton perdra immédiatement l’accès. Cette action est irréversible.",
+      "confirm": "Révoquer le jeton"
+    },
+    "toast": {
+      "roleUpdated": "Rôle mis à jour",
+      "roleUpdatedDesc": "{{name}} → {{role}}",
+      "userDisabled": "Utilisateur désactivé",
+      "userEnabled": "Utilisateur activé",
+      "invitationSent": "Invitation envoyée",
+      "invitationSentDesc": "{{name}} ({{role}})",
+      "userRemoved": "Utilisateur supprimé",
+      "tokenPrefixCopied": "Préfixe du jeton copié",
+      "tokenRevoked": "Jeton révoqué"
+    },
+    "keyEscrow": {
+      "title": "Séquestre des clés de chiffrement",
+      "description": "Une copie de vos clés de chiffrement de sauvegarde qui survit à cette appliance.",
+      "warning": "Les clés des sauvegardes chiffrées n’existent que dans le catalogue de cette appliance. Si le catalogue est perdu, ces points de restauration ne peuvent plus être déchiffrés — alors même que les données sont intactes dans le référentiel. Exportez régulièrement et conservez l’archive ailleurs.",
+      "passwordLabel": "Mot de passe de l’archive",
+      "passwordHint": "Au moins {{count}} caractères. C’est la seule chose qui protège les clés et les identifiants contenus dans l’archive.",
+      "confirmLabel": "Confirmer le mot de passe de l’archive",
+      "tooShort": "Utilisez au moins {{count}} caractères.",
+      "mismatch": "Les mots de passe ne correspondent pas.",
+      "submit": "Exporter le catalogue",
+      "exporting": "Exportation…",
+      "toast": {
+        "done": "Catalogue exporté",
+        "doneDescription": "{{jobs}} et {{backups}}, avec leurs clés de chiffrement. Conservez l’archive hors de cette appliance.",
+        "failed": "Impossible d’exporter le catalogue",
+        "failedDescription": "L’appliance n’a produit aucune archive. Réessayez dans un instant."
+      },
+      "import": {
+        "title": "Importer une archive",
+        "description": "Récupérez les tâches et les points de restauration, avec leurs clés de chiffrement, depuis une archive exportée ici ou sur une autre appliance : après une reconstruction, ou sur une nouvelle.",
+        "open": "Importer une archive…",
+        "dialogTitle": "Importer une archive du catalogue",
+        "dialogDescription": "Les tâches de l’archive, les points de restauration avec leurs clés de chiffrement, les référentiels, les environnements et les utilisateurs entrent dans le catalogue de cette appliance.",
+        "warning": "Les enregistrements de même ID sont remplacés par ceux de l’archive, et tout le reste ici est conservé. Un compte portant le même nom qu’un compte de l’archive est remplacé par celui-ci et déconnecté, le vôtre aussi s’il en fait partie. Les paramètres du serveur contenus dans l’archive ne sont pas appliqués.",
+        "fileLabel": "Fichier d’archive",
+        "chooseFile": "Choisir un fichier…",
+        "noFile": "Aucun fichier choisi (.abrsnap)",
+        "fileRequired": "Choisissez l’archive à importer.",
+        "passwordRequired": "Saisissez le mot de passe avec lequel l’archive a été exportée.",
+        "submit": "Importer",
+        "importing": "Importation…",
+        "toast": "Archive du catalogue importée",
+        "failed": "L’archive n’a pas pu être importée. Réessayez dans un instant.",
+        "refusal": {
+          "wrong_password": "Ce mot de passe n’ouvre pas cette archive.",
+          "invalid_export": "Ce fichier n’est pas une archive du catalogue issue du séquestre des clés. {{detail}}",
+          "incompatible_export": "Cette archive provient d’une version que cette appliance ne peut pas importer. {{detail}}"
+        },
+        "done": "{{file}} importé.",
+        "tables": {
+          "jobs": "Tâches",
+          "backups": "Points de restauration",
+          "repositories": "Référentiels",
+          "hypervisors": "Environnements",
+          "users": "Utilisateurs"
+        },
+        "replacedUsers": "Remplacés par les comptes de même nom de l’archive, et déconnectés : {{list}}.",
+        "settings_one": "L’archive contient aussi {{count}} paramètre du serveur, qu’une importation n’applique pas.",
+        "settings_other": "L’archive contient aussi {{count}} paramètres du serveur, qu’une importation n’applique pas.",
+        "downloadSettings": "Les télécharger",
+        "settingsHeader": "# Paramètres du serveur issus d’une archive du catalogue. Les secrets apparaissent comme *** : renseignez-les avant usage."
+      },
+      "repositoryOption": "Référentiel : {{name}}",
+      "target": {
+        "label": "Exporter vers",
+        "file": "Fichier (téléchargement)",
+        "repositoryHint": "Enregistrée comme sauvegarde de configuration actuelle du référentiel ; celle qui existait est conservée comme précédente."
+      },
+      "source": {
+        "label": "Importer depuis",
+        "file": "Fichier d’archive"
+      },
+      "schedule": {
+        "title": "Exporter selon une planification",
+        "description": "Une tâche de sauvegarde de configuration enregistre la même archive dans un ou plusieurs référentiels chaque jour, chaque semaine, chaque mois ou à intervalle régulier.",
+        "create": "Nouvelle tâche de sauvegarde de configuration"
+      }
+    }
+  },
+  "vmware": {
+    "title": "Accès VMware",
+    "description": "Comment SYS-PROTECT lit et écrit les disques des VM vCenter et ESXi. Tout environnement sans API ni bibliothèque VDDK propre utilise ces valeurs ; les paramètres avancés d’un environnement les remplacent.",
+    "liveOnly": "Connectez-vous à une appliance réelle pour voir et modifier son accès aux disques VMware.",
+    "loading": "Lecture des paramètres d’accès VMware…",
+    "loadFailed": "Les paramètres d’accès VMware n’ont pas pu être lus.",
+    "api": {
+      "label": "API par défaut",
+      "hint": "LibreVDDK lit et écrit les disques par la bibliothèque VDDK fournie avec SYS-PROTECT. VDDK utilise le VDDK de VMware, dont vous indiquez le chemin complet de la bibliothèque ci-dessous. SOAP ne demande aucune bibliothèque sur l’appliance.",
+      "optionUnavailable": "{{api}} (non disponible)",
+      "optionNotInstalled": "{{api}} (non installé)"
+    },
+    "library": {
+      "label": "Bibliothèque VDDK par défaut",
+      "hint": "Le chemin complet de la libvixDiskLib.so de VMware sur l’appliance. Elle doit rester dans le dossier lib64 de son paquet VDDK : ses plugins de transport ne sont trouvés que par ce dossier.",
+      "found": "Trouvées sur cette appliance :",
+      "pathMissing": "Saisissez le chemin complet de la bibliothèque VDDK de VMware.",
+      "libreMissing": "LibreVDDK n’est pas installé sur cette appliance. Choisissez VDDK et saisissez le chemin complet de la bibliothèque de VMware, ou choisissez SOAP.",
+      "inEffect": "En vigueur",
+      "missing": "fichier introuvable sur l’appliance",
+      "unsupported": "L’abr-vmdk-tool de cette appliance ne peut pas charger un fichier de bibliothèque nommé. Installez une version plus récente de SYS-PROTECT pour en choisir un ; d’ici là, la bibliothèque du répertoire VDDK est utilisée."
+    },
+    "directory": {
+      "label": "Répertoire VDDK",
+      "environment": "Défini par ABR_VMDK_TOOL_VDDK_DIR sur l’appliance. Le VDDK de VMware installé là a sa bibliothèque dans lib64/libvixDiskLib.so.",
+      "default": "Le dossier vddk à côté d’abr-vmdk-tool. Le VDDK de VMware installé là a sa bibliothèque dans lib64/libvixDiskLib.so."
+    },
+    "updateAll": {
+      "label": "Appliquer aux environnements qui ont leurs propres réglages",
+      "hintNone": "Un environnement vCenter ou ESXi peut avoir sa propre API ou bibliothèque VDDK, choisie en le modifiant dans Inventaire ; cette case les supprime à l’enregistrement. Aucun n’en a pour l’instant : chaque environnement utilise les valeurs ci-dessus.",
+      "hint_one": "{{count}} environnement a sa propre API ou bibliothèque VDDK : {{names}}. Enregistrer avec cette case cochée les supprime, et il utilise ces valeurs.",
+      "hint_other": "{{count}} environnements ont leur propre API ou bibliothèque VDDK : {{names}}. Enregistrer avec cette case cochée les supprime, et ils utilisent ces valeurs."
+    },
+    "confirm": {
+      "title_one": "Mettre à jour {{count}} environnement ?",
+      "title_other": "Mettre à jour {{count}} environnements ?",
+      "description": "L’API et la bibliothèque VDDK définies pour {{names}} sont supprimées : les valeurs du serveur s’appliquent désormais. Les sessions déjà créées gardent celles avec lesquelles elles ont commencé.",
+      "action_one": "Mettre à jour {{count}} environnement et enregistrer",
+      "action_other": "Mettre à jour {{count}} environnements et enregistrer"
+    },
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Accès VMware enregistré",
+    "updated_one": "{{count}} environnement utilise désormais ces valeurs : {{names}}",
+    "updated_other": "{{count}} environnements utilisent désormais ces valeurs : {{names}}",
+    "saveFailed": "L’accès VMware n’a pas été enregistré"
+  },
+  "history": {
+    "title": "Historique",
+    "description": "Durée pendant laquelle l’appliance conserve les sessions terminées et les entrées d’audit.",
+    "loading": "Lecture des limites d’historique…",
+    "loadFailed": "Les limites d’historique n’ont pas pu être lues.",
+    "sessions": {
+      "title": "Historique des sessions",
+      "description": "Sauvegardes, restaurations et autres exécutions terminées listées dans Activité. Les sessions plus anciennes sont supprimées automatiquement ; une session encore nécessaire, par exemple citée par un point de restauration, est conservée quel que soit son âge.",
+      "oneStaysOn": "L’une des deux limites reste active : l’appliance garde ses sessions en mémoire."
+    },
+    "audit": {
+      "title": "Journal d’audit",
+      "description": "Chaque commande de la console, de la CLI et de l’API, avec l’utilisateur et le résultat.",
+      "forever": "Conservé indéfiniment",
+      "foreverHint": "Avec les deux limites désactivées, le journal d’audit est conservé indéfiniment et continue de grandir."
+    },
+    "fields": {
+      "sessionDays": {
+        "label": "Conserver pendant"
+      },
+      "sessionCount": {
+        "label": "Conserver au plus"
+      },
+      "auditDays": {
+        "label": "Conserver pendant"
+      },
+      "auditCount": {
+        "label": "Conserver au plus"
+      }
+    },
+    "units": {
+      "days_one": "{{n}} jour",
+      "days_other": "{{n}} jours",
+      "sessions_one": "{{n}} session",
+      "sessions_other": "{{n}} sessions",
+      "records_one": "{{n}} entrée",
+      "records_other": "{{n}} entrées",
+      "daysShort": "jours",
+      "sessionsShort": "sessions",
+      "recordsShort": "entrées"
+    },
+    "defaultHint": "Par défaut : {{value}}.",
+    "noLimit": "Sans limite",
+    "rangeError": "Un nombre entier de {{low}} à {{high}}, ou Sans limite.",
+    "count": {
+      "sessions_one": "{{n}} session",
+      "sessions_other": "{{n}} sessions",
+      "audit_one": "{{n}} entrée d’audit",
+      "audit_other": "{{n}} entrées d’audit"
+    },
+    "stats": {
+      "keptNow": "conservées actuellement",
+      "oldest": "la plus ancienne du <1></1>",
+      "lastCleanup": "dernier nettoyage <1></1>, {{removed}} supprimées",
+      "noCleanup": "aucun nettoyage n’a encore eu lieu"
+    },
+    "updated": "Dernière modification <1></1>.",
+    "updatedBy": "Dernière modification <1></1> par {{user}}.",
+    "resetDefaults": "Rétablir les valeurs par défaut",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "saved": "Limites d’historique enregistrées",
+    "savedRemoved": "Le nettoyage a supprimé {{sessions}} et {{audit}}.",
+    "saveFailed": "Les limites d’historique n’ont pas pu être enregistrées",
+    "readOnly": "Votre rôle peut voir ces limites, mais pas les modifier.",
+    "confirm": {
+      "title": "Supprimer l’historique maintenant ?",
+      "description": "{{records}} seront supprimées maintenant. Cette action est irréversible.",
+      "and": " et ",
+      "action": "Enregistrer et supprimer"
+    },
+    "note": {
+      "sessions": {
+        "both": "Les sessions de plus de {{days}} jours, et toutes sauf les {{n}} plus récentes, sont supprimées automatiquement.",
+        "days_one": "Les sessions de plus de {{count}} jour sont supprimées automatiquement.",
+        "days_other": "Les sessions de plus de {{count}} jours sont supprimées automatiquement.",
+        "count": "Seules les {{n}} sessions les plus récentes sont conservées ; les plus anciennes sont supprimées automatiquement.",
+        "forever": "Les sessions sont conservées indéfiniment."
+      },
+      "audit": {
+        "both": "Les entrées d’audit de plus de {{days}} jours, et toutes sauf les {{n}} plus récentes, sont supprimées automatiquement.",
+        "days_one": "Les entrées d’audit de plus de {{count}} jour sont supprimées automatiquement.",
+        "days_other": "Les entrées d’audit de plus de {{count}} jours sont supprimées automatiquement.",
+        "count": "Seules les {{n}} entrées d’audit les plus récentes sont conservées ; les plus anciennes sont supprimées automatiquement.",
+        "forever": "Le journal d’audit est conservé indéfiniment."
+      },
+      "link": "Paramètres d’historique"
+    }
+  },
+  "about": {
+    "brand": {
+      "tagline": "Des sauvegardes gravées dans la pierre.",
+      "basedOn": "Basé sur AltaStor de Norvitex OÜ (licence Apache 2.0), © 2026 Norvitex OÜ. SYS-PROTECT est une version modifiée, indépendante d’AltaStor et non approuvée par AltaStor."
+    },
+    "appliance": {
+      "title": "Serveur de sauvegarde",
+      "applianceName": "Nom du serveur de sauvegarde",
+      "hostname": "Nom d’hôte",
+      "version": "Version du serveur",
+      "webuiBuild": "Build de la console web",
+      "build": "Build",
+      "os": "Système d’exploitation",
+      "kernel": "Noyau",
+      "uptime": "Temps de fonctionnement",
+      "cpu": "CPU",
+      "memory": "Mémoire",
+      "probeFailed": "Impossible de lire les détails matériels depuis l'appliance. Les champs qu'elle rapporte s'affichent en « — ».",
+      "timezone": "Fuseau horaire",
+      "timezoneValue": "{{zone}}, défini sur l’appliance"
+    },
+    "license": {
+      "title": "Ressources"
+    },
+    "links": {
+      "documentation": {
+        "label": "Documentation",
+        "blurb": "Guide de l’administrateur, en allemand"
+      },
+      "github": {
+        "label": "GitHub",
+        "blurb": "Code source et versions"
+      },
+      "support": {
+        "label": "Assistance",
+        "blurb": "support@syslink.at"
+      },
+      "licenses": {
+        "label": "Licences open source",
+        "blurb": "Logiciels tiers dans cette console"
+      }
+    }
+  },
+  "createToken": {
+    "copyTitle": "Copiez votre jeton",
+    "createTitle": "Créer un jeton API",
+    "copyDescription": "C’est la seule fois où le jeton complet est affiché. Conservez-le en lieu sûr.",
+    "createDescription": "Les jetons authentifient l’API et la CLI SYS-PROTECT. Limitez-les au strict nécessaire.",
+    "copyAria": "Copier le jeton",
+    "treatLikePassword": "Traitez-le comme un mot de passe. Quiconque possède ce jeton peut agir en tant que client <0>{{scope}}</0>.",
+    "scopeFull": "à accès complet",
+    "scopeReadOnly": "en lecture seule",
+    "nameLabel": "Nom",
+    "scopesLabel": "Portées",
+    "readOnly": {
+      "title": "Lecture seule",
+      "blurb": "Interroger l’état ; aucune modification"
+    },
+    "fullAccess": {
+      "title": "Accès complet",
+      "blurb": "Exécuter les tâches et restaurations"
+    },
+    "create": "Créer un jeton",
+    "toast": {
+      "created": "Jeton créé"
+    }
+  },
+  "inviteUser": {
+    "title": "Inviter un utilisateur",
+    "description": "La personne recevra une invitation pour définir un mot de passe et enregistrer la MFA.",
+    "name": "Nom complet",
+    "email": "E-mail",
+    "role": "Rôle",
+    "send": "Envoyer l’invitation"
+  },
+  "users": {
+    "title": "Utilisateurs",
+    "description": "Qui peut se connecter, et le rôle unique de chacun.",
+    "add": "Ajouter un utilisateur",
+    "loading": "Chargement des utilisateurs…",
+    "loadFailed": "Les utilisateurs n’ont pas pu être chargés.",
+    "column": {
+      "user": "Utilisateur",
+      "role": "Rôle",
+      "enabled": "Activé",
+      "created": "Créé"
+    },
+    "you": "vous",
+    "roleFor": "Rôle de {{name}}",
+    "noRole": "Aucun rôle valide",
+    "enabledFor": "{{name}} peut se connecter",
+    "state": {
+      "enabled": "Activé",
+      "disabled": "Désactivé"
+    },
+    "deleteUser": "Supprimer {{name}}",
+    "editUser": "Modifier {{name}}",
+    "lastAdminNote": "Désactiver un utilisateur ou lui donner un nouveau mot de passe le déconnecte partout. Personne ne peut changer son propre rôle, ni attribuer un rôle ou modifier un utilisateur qui permet plus que son propre rôle. Le dernier administrateur activé ne peut être ni rétrogradé, ni désactivé, ni supprimé, afin que quelqu’un puisse toujours gérer les utilisateurs.",
+    "ownRole": "Vous ne pouvez pas changer votre propre rôle : un autre utilisateur autorisé à gérer les utilisateurs doit le faire.",
+    "ownAccount": "C’est votre propre compte : un autre utilisateur autorisé à gérer les utilisateurs peut le désactiver ou le supprimer.",
+    "roleBeyondYours": "Ce rôle permet des fonctions que le vôtre ne permet pas : vous ne pouvez donc pas l’attribuer.",
+    "userBeyondYours": "Le rôle de {{name}} permet des fonctions que le vôtre ne permet pas : vous ne pouvez donc ni modifier ni supprimer cet utilisateur.",
+    "toast": {
+      "updated": "{{name}} mis à jour",
+      "updateFailed": "L’utilisateur n’a pas été modifié",
+      "created": "{{name}} ajouté",
+      "createFailed": "L’utilisateur n’a pas été ajouté.",
+      "deleted": "{{name}} supprimé",
+      "deleteFailed": "L’utilisateur n’a pas été supprimé"
+    },
+    "form": {
+      "title": "Ajouter un utilisateur",
+      "description": "L’utilisateur se connecte avec ce nom et ce mot de passe, et peut faire ce que le rôle permet.",
+      "name": "Nom d’utilisateur",
+      "fullName": "Nom complet (facultatif)",
+      "role": "Rôle",
+      "rolePlaceholder": "Choisir un rôle",
+      "password": "Mot de passe",
+      "passwordHint": "Au moins {{count}} caractères.",
+      "confirm": "Confirmer le mot de passe",
+      "submit": "Ajouter l’utilisateur",
+      "nameRequired": "Saisissez un nom d’utilisateur.",
+      "roleRequired": "Choisissez le rôle de l’utilisateur.",
+      "passwordTooShort": "Doit comporter au moins {{count}} caractères.",
+      "mismatch": "Les mots de passe ne correspondent pas."
+    },
+    "edit": {
+      "title": "Modifier {{name}}",
+      "description": "Modifiez le nom avec lequel l’utilisateur se connecte, et son mot de passe. Le rôle, et s’il peut se connecter, se règlent dans la liste.",
+      "renameHint": "L’utilisateur se connecte avec le nouveau nom et garde son mot de passe.",
+      "password": "Nouveau mot de passe",
+      "passwordHint": "Laissez vide pour garder l’actuel. Un nouveau mot de passe compte au moins {{count}} caractères et déconnecte l’utilisateur partout.",
+      "passwordUnchanged": "Inchangé",
+      "ownPassword": "Votre propre mot de passe se change dans Paramètres → Sécurité, qui demande l’actuel.",
+      "submit": "Enregistrer"
+    },
+    "deleteDialog": {
+      "title": "Supprimer {{name}} ?",
+      "description": "L’utilisateur est déconnecté partout et ne peut plus se connecter. Ses entrées dans le journal d’audit sont conservées."
+    }
+  },
+  "roles": {
+    "title": "Rôles et autorisations",
+    "description": "Les rôles qu’un utilisateur peut avoir, intégrés et personnalisés.",
+    "add": "Nouveau rôle",
+    "loading": "Chargement des rôles…",
+    "loadFailed": "Les rôles n’ont pas pu être chargés.",
+    "column": {
+      "function": "Fonction",
+      "role": "Rôle",
+      "type": "Type",
+      "users": "Utilisateurs",
+      "allowed": "Autorisées"
+    },
+    "allowed": "Autorisé",
+    "disabled": "Désactivé",
+    "builtIn": "Intégré",
+    "custom": "Personnalisé",
+    "yours": "le vôtre",
+    "allowedCount": "{{count}} sur {{total}}",
+    "clonedFrom": "Cloné à partir de {{name}}",
+    "cloneRole": "Cloner {{name}}",
+    "editRole": "Modifier {{name}}",
+    "deleteRole": "Supprimer {{name}}",
+    "matrixTitle": "Autorisations par fonction",
+    "matrixDescription": "Ce que chaque rôle permet, fonction par fonction. Tout ce qu’un rôle ne permet pas est désactivé.",
+    "reason": {
+      "builtIn": "Les rôles intégrés ne peuvent être ni modifiés ni supprimés. Clonez-en un pour créer le vôtre.",
+      "ownRole": "C’est votre propre rôle : un autre utilisateur autorisé à gérer les rôles doit le modifier.",
+      "beyondYours": "Ce rôle permet des fonctions que le vôtre ne permet pas : vous ne pouvez donc ni le modifier ni le supprimer.",
+      "beyondYoursClone": "Ce rôle permet des fonctions que le vôtre ne permet pas : vous ne pouvez donc pas le cloner."
+    },
+    "builtInNote": "Les rôles intégrés ne peuvent être ni modifiés, ni renommés, ni supprimés ; clonez-en un pour créer un rôle personnalisé. Chaque rôle permet de se connecter, de se déconnecter et de changer son propre mot de passe. Une modification d’un rôle personnalisé s’applique à ses utilisateurs dès leur prochaine action, sans nouvelle connexion.",
+    "area": {
+      "auth": "Connexion et session",
+      "dashboard": "Tableau de bord",
+      "system": "Appliance",
+      "tls": "Certificat HTTPS",
+      "user": "Utilisateurs",
+      "role": "Rôles",
+      "audit": "Journal d’audit",
+      "repository": "Référentiels",
+      "inventory": "Inventaires",
+      "job": "Tâches",
+      "session": "Sessions",
+      "backup": "Sauvegardes",
+      "restore": "Restauration"
+    },
+    "editor": {
+      "titleCreate": "Nouveau rôle",
+      "titleClone": "Cloner {{name}}",
+      "titleEdit": "Modifier {{name}}",
+      "description": "Le rôle permet exactement les fonctions cochées ici ; tout le reste est désactivé. Vous ne pouvez accorder que ce que votre propre rôle permet.",
+      "name": "Nom",
+      "descriptionLabel": "Description (facultative)",
+      "nameRequired": "Saisissez un nom pour le rôle.",
+      "nameTaken": "Un rôle nommé « {{name}} » existe déjà.",
+      "tooLong": "{{count}} caractères au maximum.",
+      "permissions": "Autorisations",
+      "count": "{{count}} fonctions autorisées sur {{total}}",
+      "filter": "Filtrer les fonctions",
+      "noMatch": "Aucune fonction ne correspond à « {{query}} ».",
+      "alwaysAllowed": "Chaque rôle permet ceci.",
+      "beyondYours": "Votre rôle ne permet pas ceci : vous ne pouvez donc pas l’accorder.",
+      "areaToggle": "Toutes les fonctions de {{area}}",
+      "submitCreate": "Créer le rôle",
+      "submitEdit": "Enregistrer les modifications",
+      "usersHint_one": "{{count}} utilisateur a ce rôle et reçoit la modification dès sa prochaine action.",
+      "usersHint_other": "{{count}} utilisateurs ont ce rôle et reçoivent la modification dès leur prochaine action."
+    },
+    "toast": {
+      "created": "{{name}} créé",
+      "createFailed": "Le rôle n’a pas été créé",
+      "updated": "{{name}} mis à jour",
+      "updateFailed": "Le rôle n’a pas été modifié",
+      "deleted": "{{name}} supprimé",
+      "deleteFailed": "Le rôle n’a pas été supprimé"
+    },
+    "deleteDialog": {
+      "title": "Supprimer {{name}} ?",
+      "description": "Ce rôle ne pourra plus être attribué à personne. Ses entrées dans le journal d’audit restent.",
+      "inUse_one": "{{name}} est attribué à {{names}}. Attribuez-lui d’abord un autre rôle, puis supprimez celui-ci.",
+      "inUse_other": "{{name}} est attribué à {{count}} utilisateurs : {{names}}. Attribuez-leur d’abord un autre rôle, puis supprimez celui-ci.",
+      "inUseNoNames_one": "{{name}} est attribué à {{count}} utilisateur. Attribuez-lui d’abord un autre rôle, puis supprimez celui-ci.",
+      "inUseNoNames_other": "{{name}} est attribué à {{count}} utilisateurs. Attribuez-leur d’abord un autre rôle, puis supprimez celui-ci."
+    }
+  },
+  "email": {
+    "title": "Notifications par e-mail",
+    "description": "L’appliance envoie un e-mail aux destinataires ci-dessous, via votre serveur SMTP, quand un événement choisi se produit.",
+    "enable": "Envoyer les notifications par e-mail",
+    "on": "Activées",
+    "off": "Désactivées",
+    "folded": {
+      "kept_one": "Désactivé. Les paramètres sont conservés pour la réactivation : {{server}}, {{count}} destinataire.",
+      "kept_other": "Désactivé. Les paramètres sont conservés pour la réactivation : {{server}}, {{count}} destinataires.",
+      "empty": "Désactivé. Activez-le pour configurer le serveur SMTP, l’expéditeur et les destinataires.",
+      "show": "Afficher les paramètres",
+      "hide": "Masquer les paramètres"
+    },
+    "unsaved": "Non enregistré",
+    "liveOnly": "Connectez-vous à une appliance réelle pour configurer les notifications par e-mail.",
+    "loading": "Lecture des réglages e-mail…",
+    "loadFailed": "Impossible de lire les réglages e-mail sur l’appliance.",
+    "saved": "Notifications par e-mail enregistrées.",
+    "saveFailed": "Réglages e-mail non enregistrés",
+    "lastChanged": "Dernière modification par {{user}},",
+    "server": {
+      "title": "Serveur SMTP",
+      "host": "Serveur",
+      "port": "Port",
+      "security": "Sécurité de la connexion",
+      "noEncryption": "Aucune",
+      "securityHint": {
+        "starttls": "Se connecte en clair puis passe en TLS avant l’authentification (souvent le port 587).",
+        "ssl": "TLS dès le premier octet (souvent le port 465).",
+        "none": "Rien n’est chiffré, pas même le mot de passe. Seulement pour un relais sur un réseau de confiance (souvent le port 25)."
+      },
+      "verifyTls": "Vérifier le certificat du serveur",
+      "verifyTlsOn": "L’appliance doit faire confiance au certificat, qui doit nommer ce serveur.",
+      "verifyTlsOff": "Tout certificat est accepté : une machine intermédiaire pourrait lire les e-mails et l’authentification.",
+      "timeout": "Délai (secondes)",
+      "timeoutHint": "Combien de temps attendre le serveur, de 5 à 300."
+    },
+    "auth": {
+      "title": "Authentification",
+      "password": "Nom d’utilisateur et mot de passe",
+      "none": "Aucune",
+      "noneHint": "Pour un relais qui accepte les e-mails de l’appliance sans authentification.",
+      "unencryptedWarning": "La connexion n’est pas chiffrée : l’authentification circule en clair. Choisissez STARTTLS ou SSL/TLS.",
+      "username": "Nom d’utilisateur",
+      "passwordLabel": "Mot de passe"
+    },
+    "secret": {
+      "stored": "Enregistré sur l’appliance. Laissez vide pour le conserver.",
+      "keepPlaceholder": "•••••••• (enregistré)",
+      "willClear": "Supprimé à l’enregistrement.",
+      "remove": "Supprimer",
+      "keep": "Conserver",
+      "optional": "{{label}} (facultatif)"
+    },
+    "addresses": {
+      "title": "Expéditeur et destinataires",
+      "sender": "Adresse de l’expéditeur",
+      "senderName": "Nom de l’expéditeur",
+      "recipients": "Destinataires",
+      "addRecipient": "Ajouter un destinataire",
+      "recipientsHint": "Chaque notification est envoyée à tous. Appuyez sur Entrée pour ajouter une adresse."
+    },
+    "events": {
+      "title": "Événements envoyés par e-mail",
+      "hint": "Activez un événement pour envoyer un e-mail aux destinataires quand il se produit.",
+      "threshold": "Envoyer quand un dépôt est rempli à",
+      "names": {
+        "job.failed": "Tâche de sauvegarde en échec",
+        "job.warning": "Tâche de sauvegarde terminée avec avertissements",
+        "job.succeeded": "Tâche de sauvegarde réussie",
+        "restore.failed": "Restauration en échec",
+        "restore.succeeded": "Restauration terminée",
+        "repository.low_space": "Dépôt presque plein",
+        "system.clock_jump": "L’horloge du serveur a avancé brusquement",
+        "tls.certificate_expiring": "Certificat HTTPS bientôt expiré"
+      },
+      "descriptions": {
+        "job.failed": "Une exécution de tâche s’est terminée et la sauvegarde d’au moins une VM a échoué. Une notification par exécution, avec chaque VM.",
+        "job.warning": "Une exécution s’est terminée, toutes les VM ont été sauvegardées et au moins une sauvegarde a signalé un avertissement.",
+        "job.succeeded": "Une exécution s’est terminée et toutes les VM ont été sauvegardées sans avertissement.",
+        "restore.failed": "Une restauration de VM a échoué.",
+        "restore.succeeded": "Une restauration de VM s’est terminée.",
+        "repository.low_space": "Après une sauvegarde, le disque d’un dépôt local ou SMB est rempli jusqu’au seuil ou au-delà. Renvoyé après être repassé sous le seuil puis s’être rempli à nouveau.",
+        "system.clock_jump": "L’horloge du serveur a avancé plus que prévu : la rétention ne supprime rien jusqu’à ce qu’un administrateur confirme l’heure.",
+        "tls.certificate_expiring": "Un certificat HTTPS installé par un administrateur expire dans 14 jours, ou a expiré. Vérifié chaque jour."
+      }
+    },
+    "test": {
+      "send": "Envoyer un e-mail de test",
+      "sending": "Envoi…",
+      "to": "Envoyer le test à",
+      "toPlaceholder": "Test à (par défaut : les destinataires)",
+      "unreachable": "L’appliance n’a pas répondu.",
+      "sent": "E-mail de test envoyé à {{to}} ({{ms}} ms).",
+      "refused": "Le serveur a refusé : {{list}}.",
+      "checkInbox": "Vérifiez qu’il est arrivé ; un filtre anti-spam peut encore le retenir. Les modifications non enregistrées ont été utilisées sans être enregistrées.",
+      "stage": "échec à l’étape : {{stage}}",
+      "failure": {
+        "smtp_connection_failed": "Connexion au serveur SMTP impossible",
+        "smtp_tls_failed": "La connexion sécurisée a échoué",
+        "smtp_auth_failed": "Le serveur SMTP a refusé l’authentification",
+        "smtp_sender_refused": "Le serveur SMTP a refusé l’adresse de l’expéditeur",
+        "smtp_recipients_refused": "Le serveur SMTP a refusé les destinataires",
+        "smtp_error": "Le serveur SMTP n’a pas accepté le message",
+        "other": "L’e-mail de test n’a pas été envoyé"
+      }
+    },
+    "history": {
+      "title": "Envois récents",
+      "empty": "Rien n’a encore été envoyé.",
+      "retryAt": "Prochaine tentative",
+      "status": {
+        "sent": "Envoyé",
+        "failed": "Échec",
+        "retrying": "Nouvelle tentative",
+        "queued": "En file",
+        "cancelled": "Annulé"
+      }
+    },
+    "error": {
+      "summary_one": "{{count}} réglage doit être corrigé avant d’enregistrer ou de tester.",
+      "summary_other": "{{count}} réglages doivent être corrigés avant d’enregistrer ou de tester.",
+      "host": "Ce n’est ni un nom d’hôte ni une adresse IP.",
+      "hostRequired": "Saisissez le nom d’hôte ou l’adresse IP du serveur SMTP.",
+      "port": "Saisissez un port de 1 à 65535.",
+      "timeout": "Saisissez de 5 à 300 secondes.",
+      "usernameRequired": "Saisissez le nom d’utilisateur de l’authentification.",
+      "passwordRequired": "Saisissez le mot de passe de cet utilisateur.",
+      "address": "Ce n’est pas une adresse e-mail.",
+      "senderRequired": "Saisissez l’adresse d’envoi des notifications.",
+      "recipients": "Pas une adresse e-mail : {{list}}.",
+      "recipientsRequired": "Ajoutez au moins un destinataire.",
+      "threshold": "Saisissez de 50 à 99."
+    }
+  },
+  "chat": {
+    "saved": "Réglages {{name}} enregistrés.",
+    "saveFailed": "Réglages {{name}} non enregistrés",
+    "setup": "Comment le configurer",
+    "apprise": {
+      "via": "Les messages partent via Apprise {{version}} sur l’appliance.",
+      "missing": "Apprise n’est pas installé sur l’appliance (le paquet apprise) : aucun message ne peut partir. Demandez son installation ; d’ici là, les plateformes peuvent être configurées mais pas activées ni testées."
+    },
+    "events": {
+      "title": "Événements qui envoient un message",
+      "hint": "Choisis indépendamment des événements envoyés par e-mail. Les messages partent même si l’e-mail est désactivé."
+    },
+    "test": {
+      "send": "Envoyer un message de test",
+      "sending": "Envoi…",
+      "sent": "Message de test envoyé à {{to}} ({{ms}} ms).",
+      "check": "Vérifiez qu’il est arrivé. Les modifications non enregistrées ont été utilisées sans être enregistrées.",
+      "partly": "Il est bien arrivé à : {{list}}.",
+      "failure": {
+        "connection_failed": "Connexion au service impossible",
+        "tls_failed": "La connexion sécurisée a échoué",
+        "delivery_refused": "Le service a refusé le message",
+        "delivery_failed": "Le service n’a pas pris le message",
+        "timed_out": "L’envoi a pris trop de temps et a été arrêté",
+        "apprise_missing": "Apprise n’est pas installé sur l’appliance",
+        "apprise_not_started": "Apprise n’a pas pu démarrer",
+        "apprise_url_refused": "Apprise ne sait pas lire ces réglages",
+        "apprise_failed": "Apprise a échoué",
+        "other": "Le message de test n’a pas été envoyé"
+      }
+    },
+    "history": {
+      "to": "à {{list}}"
+    },
+    "storedHost": "L’URL enregistrée mène à {{host}}."
+  },
+  "telegram": {
+    "title": "Telegram",
+    "description": "Un bot Telegram écrit dans les discussions ci-dessous quand un événement choisi se produit.",
+    "settings": "Bot et discussions",
+    "botToken": "Jeton du bot",
+    "botTokenHint": "Le jeton donné par @BotFather à la création du bot.",
+    "botId": "Bot {{id}}.",
+    "chats": "Discussions",
+    "addChat": "Ajouter une discussion",
+    "chatsHint": "Jusqu’à {{max}}. L’ID d’un groupe ou d’un canal est négatif, par exemple -1001234567890 ; un canal public peut s’écrire @nom. Appuyez sur Entrée pour l’ajouter.",
+    "setup": {
+      "bot": "Dans Telegram, demandez un nouveau bot à @BotFather (/newbot) et copiez le jeton qu’il donne.",
+      "add": "Ajoutez le bot à chaque groupe ou canal où il doit écrire (dans un canal, comme administrateur autorisé à publier). Pour une discussion privée, ouvrez une discussion avec le bot.",
+      "chatId": "L’ID d’une discussion : envoyez-y un message, ouvrez https://api.telegram.org/bot<token>/getUpdates et lisez chat.id."
+    },
+    "error": {
+      "token": "Ce n’est pas un jeton de bot : il ressemble à 123456789:AAE…, tel que @BotFather le donne.",
+      "tokenRequired": "Saisissez le jeton du bot.",
+      "chats": "Ce n’est pas un ID de discussion : {{list}}.",
+      "chatsRequired": "Ajoutez au moins une discussion.",
+      "tooMany": "{{max}} discussions au plus."
+    }
+  },
+  "messaging": {
+    "title": "Plateformes de messagerie",
+    "description": "Des messages vers Telegram, Slack, Discord ou ntfy quand un événement choisi se produit, envoyés via Apprise sur l’appliance.",
+    "experimental": "Les plateformes de messagerie sont encore en cours de développement. Leur configuration peut changer dans une version ultérieure, ou elles peuvent être retirées, et un message peut arriver en retard ou ne pas arriver. Gardez l’e-mail activé pour les alertes à ne pas manquer.",
+    "liveOnly": "Connectez-vous à une appliance réelle pour configurer les plateformes de messagerie.",
+    "loading": "Lecture des plateformes de messagerie…",
+    "loadFailed": "Impossible de lire les plateformes de messagerie sur l’appliance.",
+    "add": "Ajouter une plateforme",
+    "addPlaceholder": "Choisir une plateforme…",
+    "allAdded": "Toutes les plateformes sont ajoutées",
+    "addTitle": "Ajouter {{name}}",
+    "addSave": "Ajouter",
+    "empty": "Aucune plateforme de messagerie n’est configurée. Choisissez-en une ci-dessus pour l’ajouter.",
+    "emptyReadOnly": "Aucune plateforme de messagerie n’est configurée.",
+    "notSaved": "Non enregistrée",
+    "pending": "Pas encore configurée : Modifier pour la terminer, ou Retirer.",
+    "summary": {
+      "bot": "Bot {{id}}",
+      "chats_one": "{{count}} discussion",
+      "chats_other": "{{count}} discussions",
+      "host": "Vers {{host}}",
+      "events": "{{on}} événements sur {{total}}",
+      "never": "Rien d’envoyé pour l’instant."
+    },
+    "enable": "Envoyer des messages",
+    "enableNamed": "Envoyer les messages {{name}}",
+    "edit": "Modifier",
+    "view": "Voir",
+    "remove": "Retirer",
+    "close": "Fermer",
+    "switchedOn": "{{name}} activé.",
+    "switchedOff": "{{name}} désactivé.",
+    "toggleFailed": "{{name}} non basculé",
+    "removed": "{{name}} retiré.",
+    "removeFailed": "{{name}} non retiré",
+    "removeDialog": {
+      "title": "Retirer {{name}} ?",
+      "description": "Ses réglages et son {{secret}} sont supprimés de l’appliance, et plus rien ne part tant qu’elle n’est pas ajoutée à nouveau. Son historique d’envois est conservé."
+    },
+    "secret": {
+      "telegram": "jeton du bot",
+      "slack": "URL de webhook",
+      "discord": "URL de webhook",
+      "ntfy": "URL de topic"
+    }
+  },
+  "slack": {
+    "title": "Slack",
+    "description": "Un webhook entrant Slack publie chaque événement choisi dans son canal.",
+    "settings": "Webhook",
+    "url": "URL du webhook",
+    "urlPlaceholder": "https://hooks.slack.com/services/…",
+    "urlHint": "L’URL du webhook entrant.",
+    "target": "le webhook",
+    "setup": {
+      "steps": "Dans Slack, ouvrez votre app sur api.slack.com/apps (ou créez-en une), activez Incoming Webhooks, ajoutez un webhook au canal et copiez son URL."
+    },
+    "error": {
+      "url": "Ce n’est pas une URL de webhook Slack : elle ressemble à https://hooks.slack.com/services/T…/B…/….",
+      "urlRequired": "Saisissez l’URL du webhook."
+    }
+  },
+  "discord": {
+    "title": "Discord",
+    "description": "Un webhook Discord publie chaque événement choisi dans son salon.",
+    "settings": "Webhook",
+    "url": "URL du webhook",
+    "urlPlaceholder": "https://discord.com/api/webhooks/…",
+    "urlHint": "L’URL du webhook du salon.",
+    "target": "le webhook",
+    "setup": {
+      "steps": "Dans Discord, ouvrez les paramètres du salon, Intégrations, Webhooks ; créez un webhook et utilisez Copier l’URL du webhook."
+    },
+    "error": {
+      "url": "Ce n’est pas une URL de webhook Discord : elle ressemble à https://discord.com/api/webhooks/123…/….",
+      "urlRequired": "Saisissez l’URL du webhook."
+    }
+  },
+  "ntfy": {
+    "title": "ntfy",
+    "description": "Publie chaque événement choisi dans un topic ntfy, sur ntfy.sh ou sur votre propre serveur ; les apps ntfy l’affichent en notification push.",
+    "settings": "Topic",
+    "url": "URL du topic",
+    "urlPlaceholder": "https://ntfy.sh/…",
+    "urlHint": "https://ntfy.sh/<topic> ou https://<votre serveur>/<topic>.",
+    "target": "le topic",
+    "token": "Jeton d’accès",
+    "tokenHint": "Seulement pour un serveur avec contrôle d’accès : un jeton autorisé à publier dans le topic.",
+    "setup": {
+      "topic": "Choisissez un nom de topic : lettres, chiffres, - et _. Sur ntfy.sh, quiconque connaît un topic peut le lire : prenez un nom long et difficile à deviner.",
+      "server": "Sur votre propre serveur avec contrôle d’accès, créez un jeton (ntfy token add <user>, ou Compte > Jetons d’accès dans son app web) pour un utilisateur autorisé à publier dans le topic.",
+      "app": "Abonnez-vous au même topic dans l’app ntfy de votre téléphone ou dans son app web. Les échecs arrivent en priorité haute."
+    },
+    "error": {
+      "url": "Ce n’est pas une URL de topic ntfy : elle ressemble à https://ntfy.sh/<topic> ou https://<votre serveur>/<topic>.",
+      "urlRequired": "Saisissez l’URL du topic.",
+      "token": "Ce n’est pas un jeton d’accès ntfy : il commence par tk_."
+    }
+  }
+}

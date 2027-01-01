@@ -1,0 +1,146 @@
+{
+  "protection": {
+    "protected": "Protected",
+    "warning": "At risk",
+    "unprotected": "Unprotected"
+  },
+  "session": {
+    "success": "Success",
+    "warning": "Warning",
+    "failed": "Failed",
+    "stopped": "Stopped",
+    "running": "Running",
+    "queued": "Queued"
+  },
+  "sourceType": {
+    "vm": {
+      "noun": "VM",
+      "nounPlural": "VMs",
+      "jobLabel": "VM backup"
+    },
+    "disk": {
+      "noun": "disk",
+      "nounPlural": "disks",
+      "jobLabel": "Disk backup"
+    },
+    "files": {
+      "noun": "server",
+      "nounPlural": "servers",
+      "jobLabel": "File backup"
+    },
+    "physicalHost": {
+      "noun": "server",
+      "nounPlural": "servers",
+      "jobLabel": "Physical server backup"
+    }
+  },
+  "objectCount": {
+    "vm_one": "{{count}} VM",
+    "vm_other": "{{count}} VMs",
+    "disk_one": "{{count}} disk",
+    "disk_other": "{{count}} disks",
+    "files_one": "{{count}} server",
+    "files_other": "{{count}} servers",
+    "physicalHost_one": "{{count}} server",
+    "physicalHost_other": "{{count}} servers"
+  },
+  "platform": {
+    "vmware": {
+      "label": "VMware vSphere",
+      "short": "vSphere",
+      "hostTerm": "host",
+      "hostTermPlural": "hosts"
+    },
+    "proxmox": {
+      "label": "Proxmox VE",
+      "short": "Proxmox",
+      "hostTerm": "node",
+      "hostTermPlural": "nodes"
+    },
+    "hyperv": {
+      "label": "Microsoft Hyper-V",
+      "short": "Hyper-V",
+      "hostTerm": "host",
+      "hostTermPlural": "hosts"
+    }
+  },
+  "raid": {
+    "hint": {
+      "raid1": "Mirror — half the raw capacity, survives 1 disk",
+      "raid5": "Single parity — survives 1 disk",
+      "raid6": "Double parity — survives 2 disks",
+      "raid10": "Striped mirrors — fast, survives 1 disk"
+    },
+    "error": {
+      "minMembers": "{{level}} needs at least {{min}} member disks",
+      "evenMembers": "RAID10 requires an even number of member disks",
+      "sameMedia": "All members and spares must be the same media class"
+    }
+  },
+  "restorePoint": {
+    "tooltip": {
+      "full": "Full — this run read the whole disk. It restores on its own.",
+      "incremental": "Incremental — this run only read the blocks that changed since the last one. It still restores on its own; it doesn't depend on the full.",
+      "differential": "Differential — this run only read the blocks that changed since the last full. It is restored together with that full, automatically."
+    },
+    "selfContainedNote": "Every point is independently restorable — “full” vs “incremental” is about how much data was ingested, not a restore dependency."
+  },
+  "worldMode": {
+    "live": {
+      "title": "Connected to the live appliance",
+      "description": "You're looking at the real backend now."
+    },
+    "sim": {
+      "title": "Switched to the demo simulation",
+      "description": "Self-contained demo data — the appliance is untouched."
+    },
+    "error": {
+      "title": "Couldn’t reach the appliance",
+      "description": "Check the appliance is powered on and reachable on your network, then try again."
+    },
+    "unreachable": {
+      "title": "Can’t reach your appliance — showing demo data",
+      "description": "Everything below is a self-contained example, not your systems. Check the appliance is powered on and reachable, then reload. Press ⌘K → “Connect to live appliance” to retry."
+    }
+  },
+  "consistency": {
+    "quiesced": "Quiesced",
+    "crash_consistent": "Crash-consistent",
+    "quiescedTip": "VMware Tools quiesced the guest before the snapshot, so applications and databases had flushed their data to disk.",
+    "reason": {
+      "tools_not_installed": "Crash-consistent: VMware Tools is not installed in the VM, so the guest was not quiesced.",
+      "tools_not_running": "Crash-consistent: VMware Tools was not running in the VM, so the guest was not quiesced.",
+      "quiesce_failed": "Crash-consistent: quiescing the guest failed, and the job is set to take a crash-consistent backup instead of failing.",
+      "not_quiesced": "Crash-consistent: VMware Tools did not quiesce the guest.",
+      "vm_not_running": "Consistent: the VM was powered off, so nothing ran in it that had to be quiesced."
+    },
+    "powered_off": "VM powered off"
+  },
+  "vsphere": {
+    "api": {
+      "vddk": "VDDK",
+      "soap": "SOAP"
+    },
+    "choice": {
+      "libre": "LibreVDDK",
+      "vddk": "VDDK",
+      "soap": "SOAP"
+    },
+    "source": {
+      "job": "set for the job",
+      "hypervisor": "set for the environment",
+      "global": "server-wide default",
+      "vddk_directory": "VDDK directory (fallback)",
+      "device": "as the environment is reached through a device"
+    },
+    "diskAccess": "Disk access",
+    "apiLabel": "API",
+    "libraryLabel": "VDDK library",
+    "libraryKind": {
+      "librevddk": "LibreVDDK",
+      "vmware_vddk": "VMware VDDK",
+      "system": "System library"
+    },
+    "override": "Override"
+  }
+}

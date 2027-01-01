@@ -1,0 +1,648 @@
+{
+  "page": {
+    "title": "Repositorios",
+    "description": "Donde residen sus copias de seguridad."
+  },
+  "kpi": {
+    "totalCapacity": "Capacidad total",
+    "totalCapacityHint_one": "En {{count}} repositorio",
+    "totalCapacityHint_other": "En {{count}} repositorios",
+    "totalCapacityVolumesHint_one": "{{count}} repositorio en {{volumes}} volumen(es)",
+    "totalCapacityVolumesHint_other": "{{count}} repositorios en {{volumes}} volumen(es), cada uno contado una vez",
+    "used": "Capacidad utilizada",
+    "usedHint": "{{pct}} % del total"
+  },
+  "health": {
+    "title": "Estado del almacenamiento",
+    "reclaimable": "Recuperable",
+    "reclaimableHint": "garbage collection pendiente",
+    "inMaintenance": "En mantenimiento",
+    "integrityIssues": "Problemas de integridad"
+  },
+  "empty": {
+    "title": "Aún no hay repositorios",
+    "description": "Apunte SYS-PROTECT al almacenamiento que ya posee."
+  },
+  "type": {
+    "hardenedImmutable": {
+      "label": "Linux reforzado · inmutable",
+      "short": "Repositorio reforzado"
+    },
+    "objectLockS3": {
+      "label": "S3 Object Lock",
+      "short": "Almacenamiento de objetos"
+    },
+    "nfs": {
+      "label": "Recurso compartido NFS",
+      "short": "Recurso compartido NFS"
+    },
+    "smb": {
+      "label": "Recurso compartido SMB / CIFS",
+      "short": "Recurso compartido SMB / CIFS"
+    },
+    "local": {
+      "label": "Almacenamiento local",
+      "short": "Almacenamiento local"
+    }
+  },
+  "status": {
+    "healthy": "Correcto",
+    "warning": "Advertencia",
+    "critical": "Crítico",
+    "unavailable": "No disponible"
+  },
+  "integrity": {
+    "verified": {
+      "label": "Verificado",
+      "blurb": "Todos los chunks verificados mediante suma de comprobación con el manifiesto."
+    },
+    "scanning": {
+      "label": "Analizando",
+      "blurb": "Recalculando el hash de los chunks almacenados y contrastándolos con el índice."
+    },
+    "issues": {
+      "label": "Problemas detectados",
+      "blurb": "Algunos chunks no superaron la verificación — se recomienda un nuevo análisis o una reparación."
+    },
+    "never": {
+      "label": "Nunca analizado",
+      "blurb": "Este repositorio aún no ha pasado una comprobación de integridad."
+    }
+  },
+  "immutability": {
+    "summary": "Bloqueo {{mode}} · {{days}}",
+    "mode": {
+      "governance": "Governance",
+      "compliance": "Compliance"
+    },
+    "currentLabel": "Actualmente",
+    "validate": "Validar contra el bucket",
+    "validating": "Validando…",
+    "validateHint": "Escribe un objeto de prueba bloqueado, vuelve a leer su retención e intenta eliminarlo: la única forma de saber si el bucket aplica realmente lo configurado aquí.",
+    "validateDirtyHint": "Valida la configuración GUARDADA, no el cambio de arriba. Guarda primero para comprobar la nueva.",
+    "change": {
+      "unchanged": "",
+      "enabled_zero": "Las copias escritas de ahora en adelante quedarán bloqueadas. Aquí todavía no hay nada almacenado, así que no queda nada atrás.",
+      "enabled_one": "Las copias escritas de ahora en adelante quedarán bloqueadas. El {{count}} punto de restauración ya almacenado se escribió sin bloqueo y se podrá eliminar hasta que le apliques la inmutabilidad abajo.",
+      "enabled_other": "Las copias escritas de ahora en adelante quedarán bloqueadas. Los {{count}} puntos de restauración ya almacenados se escribieron sin bloqueo y se podrán eliminar hasta que les apliques la inmutabilidad abajo.",
+      "strengthened_zero": "La configuración más estricta —un periodo más largo, un modo más severo o ambos— se aplica a las copias escritas de ahora en adelante.",
+      "strengthened_one": "La configuración más estricta —un periodo más largo, un modo más severo o ambos— se aplica a las copias escritas de ahora en adelante. El {{count}} punto de restauración ya almacenado conserva el bloqueo con el que se escribió: un bloqueo ya escrito nunca se amplía ni se endurece con un cambio de configuración. Aplícale la inmutabilidad abajo para acogerlo al nuevo.",
+      "strengthened_other": "La configuración más estricta —un periodo más largo, un modo más severo o ambos— se aplica a las copias escritas de ahora en adelante. Los {{count}} puntos de restauración ya almacenados conservan los bloqueos con los que se escribieron: un bloqueo ya escrito nunca se amplía ni se endurece con un cambio de configuración. Aplícales la inmutabilidad abajo para acogerlos al nuevo.",
+      "relaxed": "Esto solo afecta a las copias escritas de ahora en adelante. La retención de Object Lock ya escrita nunca se puede acortar ni eliminar, así que todo lo ya almacenado sigue bloqueado durante su periodo original completo.",
+      "disabled": "Las copias escritas de ahora en adelante NO quedarán bloqueadas y se podrán eliminar o sobrescribir. Lo ya escrito bajo un bloqueo sigue bloqueado hasta que este caduque."
+    },
+    "effect": {
+      "title": "Qué hace esto",
+      "limitationsTitle": "Qué no cubre",
+      "warningsTitle": "Conflictos con los trabajos que escriben aquí",
+      "existingProtected_one": "{{count}} punto de restauración almacenado está bajo la configuración actual.",
+      "existingProtected_other": "{{count}} puntos de restauración almacenados están bajo la configuración actual.",
+      "existingUnprotected_one": "{{count}} punto de restauración almacenado no está cubierto por la configuración actual.",
+      "existingUnprotected_other": "{{count}} puntos de restauración almacenados no están cubiertos por la configuración actual."
+    },
+    "apply": {
+      "title": "Copias almacenadas",
+      "description_one": "Ya hay {{count}} punto de restauración almacenado aquí. Cambiar la configuración de arriba nunca lo toca; esto lo acoge al bloqueo actual, contado desde ahora y no desde cuando se escribió.",
+      "description_other": "Ya hay {{count}} puntos de restauración almacenados aquí. Cambiar la configuración de arriba nunca los toca; esto los acoge al bloqueo actual, contado desde ahora y no desde cuando se escribieron.",
+      "action": "Aplicar a las copias almacenadas",
+      "needsEnabled": "Activa y guarda la inmutabilidad antes de poder aplicarla a las copias almacenadas.",
+      "needsSaved": "Guarda primero el cambio de arriba: esto aplica la configuración guardada del repositorio, no el borrador.",
+      "confirm_one": "Bloquea {{count}} punto de restauración almacenado en modo {{mode}} durante {{days}} días, contados desde ahora. En modo compliance nadie puede deshacerlo, y el almacenamiento se paga hasta que caduque.",
+      "confirm_other": "Bloquea {{count}} puntos de restauración almacenados en modo {{mode}} durante {{days}} días, contados desde ahora. En modo compliance nadie puede deshacerlo, y el almacenamiento se paga hasta que caduque.",
+      "confirmAction": "Bloquear copias almacenadas",
+      "toast": {
+        "done": "Copias almacenadas bloqueadas",
+        "failed": "No se pudieron bloquear las copias almacenadas"
+      }
+    },
+    "toast": {
+      "existingNotCovered": {
+        "title": "{{name}} creado con la inmutabilidad activada",
+        "description_one": "{{count}} copia que ya estaba en este bucket se escribió sin bloqueo y no está cubierta. Aplícale la inmutabilidad desde la configuración del repositorio.",
+        "description_other": "{{count}} copias que ya estaban en este bucket se escribieron sin bloqueo y no están cubiertas. Aplícales la inmutabilidad desde la configuración del repositorio."
+      }
+    }
+  },
+  "validation": {
+    "passedChecks_one": "{{count}} comprobación superada",
+    "passedChecks_other": "{{count}} comprobaciones superadas",
+    "check": {
+      "unknown": "{{name}}",
+      "bucket": "Bucket",
+      "region": "Región",
+      "endpoint_url": "URL del endpoint",
+      "endpoint_reachable": "Endpoint accesible",
+      "connectivity": "Acceso al bucket",
+      "object_lock": "Object Lock en el bucket",
+      "versioning": "Versionado del bucket",
+      "immutability": "Inmutabilidad",
+      "immutability_mode": "Modo de bloqueo",
+      "retention_period": "Periodo de retención",
+      "write_retention": "Escritura bloqueada",
+      "retention_readback": "Retención releída",
+      "worm_enforcement": "Eliminación rechazada",
+      "block_consistency": "Integridad de las copias",
+      "session_lock": "Sesiones bloqueadas",
+      "exists": "La carpeta existe",
+      "is_directory": "Es una carpeta",
+      "readable": "Legible por el appliance",
+      "writable": "Escribible por el appliance",
+      "permissions": "Permisos de la carpeta",
+      "filesystem_probe": "Escritura de prueba",
+      "storage_location_consistency": "Mismo almacenamiento que el registrado",
+      "format": "Formato de la ruta",
+      "dns": "El nombre del servidor se resuelve",
+      "mounted": "Recurso montado"
+    }
+  },
+  "compression": {
+    "none": {
+      "label": "Ninguna",
+      "hint": "Escrituras más rápidas, sin ahorro de espacio"
+    },
+    "optimal": {
+      "label": "Óptima",
+      "hint": "Ratio y CPU equilibrados (recomendado)"
+    },
+    "high": {
+      "label": "Alta",
+      "hint": "Ratio máximo, mayor coste de CPU"
+    }
+  },
+  "actions": {
+    "manage": "Gestionar {{name}}",
+    "editSettings": "Editar ajustes",
+    "setDefault": "Establecer como predeterminado",
+    "scanning": "Analizando…",
+    "rescan": "Reanalizar / verificar integridad",
+    "verify": "Verificar repositorio",
+    "verifying": "Verificando…",
+    "exitMaintenance": "Salir de mantenimiento",
+    "enterMaintenance": "Entrar en mantenimiento",
+    "delete": "Eliminar repositorio",
+    "rebuild": "Reconstruir desde el repositorio…"
+  },
+  "toast": {
+    "rescanStarted": {
+      "title": "Análisis de integridad iniciado…",
+      "description": "Reverificando cada chunk de {{name}} con su manifiesto."
+    },
+    "rescanFailed": {
+      "title": "No se pudo iniciar el análisis de integridad",
+      "description": "No se pudo analizar {{name}}. Vuelva a intentarlo en un momento."
+    },
+    "verifyOk": {
+      "title": "{{name}} verificado"
+    },
+    "verifyFailed": {
+      "title": "{{name}} no superó la validación"
+    },
+    "defaultSet": {
+      "title": "{{name}} es el repositorio predeterminado",
+      "description": "Los trabajos de copia de seguridad nuevos guardan aquí, salvo que elija otro repositorio."
+    },
+    "defaultFailed": {
+      "title": "No se pudo establecer {{name}} como repositorio predeterminado"
+    },
+    "maintenanceOn": {
+      "title": "Modo de mantenimiento activado",
+      "description": "{{name}} está en solo lectura y los trabajos están en pausa mientras lo mantiene."
+    },
+    "maintenanceOff": {
+      "title": "Modo de mantenimiento desactivado",
+      "description": "{{name}} vuelve a estar en línea y acepta copias de seguridad."
+    },
+    "maintenanceFailed": {
+      "title": "No se pudo cambiar el modo de mantenimiento",
+      "description": "El estado de mantenimiento de {{name}} no se actualizó. Vuelva a intentarlo."
+    },
+    "rescanDone": {
+      "title": "{{name}} analizado"
+    }
+  },
+  "card": {
+    "openDetails": "Abrir detalles de {{name}}",
+    "importedSubtitle": "Copias de seguridad importadas · solo lectura",
+    "threatLockedTitle": "Sellado por respuesta a amenazas — conserva puntos de restauración para {{names}}",
+    "threatLocked": "Bloqueado por amenaza",
+    "sessionsLocked": "Sesiones bloqueadas",
+    "sessionsNotLocked": "Sesiones sin bloquear",
+    "hostsAccount": "Hosts: {{account}}",
+    "lockBackground": "Las sesiones aún sin bloquear, y las que no se pudieron bloquear, las bloquea el appliance en segundo plano cada 15 minutos.",
+    "maintenance": "Mantenimiento",
+    "scanningIntegrity": "Analizando integridad",
+    "verifying": "Verificando",
+    "capacityOfFree": "de {{capacity}} · {{free}} libres",
+    "volumeOfFree": "usados de {{capacity}} en su volumen · {{free}} libres",
+    "backupData": "Copias aquí: {{size}}",
+    "elasticNote": "Almacenamiento elástico · sin capacidad fija",
+    "percentUsed": "{{pct}} % usado",
+    "criticallyFull": " · crítico de lleno",
+    "runningLow": " · quedándose sin espacio",
+    "metric": {
+      "restorePoints": "Puntos de restauración",
+      "jobsWritingHere": "Trabajos que escriben aquí"
+    }
+  },
+  "detail": {
+    "warningsTitle": "Requiere atención",
+    "inMaintenance": "En mantenimiento · solo lectura, trabajos en pausa",
+    "threatLockedTitle": "Bloqueado por amenaza · sellado por respuesta a amenazas",
+    "threatLockedBody": "Este repositorio conserva puntos de restauración para {{names}}, actualmente bajo investigación activa de amenazas. Cualquier punto inmutable aquí permanece protegido. El sellado se levanta automáticamente cuando la amenaza se contiene o se descarta.",
+    "storagePath": "Ruta de almacenamiento",
+    "mountPath": "Montado en",
+    "hypervShare": "Recurso de Hyper-V",
+    "smbShare": "Recurso SMB",
+    "notShared": "Sin compartir",
+    "hypervShareAccount": "como {{account}}",
+    "hypervShareHostAccount": "hosts como {{account}}",
+    "hypervShareNoAccount": "sin cuenta · solo trabajos de VMware",
+    "sessionLock": {
+      "label": "Sesiones de copia",
+      "on": "Bloqueadas tras cada copia",
+      "off": "Sin bloquear",
+      "locked": "Los hosts abren el recurso como {{account}}, que conserva solo Lectura sobre cada copia una vez escrita, así que un host comprometido no puede cambiar ni borrar las copias escritas antes.",
+      "noAccount": "Los trabajos de Hyper-V y Proxmox VE no pueden usar este repositorio: no tiene cuenta con la que los hosts abran el recurso. Dele una en Editar ajustes.",
+      "notLockedSmb": "Los hosts abren el recurso como {{account}}, que puede cambiar y borrar todas las copias que contiene. Una cuenta de host, en Editar ajustes, bloquea cada sesión tras su copia.",
+      "notLockedShared": "Los hosts abren el recurso como {{account}}, que puede cambiar y borrar todas las copias que contiene. Bloquear sesiones de copia, en Editar ajustes, bloquea cada sesión tras su copia.",
+      "countLocked": "{{count}} bloqueadas",
+      "countPending": "{{count}} aún sin bloquear",
+      "countFailed": "{{count}} con bloqueo fallido",
+      "background": "el appliance las bloquea en segundo plano cada 15 minutos"
+    },
+    "immutability": "Inmutabilidad",
+    "immutabilityOff": "Desactivada: las copias siguen siendo eliminables",
+    "immutabilityConfiguredNote_zero": "Esta es la configuración establecida. Ejecuta «Verificar repositorio» para confirmar que el bucket realmente la aplica.",
+    "immutabilityConfiguredNote_one": "Esta es la configuración establecida y se aplica a las copias escritas de ahora en adelante. {{count}} punto de restauración ya almacenado conserva el bloqueo con el que se escribió. Ejecuta «Verificar repositorio» para confirmar que el bucket la aplica.",
+    "immutabilityConfiguredNote_other": "Esta es la configuración establecida y se aplica a las copias escritas de ahora en adelante. {{count}} puntos de restauración ya almacenados conservan el bloqueo con el que se escribieron. Ejecuta «Verificar repositorio» para confirmar que el bucket la aplica.",
+    "immutabilityOffNote": "Las copias escritas aquí se pueden eliminar o sobrescribir. Activa Object Lock en «Editar configuración».",
+    "validationTitle": "Validación",
+    "shareAccount": "Cuenta del recurso compartido",
+    "storageMode": "Modo de almacenamiento",
+    "directNoDedup": "Directo (sin deduplicación)",
+    "deduplicated": "Deduplicado",
+    "shareOffline": "· recurso compartido sin conexión",
+    "capacity": "Capacidad",
+    "usedOfFree": "{{used}} de {{capacity}} · {{free}} libres",
+    "usedElastic": "{{used}} usados",
+    "elasticNote": "Almacenamiento elástico · sin capacidad fija",
+    "lastScan": "Último análisis",
+    "lastScanHint": "Un nuevo escaneo coteja los puntos de restauración del catálogo con los archivos del repositorio y cuenta las copias que contiene y el catálogo no conoce. Las copias y restauraciones no lo necesitan.",
+    "jobsWriting": "Trabajos que escriben en este repositorio",
+    "noJobsTarget": "Actualmente ningún trabajo tiene como destino este repositorio.",
+    "footer": {
+      "rescan": "Reanalizar",
+      "maintenance": "Mantenimiento"
+    },
+    "device": "Accesible a través del dispositivo"
+  },
+  "add": {
+    "defaultName": "Nuevo repositorio",
+    "toast": {
+      "failed": {
+        "title": "No se pudo añadir el repositorio",
+        "description": "La appliance rechazó la solicitud — compruebe la ruta y la capacidad, y vuelva a intentarlo.",
+        "s3Description": "La appliance rechazó la solicitud — compruebe el bucket, el endpoint y las claves de acceso, y vuelva a intentarlo."
+      },
+      "shareOffline": {
+        "title": "Repositorio añadido, pero el recurso compartido está sin conexión",
+        "description": "{{name}} — no se pudo montar {{path}}. Compruebe que el host es accesible, que el recurso compartido existe y que las credenciales son correctas."
+      },
+      "added": {
+        "title": "Repositorio añadido",
+        "smbDedup": "{{name}} — montado, deduplicado, listo para recibir copias de seguridad.",
+        "smbDirect": "{{name}} — montado, directo (sin deduplicación), listo para recibir copias de seguridad.",
+        "ready": "{{name}} — {{size}} listos para recibir copias de seguridad.",
+        "readyElastic": "{{name}} — almacenamiento elástico, listo para recibir copias de seguridad."
+      },
+      "notShared": {
+        "title": "{{name}} se añadió, pero no está compartido"
+      },
+      "found": {
+        "title": "{{name}} ya contiene copias",
+        "description": "Hay {{count}} sesión(es) de copia almacenadas. Regístrelas con «Reconstruir desde el repositorio» en su menú."
+      }
+    },
+    "trigger": "Añadir repositorio",
+    "title": "Añadir repositorio",
+    "description": "Especifique la configuración del repositorio de copia de seguridad.",
+    "nameLabel": "Nombre",
+    "nameDefaultHint": "Si se deja vacío, se llama «{{name}}».",
+    "typeLabel": "Tipo",
+    "capacityLabel": "Capacidad",
+    "capacityUnit": "Unidad de capacidad",
+    "sharePathLabel": "Ruta del recurso compartido (UNC)",
+    "pathLabel": "Ruta",
+    "mountPathLabel": "Montado en este appliance en",
+    "mountedByHandLabel": "Ya montado en este appliance",
+    "mountedByHandHint": "Desactivado, el appliance monta el recurso por sí mismo, también tras un reinicio. Actívelo solo si montó usted el recurso, por ejemplo en /etc/fstab.",
+    "mountPathHint": "La carpeta donde montó usted el mismo recurso compartido en este appliance. Allí guarda los manifiestos, fusiona las cadenas y verifica las copias.",
+    "smbNotMounted": "¿Está montado el recurso en {{path}}? El appliance solo llega al recurso por esa carpeta; un recurso inalcanzable o un montaje que falta aparece como una carpeta que no existe.",
+    "sharedHint": "Este appliance comparte enseguida por SMB la carpeta de un repositorio local, para que los hosts Hyper-V puedan hacer copias en ella.",
+    "mountPathRequired": "Introduzca la carpeta donde este appliance monta el recurso compartido.",
+    "shareCredentials": "Credenciales del recurso compartido",
+    "username": "Nombre de usuario",
+    "password": "Contraseña",
+    "domainLabel": "Dominio / grupo de trabajo <1>(opcional)</1>",
+    "credentialsNote": "Se utilizan para montar el recurso compartido SMB/CIFS. La contraseña se almacena en el almacén de credenciales de la appliance y no se vuelve a mostrar.",
+    "storageMode": "Modo de almacenamiento",
+    "mode": {
+      "deduplicated": {
+        "title": "Deduplicado",
+        "hint": "Fragmentado + comprimido en el recurso compartido — ahorra espacio"
+      },
+      "direct": {
+        "title": "Directo",
+        "hint": "Archivos completos, sin deduplicación — menos CPU, restauraciones más rápidas"
+      }
+    },
+    "storageModeNote": "Desactive la deduplicación cuando el recurso compartido esté en una appliance/NAS de deduplicación, o cuando unas restauraciones más rápidas y una menor CPU importen más que el espacio.",
+    "adding": "Añadiendo…",
+    "checking": "El appliance está comprobando el repositorio. En un servidor lento, o con una cuenta de host, puede tardar unos minutos.",
+    "blocker": {
+      "name": "Corrija el nombre para añadir el repositorio.",
+      "s3Location": "Introduzca el bucket y la región.",
+      "s3Keys": "Introduzca la clave de acceso y su secreto.",
+      "s3Endpoint": "Corrija la URL del endpoint.",
+      "lockDays": "Corrija el periodo de retención del bloqueo.",
+      "unc": "Introduzca la ruta del recurso como \\\\servidor\\recurso.",
+      "accounts": "Complete las cuentas del recurso compartido.",
+      "mountPath": "Introduzca la carpeta donde está montado el recurso."
+    },
+    "s3": {
+      "bucketLabel": "Bucket",
+      "bucketRequired": "Introduzca un nombre de bucket.",
+      "regionLabel": "Región",
+      "regionRequired": "Introduzca una región.",
+      "endpointLabel": "Endpoint",
+      "endpointHint": "Solo para almacenamiento compatible con S3: déjelo vacío para AWS S3.",
+      "endpointInvalid": "Introduzca una URL http:// o https:// completa.",
+      "prefixLabel": "Prefijo",
+      "optional": "(opcional)",
+      "accessKeyLabel": "ID de clave de acceso",
+      "accessKeyRequired": "Introduzca un ID de clave de acceso.",
+      "secretKeyLabel": "Clave de acceso secreta",
+      "secretKeyShow": "Mostrar la clave de acceso secreta",
+      "secretKeyHide": "Ocultar la clave de acceso secreta",
+      "secretKeyRequired": "Introduzca una clave de acceso secreta.",
+      "verifyTlsLabel": "Verificar el certificado TLS",
+      "verifyTlsAria": "Verificar el certificado TLS del endpoint",
+      "immutability": {
+        "label": "Copias de seguridad inmutables (Object Lock)",
+        "hint": "Cada copia escrita aquí queda bloqueada en el bucket durante el periodo de retención y no puede eliminarse ni sobrescribirse hasta que expire: ni por esta appliance ni por quien se haga con sus credenciales.",
+        "aria": "Escribir copias de seguridad con retención de S3 Object Lock",
+        "modeLabel": "Modo de bloqueo",
+        "mode": {
+          "governance": "Governance",
+          "compliance": "Compliance"
+        },
+        "modeHint": {
+          "governance": "Una cuenta con el permiso de omisión aún puede levantar un bloqueo antes de tiempo. Protege frente a una cuenta de copia comprometida y deja una salida a un administrador deliberado.",
+          "compliance": "Nadie puede acortar ni retirar un bloqueo antes de que expire: ni la appliance ni la cuenta raíz. El almacenamiento se paga hasta que caduque el último bloqueo."
+        },
+        "retentionLabel": "Bloquear durante (días)",
+        "retentionInvalid": "Introduzca un número entero de días entre 1 y {{max}}.",
+        "existingNote": "Se aplica a las copias escritas de ahora en adelante. Las copias que ya están en el bucket no quedan bloqueadas por esto: aplícaselo desde la configuración del repositorio una vez creado."
+      },
+      "test": "Probar la conexión",
+      "testing": "Probando…"
+    },
+    "smb": {
+      "test": "Probar la conexión",
+      "testing": "Probando…"
+    },
+    "otherServer": {
+      "hint": "Añádalo solo si ese servidor ya no usa esta ubicación, por ejemplo porque este dispositivo lo sustituye.",
+      "add": "Añadir de todos modos"
+    }
+  },
+  "delete": {
+    "toast": {
+      "deleted": {
+        "title": "Repositorio eliminado",
+        "description": "Se quitó {{name}}: ninguna copia nueva puede usarlo. Su carpeta o bucket se dejó en el almacenamiento."
+      },
+      "failed": {
+        "title": "No se pudo eliminar el repositorio",
+        "description": "No se pudo eliminar {{name}}. Vuelva a intentarlo en un momento."
+      }
+    },
+    "title": "¿Eliminar {{name}}?",
+    "description": "El repositorio se quita de este appliance, se desmonta y deja de compartirse si lo estaba, y ningún trabajo puede guardar en él. La carpeta o el bucket no se borran, y los archivos que queden en ellos se conservan. No se puede deshacer, pero el mismo almacenamiento puede añadirse de nuevo.",
+    "blockedDescription": "Este repositorio todavía no se puede eliminar:",
+    "jobsBlock_one": "<1>{{count}}</1> trabajo aún tiene como destino este repositorio — rediríjalo o elimínelo primero.",
+    "jobsBlock_other": "<1>{{count}}</1> trabajos aún tienen como destino este repositorio — rediríjalos o elimínelos primero.",
+    "backupsBlock_one": "Este repositorio todavía guarda <1>{{count}}</1> punto de restauración: elimínelo primero o espere a que la retención lo quite.",
+    "backupsBlock_other": "Este repositorio todavía guarda <1>{{count}}</1> puntos de restauración: elimínelos primero o espere a que la retención los quite.",
+    "typeToConfirm": "Escriba <1>{{name}}</1> para confirmar",
+    "deleting": "Eliminando…"
+  },
+  "edit": {
+    "toast": {
+      "saved": {
+        "title": "Ajustes del repositorio guardados",
+        "descriptionGeneric": "Se han actualizado los ajustes de {{name}}."
+      },
+      "failed": {
+        "title": "No se pudieron guardar los ajustes del repositorio",
+        "description": "Los cambios de {{name}} no se aplicaron. Vuelva a intentarlo en un momento."
+      }
+    },
+    "title": "Editar repositorio",
+    "description": {
+      "name": "Cambie el nombre de este repositorio.",
+      "smb": "Cambie el nombre de este repositorio, la ruta del recurso compartido por la que lo alcanzan los hosts, la cuenta con la que lo abren y su cuenta de host.",
+      "sharedLocal": "Cambie el nombre de este repositorio y si sus sesiones de copia se bloquean frente a los hosts.",
+      "s3": "Cambie el nombre de este repositorio y su configuración de Object Lock."
+    },
+    "saving": "Guardando…",
+    "saveSettings": "Guardar ajustes",
+    "savedStaysOpen": "Guardado. Los puntos de restauración ya almacenados aquí ({{count}}) no quedan cubiertos: póngalos bajo el bloqueo más abajo o cierre."
+  },
+  "protect": {
+    "label": "Bloquear sesiones de copia",
+    "hint": "Los hosts abren el recurso de este repositorio como {{account}}. Con el bloqueo, esa cuenta conserva solo Lectura sobre cada copia, solo puede escribir en la sesión de una copia en curso y cada sesión se bloquea en cuanto se escribe su copia.",
+    "turningOn": "Al guardar se bloquean todas las sesiones ya guardadas aquí y se comprueba el recurso con una sesión de prueba; un recurso que no la supera se deja como estaba. El sistema de archivos de la carpeta debe admitir ACL POSIX (ext4, XFS). Se rechaza mientras una copia o restauración usa el repositorio.",
+    "turningOff": "Una vez guardado, {{account}} puede volver a cambiar y borrar todas las copias de este repositorio. Se rechaza mientras una copia o restauración usa el repositorio.",
+    "toast": {
+      "on": "{{name}}: las sesiones de copia están bloqueadas",
+      "off": "{{name}}: las sesiones de copia ya no están bloqueadas",
+      "failed": "No se pudo cambiar el bloqueo de sesiones"
+    }
+  },
+  "lockConfirm": {
+    "removeHost": {
+      "title": "¿Quitar la cuenta de host?",
+      "description": "Los hosts volverán a abrir el recurso como {{repoAccount}}, que puede cambiar y borrar cualquier copia escrita a partir de ahora: las sesiones de copia nuevas ya no se bloquean. Las sesiones ya bloqueadas siguen bloqueadas frente a {{account}}.",
+      "action": "Quitar la cuenta de host"
+    },
+    "protectOn": {
+      "title": "¿Bloquear las sesiones de copia?",
+      "description": "{{account}} conservará solo Lectura sobre las copias guardadas aquí, de modo que un host comprometido no pueda cambiarlas ni borrarlas. Al guardar se bloquean todas las sesiones ya guardadas y se comprueba el recurso con una sesión de prueba; en un repositorio grande esto puede tardar varios minutos.",
+      "action": "Bloquear sesiones"
+    },
+    "protectOff": {
+      "title": "¿Dejar de bloquear las sesiones de copia?",
+      "description": "{{account}} podrá de nuevo cambiar y borrar todas las copias de este repositorio, igual que cualquiera que se haga con un host Hyper-V o un nodo Proxmox VE.",
+      "action": "Dejar de bloquear"
+    }
+  },
+  "share": {
+    "label": "Ruta del recurso compartido (UNC)",
+    "optional": "(opcional)",
+    "hint": "La ruta por la que cada host de Hyper-V alcanza este repositorio. abr-vhdx-tool escribe por ella las copias de Hyper-V desde el host.",
+    "hintMounted": "\\\\servidor\\recurso, opcionalmente seguido de una carpeta del recurso. El appliance lo monta por sí mismo; los hosts Hyper-V y los nodos de Proxmox VE alcanzan el repositorio por la misma ruta.",
+    "hintDevice": "\\\\nas\\recurso, opcionalmente seguido de una carpeta del recurso, tal como el dispositivo lo alcanza en su red: por nombre o dirección IP.",
+    "uncRequired": "Introduzca la ruta UNC del recurso: \\\\servidor\\recurso.",
+    "uncInvalid": "Introduzca una ruta UNC: \\\\servidor\\recurso, opcionalmente seguida de una carpeta del recurso.",
+    "usernameLabel": "Cuenta del repositorio",
+    "passwordLabel": "Contraseña",
+    "passwordUnchanged": "Sin cambios",
+    "passwordRequired": "Introduzca la contraseña de la cuenta.",
+    "accountHint": "El appliance abre el recurso con esta cuenta, y los hosts también, salvo que se indique abajo una cuenta de host. El recurso debe escribir como el usuario con el que se ejecuta el appliance (force user de Samba). Sin cuenta, solo los trabajos de VMware pueden usar el recurso.",
+    "accountHintMounted": "El appliance monta el recurso con esta cuenta, y los hosts también lo abren con ella, salvo que se indique abajo una cuenta de host. Necesita permiso de escritura. El servidor debe ofrecer SMB 3 con cifrado, salvo que se marque SMB2 abajo.",
+    "accountHintDevice": "Una cuenta del NAS o servidor de archivos, con permiso de escritura. Para que las copias no pasen por Internet, los equipos Windows protegidos la reciben mientras dura una copia y escriben ellos mismos en el recurso. El servidor debe ofrecer SMB 3 con cifrado, salvo que se marque SMB2 abajo.",
+    "accountRequired": "Introduzca la cuenta con la que el appliance monta el recurso.",
+    "smb2": {
+      "label": "SMB2",
+      "hint": "Solo para un NAS o servidor de archivos antiguo sin SMB 3. Desactivado, el recurso se abre con SMB 3, cifrado.",
+      "warning": "SMB 2 no está cifrado: las copias se pueden leer en la red. Úselo solo en una red interna de confianza, y solo si el dispositivo no admite SMB 3."
+    },
+    "host": {
+      "label": "Cuenta de host",
+      "hint": "Bloquea cada sesión de copia frente a los hosts en cuanto se escribe su copia. Los hosts Hyper-V y los nodos de Proxmox VE reciben entonces solo esta cuenta, que conserva Lectura sobre las copias terminadas, mientras la cuenta del repositorio se queda en este appliance. Dele el permiso de recurso Cambiar y Lectura y ejecución sobre la carpeta.",
+      "usernameLabel": "Cuenta",
+      "remove": "Quitar la cuenta de host",
+      "keep": "Mantener la cuenta de host",
+      "checkHint": "Al guardarla, el appliance comprueba en el recurso, con ambas cuentas, que una sesión de copia se puede abrir, escribir y bloquear; un recurso que no lo supera se rechaza con el motivo.",
+      "removes": "Al guardar se quita la cuenta de host {{account}}: los hosts vuelven a recibir la cuenta del repositorio y las sesiones nuevas no se bloquean. Las sesiones ya bloqueadas siguen bloqueadas.",
+      "problem": {
+        "hostPassword": "Introduzca la contraseña de la cuenta de host.",
+        "hostNeedsAccount": "Una cuenta de host necesita la cuenta del repositorio de arriba, con su contraseña.",
+        "hostSameAccount": "La cuenta de host debe ser otra cuenta que la del repositorio."
+      }
+    },
+    "device": {
+      "browse": "Examinar",
+      "hint": "Si el NAS o servidor de archivos está en una red que este servidor no alcanza, por ejemplo porque está en Internet: elija un dispositivo Windows con el agente en esa red. No necesita puertos abiertos.",
+      "hintChosen": "El servidor alcanza el recurso a través de {{name}}. El dispositivo debe estar encendido durante las copias y restauraciones; lo mejor es uno que esté siempre en marcha."
+    }
+  },
+  "default": {
+    "chip": "Predeterminado",
+    "chipTitle": "Los trabajos de copia de seguridad nuevos guardan aquí, salvo que elija otro repositorio"
+  },
+  "rebuild": {
+    "title": "Reconstruir desde {{name}}",
+    "description": "Registra las sesiones de copia de este repositorio que el catálogo no contiene, por ejemplo tras perder la base de datos. Compruebe primero: no cambia nada.",
+    "configBackup": "Usar la copia de configuración del repositorio",
+    "configBackupHint": "Recupera lo que registró, incluidas claves y credenciales.",
+    "password": "Contraseña de la copia de configuración",
+    "previousCopy": "Usar la copia anterior en lugar de la actual",
+    "check": "Comprobar",
+    "run": "Reconstruir",
+    "checking": "Leyendo el repositorio…",
+    "rebuilding": "Reconstruyendo el catálogo…",
+    "wouldRegister": "Se registrarían {{points}} punto(s) de restauración en {{chains}} cadena(s) a partir de {{sessions}} carpeta(s) de sesión; {{known}} ya están en el catálogo.",
+    "registered": "Registrados {{points}} punto(s) de restauración en {{chains}} cadena(s) a partir de {{sessions}} carpeta(s) de sesión; {{known}} ya estaban en el catálogo.",
+    "fromConfigBackup": "{{count}} de ellos proceden de la copia de configuración.",
+    "jobDefinitions": "Los trabajos toman sus ajustes de las definiciones escritas el <1></1>.",
+    "states": "{{gfs}} punto(s) de restauración recuperan sus marcas GFS y {{bin}} vuelven a la papelera.",
+    "statesDone": "{{gfs}} punto(s) de restauración recuperaron sus marcas GFS y {{bin}} volvieron a la papelera.",
+    "broken": "A {{missing}} punto(s) les falta una copia de disco y {{broken}} tienen la cadena rota.",
+    "configBackupThere": "El repositorio contiene una copia de configuración. Con su contraseña también se recuperan claves y credenciales.",
+    "configBackupForAdmin": "El repositorio contiene una copia de configuración. Un administrador puede reconstruir con ella para recuperar también claves y credenciales.",
+    "foreign": "{{count}} sesión(es) las escribió el servidor {{server}} y se omiten.",
+    "adopt": "Este servidor lo sustituye",
+    "jobs": "Trabajos recuperados, desactivados ({{count}})",
+    "inventories": "Inventarios recuperados ({{count}})",
+    "source": {
+      "config-backup": "copia de configuración",
+      "job-definitions": "definiciones de trabajos",
+      "manifest": "solo manifiestos"
+    },
+    "withoutKeys": "{{count}} cadena(s) cifrada(s) no tienen clave en el catálogo.",
+    "skipped": "Omitidas: {{orphan}} huérfanas, {{foreign}} de otro servidor, {{unreadable}} ilegibles",
+    "brokenLinks": "Sesiones sin anterior ({{count}})",
+    "more": "y {{count}} más",
+    "openInventories": "Inventario",
+    "openJobs": "Trabajos",
+    "completeInventories": "Indique la dirección y las credenciales de los inventarios recuperados.",
+    "enableJobs": "Revise los trabajos recuperados y actívelos.",
+    "keys": "{{count}} cadena(s) cifrada(s) necesitan sus claves. Cada clave se prueba en todas las cadenas.",
+    "key": "Clave de cifrado {{number}}",
+    "anotherKey": "Añadir una clave",
+    "tryKeys": "Probar las claves",
+    "keyResult": "{{keyed}} punto(s) de restauración recibieron su clave, {{unmatched}} no se abren con ninguna y {{unreadable}} no se pueden leer.",
+    "nothingLeft": "No queda nada más por hacer."
+  },
+  "scan": {
+    "title": "Resultado del último análisis",
+    "nothing": "Nada que requiera atención.",
+    "notInCatalog_one": "{{count}} sesión de copia de este repositorio no está en el catálogo. La reconstrucción desde el repositorio puede registrarla.",
+    "notInCatalog_other": "{{count}} sesiones de copia de este repositorio no están en el catálogo. La reconstrucción desde el repositorio puede registrarlas."
+  },
+  "manifests": {
+    "pendingTitle_one": "{{count}} punto de restauración no tiene manifiesto en este repositorio",
+    "pendingTitle_other": "{{count}} puntos de restauración no tienen manifiesto en este repositorio",
+    "pendingBody": "El manifiesto es el registro propio del repositorio de un punto de restauración. Sin él, el punto se restaura como siempre, pero una reconstrucción del catálogo desde este repositorio no lo encontraría. Un análisis o una verificación guarda los manifiestos que faltan.",
+    "pendingChip_one": "{{count}} sin manifiesto",
+    "pendingChip_other": "{{count}} sin manifiesto",
+    "saved_one": "Se guardó el manifiesto que faltaba de {{count}} punto de restauración.",
+    "saved_other": "Se guardaron los manifiestos que faltaban de {{count}} puntos de restauración.",
+    "failed_one": "No se pudo guardar el manifiesto de {{count}} punto de restauración: {{reason}}",
+    "failed_other": "No se pudieron guardar los manifiestos de {{count}} puntos de restauración: {{reason}}"
+  },
+  "configBackups": {
+    "title": "Copias de configuración",
+    "description": "Copias cifradas de la configuración de este dispositivo. El repositorio conserva la actual y la anterior.",
+    "storeOpen": "Copiar ahora…",
+    "store": "Copiar ahora",
+    "storeTitle": "Copiar la configuración en {{name}}",
+    "storeDescription": "Guarda una nueva copia actual. La actual pasa a ser la anterior, y la anterior se sustituye.",
+    "stored": "Configuración guardada en {{name}}",
+    "restoreOpen": "Restaurar…",
+    "restore": "Restaurar",
+    "restoring": "Restaurando…",
+    "restoreTitle": "Restaurar la configuración desde {{name}}",
+    "restoredFrom": "Configuración restaurada desde {{name}}",
+    "restoreDescription": "Los trabajos, los puntos de restauración con sus claves de cifrado, los repositorios, los entornos y los usuarios de la copia pasan al catálogo de este dispositivo.",
+    "restoreWarning": "Los registros con el mismo ID se sobrescriben con los de la copia, y todo lo demás se conserva. Una cuenta con el mismo nombre que otra de la copia se sustituye por esta y se cierra su sesión, también la suya si está entre ellas. Los ajustes del servidor de la copia no se aplican.",
+    "restoredToast": "Configuración restaurada",
+    "passwordRequired": "Introduzca la contraseña con la que se hizo la copia.",
+    "repositoryReplaced": "La copia contiene su propio registro de este repositorio, que ha ocupado el lugar del que había.",
+    "copyLabel": "Copia que se restaura",
+    "which": {
+      "current": "Actual",
+      "previous": "Anterior"
+    },
+    "missing": "Ninguna",
+    "unreadable": "No se puede leer: {{reason}}",
+    "unreadableShort": "no se puede leer",
+    "madeBy": "Versión {{version}} · servidor {{server}}"
+  },
+  "browse": {
+    "title": "Examinar la red de {{name}}",
+    "description": "Elija el recurso o la carpeta para las copias. Un dispositivo que no aparece en la lista se abre por su nombre o dirección IP.",
+    "address": "Lugar en la red",
+    "network": "Red",
+    "open": "Abrir",
+    "searching": "Buscando dispositivos en la red…",
+    "loading": "Abriendo…",
+    "username": "Cuenta",
+    "signIn": "Iniciar sesión",
+    "retry": "Reintentar",
+    "back": "Volver",
+    "emptyNetwork": "No se encontraron servidores de archivos. Introduzca arriba el nombre o la dirección IP del NAS.",
+    "emptyServer": "Este dispositivo no muestra recursos. Puede introducir arriba el nombre del recurso.",
+    "emptyFolder": "No hay carpetas aquí. Puede usar este lugar o crear una carpeta.",
+    "newFolder": "Nueva carpeta",
+    "create": "Crear",
+    "choose": "Usar esta carpeta"
+  },
+  "device": {
+    "via": "a través de {{name}}",
+    "connected": "El servidor alcanza este repositorio a través del dispositivo {{name}}.",
+    "offline": "El dispositivo {{name}}, a través del cual el servidor alcanza este repositorio, no está conectado."
+  }
+}

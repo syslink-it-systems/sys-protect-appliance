@@ -1,0 +1,107 @@
+{
+  "cmdPalette": {
+    "title": "Palette de commandes",
+    "description": "Rechercher et accéder à n’importe quelle page ou action",
+    "searchPlaceholder": "Saisissez une commande ou recherchez des VM, des tâches…",
+    "empty": "Aucun résultat trouvé.",
+    "group": {
+      "navigation": "Navigation",
+      "actions": "Actions",
+      "language": "Langue",
+      "runJob": "Exécuter une tâche",
+      "jumpToVm": "Aller à une VM",
+      "jumpToServer": "Aller à un serveur"
+    },
+    "createJob": "Créer une tâche de sauvegarde",
+    "switchToLight": "Passer au mode clair",
+    "switchToDark": "Passer au mode sombre",
+    "connectLive": "Se connecter à l’appliance en direct",
+    "switchDemo": "Passer à la simulation de démonstration",
+    "currentLanguage": "Utilisée",
+    "runJobLabel": "Exécuter · {{name}}",
+    "started": "« {{name}} » démarré",
+    "startedDescription": "Suivez sa progression en direct dans Activité.",
+    "alreadyRunning": "« {{name}} » est déjà en cours d’exécution.",
+    "alreadyRunningDescription": "Laissez d’abord l’exécution en cours se terminer.",
+    "jobDisabled": "« {{name}} » est désactivée",
+    "jobDisabledDescription": "Activez la tâche pour l’exécuter.",
+    "runRefused": "Impossible de démarrer « {{name}} »",
+    "runRefusedDescription": "L’appliance n’a pas démarré l’exécution et n’a donné aucune raison. Réessayez depuis la page de la tâche."
+  },
+  "topbar": {
+    "openMenu": "Ouvrir le menu",
+    "search": "Rechercher",
+    "toggleTheme": "Basculer le thème",
+    "accountMenu": "Menu du compte",
+    "settings": "Paramètres",
+    "signOut": "Se déconnecter",
+    "signOutToast": "Ceci est un prototype front-end — aucune session réelle dont se déconnecter.",
+    "navigation": "Navigation",
+    "navigationMenu": "Menu de navigation principal",
+    "demoData": "Données de démonstration",
+    "demoDataTip": "Affichage de l’environnement de démonstration intégré. ⌘K → « Se connecter à l’appliance en direct » pour changer.",
+    "reconnecting": "Reconnexion…",
+    "reconnectingTip": "Le flux d’événements de l’appliance est interrompu — reconnexion en cours.",
+    "demoSimulation": "Simulation de démonstration",
+    "liveAppliance": "Appliance en direct",
+    "role": "Rôle : {{role}}"
+  },
+  "notifications": {
+    "aria": "Notifications",
+    "ariaUnread": "Notifications, {{count}} non lue",
+    "title": "Notifications",
+    "threats_one": "{{count}} menace",
+    "threats_other": "{{count}} menaces",
+    "markAllRead": "Tout marquer comme lu",
+    "allCaughtUp": "Vous êtes à jour",
+    "event": {
+      "job": {
+        "success": "{{name}} terminée",
+        "warning": "{{name}} terminée avec des avertissements",
+        "failed": "Échec de {{name}}",
+        "stopped": "{{name}} arrêtée"
+      },
+      "restore": {
+        "done": "Récupération terminée — {{name}}",
+        "failed": "Échec de la récupération — {{name}}",
+        "stopped": "Récupération arrêtée — {{name}}"
+      },
+      "body": {
+        "success": "L’exécution s’est terminée sans erreur.",
+        "warning": "L’exécution s’est terminée, mais l’appliance a signalé des avertissements.",
+        "failed": "L’appliance a signalé l’échec de l’exécution.",
+        "stopped": "L’exécution a été arrêtée avant la fin."
+      },
+      "capacity": {
+        "warn": "{{name}} se remplit",
+        "critical": "{{name}} est presque plein"
+      },
+      "capacityBody": "{{name}} est rempli à {{pct}} %."
+    }
+  },
+  "apiVersionBanner": {
+    "title": "Version d’API incompatible",
+    "fallback": "Les versions d’API de la console et de l’appliance sont incompatibles. Rechargez la page une fois le déploiement terminé, ou contactez votre administrateur.",
+    "reload": "Recharger"
+  },
+  "offline": {
+    "title": "Contact perdu avec l’appliance.",
+    "body": "Plus rien ne se met à jour sur cette page : exécutions, capacité et alertes datent de la coupure. Reconnexion en arrière-plan."
+  },
+  "session": {
+    "idle": {
+      "title": "Toujours là ?",
+      "body": "La console vous déconnecte après {{duration}} sans clic, frappe ni défilement. Restez connecté pour continuer.",
+      "bodyNoDuration": "La console vous déconnecte après un moment sans clic, frappe ni défilement. Restez connecté pour continuer.",
+      "countdownLabel": "Déconnexion dans",
+      "stay": "Rester connecté",
+      "signOut": "Se déconnecter"
+    },
+    "limit": {
+      "title": "Votre session se termine dans {{countdown}}",
+      "body": "Chaque session se termine un temps fixe après la connexion, active ou non : celle-ci à {{time}}. Enregistrez votre travail, puis reconnectez-vous.",
+      "keepWorking": "Continuer",
+      "signInAgain": "Se reconnecter maintenant"
+    }
+  }
+}

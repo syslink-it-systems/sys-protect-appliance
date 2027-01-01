@@ -1,0 +1,147 @@
+{
+  "actions": {
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "delete": "Supprimer",
+    "remove": "Retirer",
+    "edit": "Modifier",
+    "add": "Ajouter",
+    "create": "Créer",
+    "apply": "Appliquer",
+    "discard": "Abandonner",
+    "retry": "Réessayer",
+    "refresh": "Actualiser",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "done": "Terminé",
+    "search": "Rechercher",
+    "clear": "Effacer",
+    "copy": "Copier",
+    "download": "Télécharger",
+    "view": "Afficher",
+    "select": "Sélectionner",
+    "selectAll": "Tout sélectionner",
+    "dismiss": "Ignorer",
+    "enable": "Activer",
+    "disable": "Désactiver",
+    "reset": "Réinitialiser"
+  },
+  "cancelRun": {
+    "action": "Annuler l’exécution",
+    "stopping": "Arrêt en cours…",
+    "aria": "Annuler l’exécution en cours de {{job}}",
+    "confirm": {
+      "title": "Arrêter cette exécution ?",
+      "lead": "<1>{{job}}</1> s’arrêtera en l’état.",
+      "body": "Les points de restauration déjà écrits restent dans le référentiel et demeurent restaurables ; le travail que cette exécution n’a pas terminé est abandonné et sera relu à la prochaine exécution. Le job, sa planification et son historique ne changent pas.",
+      "keepRunning": "Laisser tourner",
+      "stop": "Arrêter l’exécution",
+      "stopping": "Arrêt en cours…"
+    },
+    "toast": {
+      "requested": {
+        "title": "Arrêt demandé",
+        "description": "L’appliance arrête {{job}} — l’exécution se termine au prochain point de contrôle."
+      },
+      "failed": {
+        "title": "Impossible d’arrêter l’exécution",
+        "description": "{{job}} est toujours en cours — l’appliance n’a pas accepté la demande. Réessayez dans un instant."
+      }
+    }
+  },
+  "generic": {
+    "loading": "Chargement…",
+    "none": "Aucun",
+    "all": "Tous",
+    "yes": "Oui",
+    "no": "Non",
+    "enabled": "Activé",
+    "disabled": "Désactivé",
+    "unknown": "Inconnu",
+    "na": "—"
+  },
+  "time": {
+    "never": "Jamais"
+  },
+  "timeField": {
+    "hour": "Heure",
+    "minute": "Minute",
+    "openPicker": "Choisir une heure"
+  },
+  "calendar": {
+    "today": "Aujourd’hui",
+    "prevMonth": "Mois précédent",
+    "nextMonth": "Mois suivant"
+  },
+  "routeError": {
+    "title": "Cette vue a rencontré un problème",
+    "fallback": "Une erreur s’est produite lors de l’affichage de cette vue.",
+    "back": "Retour au tableau de bord",
+    "staleBuild": {
+      "title": "Cette vue doit être rechargée",
+      "description": "L'appliance a été mise à jour pendant que cette console était ouverte : la page demandée n'est plus sur le serveur. Recharger permet de récupérer la version actuelle.",
+      "reload": "Recharger la console"
+    }
+  },
+  "featureUnavailable": {
+    "replication": {
+      "title": "La réplication n’est pas disponible sur cette appliance",
+      "description": "Cette version sauvegarde et restaure ; elle ne maintient pas de réplique active sur un second hôte. Le lien que vous avez suivi provient d’une console qui le fait. Rien n’est cassé ni perdu : vos travaux de sauvegarde et vos points de restauration sont intacts."
+    },
+    "notPermitted": {
+      "title": "Votre rôle n’inclut pas cette page",
+      "description": "L’appliance ne permet à chaque rôle que les fonctions qui lui sont attribuées, et rien de ce que montre cette page n’est attribué au vôtre. Si vous en avez besoin, demandez à un administrateur de changer votre rôle."
+    }
+  },
+  "experimental": {
+    "label": "Expérimental",
+    "title": "Fonctionnalité expérimentale"
+  },
+  "resize": {
+    "hint": "Glisser pour redimensionner · double-cliquer pour réinitialiser"
+  },
+  "resourceName": {
+    "whitespace": "Un nom ne peut pas commencer ni se terminer par une espace — supprimez-la ou utilisez un autre caractère.",
+    "tooLong": "Utilisez au maximum 125 caractères.",
+    "charset": "Commencez par une lettre ou un chiffre, puis n’utilisez que des lettres latines, des chiffres, des espaces, des points, des tirets bas ou des traits d’union."
+  },
+  "permission": {
+    "notAllowed": "Votre rôle ne le permet pas."
+  },
+  "passwordInput": {
+    "show": "Afficher le mot de passe",
+    "hide": "Masquer le mot de passe"
+  },
+  "count": {
+    "environment_one": "{{count, number}} environnement",
+    "environment_other": "{{count, number}} environnements",
+    "host_one": "{{count, number}} hôte",
+    "host_other": "{{count, number}} hôtes",
+    "vm_one": "{{count, number}} VM",
+    "vm_other": "{{count, number}} VM",
+    "virtualMachine_one": "{{count, number}} machine virtuelle",
+    "virtualMachine_other": "{{count, number}} machines virtuelles",
+    "restorePoint_one": "{{count, number}} point de restauration",
+    "restorePoint_other": "{{count, number}} points de restauration",
+    "run_one": "{{count, number}} exécution",
+    "run_other": "{{count, number}} exécutions",
+    "job_one": "{{count, number}} tâche",
+    "job_other": "{{count, number}} tâches",
+    "backup_one": "{{count, number}} sauvegarde",
+    "backup_other": "{{count, number}} sauvegardes",
+    "day_one": "{{count, number}} jour",
+    "day_other": "{{count, number}} jours",
+    "core_one": "{{count, number}} cœur",
+    "core_other": "{{count, number}} cœurs",
+    "machine_one": "{{count, number}} machine",
+    "machine_other": "{{count, number}} machines",
+    "source_one": "{{count, number}} source",
+    "source_other": "{{count, number}} sources"
+  },
+  "runs": {
+    "noByteCounters": "La source n'a encore signalé aucun octet : le pourcentage et le message ci-dessus indiquent sa progression."
+  }
+}

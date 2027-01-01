@@ -1,0 +1,166 @@
+{
+  "page": {
+    "title": "Aktivität",
+    "live": "Live",
+    "description": "Live-Ansicht aller Backup- und Wiederherstellungsläufe."
+  },
+  "runKind": {
+    "restore": "Wiederherstellung",
+    "verify": "Überprüfung",
+    "delete": "Löschung",
+    "backupCopy": "Backup-Kopie",
+    "diskBackup": "Datenträger-Backup",
+    "fileBackup": "Datei-Backup",
+    "serverBackup": "Server-Backup",
+    "backup": "Backup",
+    "fileRestore": "Wiederherstellung auf Dateiebene",
+    "configBackup": "Konfigurationssicherung"
+  },
+  "objectNouns": {
+    "disk": {
+      "singular": "Datenträger",
+      "plural": "Datenträger",
+      "compact": "Datenträger"
+    },
+    "server": {
+      "singular": "Server",
+      "plural": "Server",
+      "compact": "Server"
+    },
+    "vm": {
+      "singular": "Virtuelle Maschine",
+      "plural": "Virtuelle Maschinen",
+      "compact": "VMs"
+    }
+  },
+  "trigger": {
+    "schedule": "Zeitplan",
+    "manual": "Manuell"
+  },
+  "filters": {
+    "statusGroupLabel": "Läufe nach Status filtern",
+    "jobLabel": "Nach Job filtern",
+    "allJobs": "Alle Jobs",
+    "searchPlaceholder": "Läufe suchen…",
+    "searchLabel": "Läufe suchen",
+    "clearSearch": "Suche zurücksetzen"
+  },
+  "summary": {
+    "running": {
+      "label": "Läuft jetzt",
+      "hintNone": "Derzeit läuft nichts",
+      "hint_one": "Lauf in Bearbeitung",
+      "hint_other": "Läufe in Bearbeitung"
+    },
+    "runs24": {
+      "label": "Läufe · letzte 24 Std.",
+      "hint": "{{count}} abgeschlossen"
+    },
+    "successRate": {
+      "label": "Erfolgsrate 24 Std.",
+      "success_one": "{{count}} erfolgreich",
+      "success_other": "{{count}} erfolgreich",
+      "warning_one": "{{count}} mit Warnung",
+      "warning_other": "{{count}} mit Warnung",
+      "failed_one": "{{count}} fehlgeschlagen",
+      "failed_other": "{{count}} fehlgeschlagen",
+      "stopped_one": "{{count}} gestoppt",
+      "stopped_other": "{{count}} gestoppt",
+      "hintNone": "keine Durchläufe im Zeitraum abgeschlossen"
+    },
+    "transferred": {
+      "label": "Übertragen · 24 Std.",
+      "hint": "über alle Läufe"
+    }
+  },
+  "inProgress": {
+    "heading": "Jobs in Bearbeitung",
+    "sr": {
+      "none": "Keine aktiven Läufe.",
+      "one": "{{job}} läuft.",
+      "many": "{{count}} Läufe in Bearbeitung."
+    },
+    "idle": "Derzeit keine aktiven Läufe.",
+    "nextScheduled": "Nächster geplanter Lauf {{when}} ({{abs}}).",
+    "processing": "{{name}} wird verarbeitet",
+    "elapsed": "Vergangen"
+  },
+  "feed": {
+    "columns": {
+      "status": "Status",
+      "run": "Lauf",
+      "started": "Gestartet",
+      "duration": "Dauer",
+      "objects": "Objekte",
+      "read": "Gelesen",
+      "sent": "Gesendet"
+    },
+    "listLabel": "Backup- und Wiederherstellungsläufe",
+    "showing": "{{visible}} von {{total}} werden angezeigt",
+    "showMore": "Mehr anzeigen",
+    "empty": {
+      "filteredTitle": "Keine Läufe entsprechen diesen Filtern",
+      "filteredDescription": "Versuchen Sie einen anderen Status, Job oder Suchbegriff.",
+      "title": "Noch keine Aktivität",
+      "description": "Backup- und Wiederherstellungsläufe erscheinen hier, sobald ein Job startet.",
+      "clearFilters": "Filter zurücksetzen"
+    }
+  },
+  "row": {
+    "progressLabel": "{{job}} {{kind}} Fortschritt",
+    "aria": {
+      "started": "gestartet {{time}} ({{abs}})",
+      "percentComplete": "{{percent}} Prozent abgeschlossen",
+      "ranIn": "abgeschlossen in {{duration}}",
+      "objects_one": "{{count}} Objekt",
+      "objects_other": "{{count}} Objekte",
+      "transferred": "{{size}} übertragen"
+    }
+  },
+  "drawer": {
+    "unavailableTitle": "Lauf nicht verfügbar",
+    "unavailableDescription": "Dieser Lauf befindet sich nicht mehr im Feed.",
+    "removedTitle": "Sitzung entfernt",
+    "removedDescription": "Diese Sitzung wurde durch die Verlaufsgrenzen entfernt.",
+    "emptyTitle": "Nichts anzuzeigen",
+    "emptyDescription": "Der Lauf ist möglicherweise aus dem Aktivitätszeitfenster gefallen.",
+    "removedEmptyTitle": "Nicht mehr aufbewahrt",
+    "removedEmptyDescription": "Die Appliance bewahrt Sitzungen so lange auf, wie es Einstellungen → Verlauf vorgibt, und hat diese samt Protokoll entfernt.",
+    "progressLabel": "{{job}} Fortschritt",
+    "rate": {
+      "staging": "Quelle wird bereitgestellt",
+      "transfer": "Übertragungsrate",
+      "repoWrite": "Repository-Schreibvorgang · physisch",
+      "guestRead": "Gast-Leserate"
+    },
+    "stat": {
+      "type": "Typ",
+      "duration": "Dauer",
+      "read": "Gelesen",
+      "transferred": "Übertragen",
+      "guestRead": "Gast-Leserate",
+      "throughput": "Durchsatz"
+    },
+    "table": {
+      "result": "Ergebnis",
+      "read": "Gelesen",
+      "sent": "Gesendet",
+      "duration": "Dauer",
+      "pending": "Ausstehend"
+    },
+    "log": "Protokoll",
+    "footer": {
+      "restore": "Wiederherstellungsvorgang",
+      "jobLabel": "{{kind}} Job",
+      "deleted": "Job gelöscht — Verlauf erhalten",
+      "noJob": "{{kind}} — Lauf ohne Job",
+      "openRestore": "Wiederherstellung öffnen",
+      "openJob": "Job öffnen"
+    }
+  },
+  "older": {
+    "showing": "Die {{loaded}} neuesten von {{total}} Läufen werden angezeigt",
+    "load": "Ältere Läufe laden",
+    "loading": "Wird geladen…"
+  }
+}

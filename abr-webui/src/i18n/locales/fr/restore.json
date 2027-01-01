@@ -1,0 +1,783 @@
+{
+  "page": {
+    "title": "Restauration",
+    "description": "Récupérez une machine entière à partir d'un point de restauration."
+  },
+  "actions": {
+    "continue": "Continuer",
+    "startOver": "Recommencer",
+    "startAnother": "Démarrer une autre restauration"
+  },
+  "steps": {
+    "source": {
+      "label": "Sélectionner l’objet à récupérer"
+    },
+    "point": {
+      "label": "Sélectionner le point de restauration"
+    },
+    "recover": {
+      "label": "Récupérer"
+    }
+  },
+  "stepper": {
+    "aria": "Progression de la restauration"
+  },
+  "tabs": {
+    "aria": "Quoi restaurer",
+    "vm": "Machines virtuelles",
+    "physicalHost": "Serveurs physiques",
+    "disk": "Disques"
+  },
+  "noun": {
+    "vm": "VM",
+    "server": "serveur",
+    "disk": "disque"
+  },
+  "cta": {
+    "downloadSelected": "Télécharger {{count}} sélectionné(s)",
+    "recoverSelected": "Récupérer {{count}} sélectionné(s)",
+    "bootFromBackup": "Démarrer depuis la sauvegarde",
+    "recoverServer": "Récupérer le serveur",
+    "exportDisk": "Exporter le disque",
+    "restoreDisk": "Restaurer le disque",
+    "startRestore": "Démarrer la restauration"
+  },
+  "toast": {
+    "downloading_one": "Téléchargement de {{count}} fichier",
+    "downloading_other": "Téléchargement de {{count}} fichiers",
+    "downloadingDesc": "Récupéré depuis {{name}} · {{id}}.",
+    "instantStarted": {
+      "title": "Restauration instantanée démarrée",
+      "desc": "Démarrage de {{name}} directement depuis la sauvegarde…"
+    },
+    "unreachable": {
+      "title": "Impossible de joindre l'appliance"
+    },
+    "instantUnreachableDesc": "La restauration instantanée n'a pas été démarrée. Vérifiez le backend et réessayez.",
+    "restoreUnreachableDesc": "La restauration n'a pas été démarrée. Vérifiez le backend et réessayez.",
+    "refused": {
+      "title": "L'appliance a refusé la restauration",
+      "desc": "Le point de restauration a peut-être été purgé — choisissez un autre point et réessayez."
+    },
+    "started": {
+      "title": "Restauration démarrée",
+      "desc": "Récupération de {{name}}. Suivez son exécution en direct dans Activité.",
+      "descFiles_one": "Récupération de {{count}} fichier depuis {{name}}. Suivez son exécution en direct dans Activité.",
+      "descFiles_other": "Récupération de {{count}} fichiers depuis {{name}}. Suivez son exécution en direct dans Activité."
+    },
+    "insufficientSpace": {
+      "title": "Espace insuffisant sur le datastore",
+      "desc": "Le datastore cible n'a pas assez d'espace libre pour cette restauration."
+    },
+    "originalVmGone": {
+      "title": "La VM d'origine a disparu",
+      "desc": "Elle a été supprimée après le chargement de cet assistant — il ne reste donc rien à restaurer sur place. Recommencez pour la restaurer en tant que nouvelle VM."
+    }
+  },
+  "confirm": {
+    "host": {
+      "title": "Récupérer {{name}} à partir du bare metal ?",
+      "confirmLabel": "Récupérer {{name}}"
+    },
+    "disk": {
+      "title": "Écraser {{name}} ?",
+      "confirmLabel": "Écraser {{name}}"
+    }
+  },
+  "points_one": "{{count}} point",
+  "points_other": "{{count}} points",
+  "lastBackup": "Dernière sauvegarde {{time}}",
+  "filesSelected_one": "{{count}} fichier sélectionné",
+  "filesSelected_other": "{{count}} fichiers sélectionnés",
+  "chooseVm": {
+    "title": "Sélectionnez la VM que vous souhaitez récupérer",
+    "subtitle": "Sélectionnez n’importe quelle machine protégée. La liste des points de restauration s’affichera ensuite.",
+    "searchPlaceholder": "Rechercher par nom ou OS…",
+    "searchAria": "Rechercher des VM protégées",
+    "noMatch": {
+      "title": "Aucune machine ne correspond à cette recherche",
+      "desc": "Essayez un autre nom, OS, adresse IP ou étiquette."
+    },
+    "empty": {
+      "desc": "Exécutez d'abord un job de sauvegarde — les VM protégées avec des points de restauration apparaîtront ici, prêtes à être récupérées."
+    },
+    "unknownEnv": "Environnement inconnu",
+    "sourceRemoved": "Source supprimée",
+    "sourceRemovedTip": "Cette VM n’est plus dans l’inventaire. Ses points de restauration se restaurent vers un nouvel emplacement.",
+    "removedFrom": "Sauvegardée depuis {{env}}"
+  },
+  "chooseHost": {
+    "title": "Sélectionnez le serveur que vous souhaitez récupérer",
+    "subtitle": "Sélectionnez n’importe quel serveur physique protégé. La liste des points de restauration s’affichera ensuite.",
+    "searchPlaceholder": "Rechercher par nom ou OS…",
+    "searchAria": "Rechercher des serveurs physiques protégés",
+    "noMatch": {
+      "title": "Aucun serveur ne correspond à cette recherche",
+      "desc": "Essayez un autre nom, OS, adresse IP ou étiquette."
+    },
+    "empty": {
+      "desc": "Exécutez d'abord un job de sauvegarde de serveur ou de fichiers — les serveurs protégés avec des points de restauration apparaîtront ici, prêts à être récupérés."
+    },
+    "agentLabel": "agent {{status}}"
+  },
+  "chooseDisk": {
+    "title": "Sélectionnez le disque que vous souhaitez récupérer",
+    "subtitle": "Sélectionnez n’importe quel disque protégé — virtuel ou physique. La liste des points de restauration s’affichera ensuite.",
+    "searchPlaceholder": "Rechercher par disque, périphérique, VM ou serveur…",
+    "searchAria": "Rechercher des disques protégés",
+    "noMatch": {
+      "title": "Aucun disque ne correspond à cette recherche",
+      "desc": "Essayez un autre nom de disque, de périphérique, de VM ou de serveur."
+    },
+    "empty": {
+      "desc": "Exécutez d'abord un job de sauvegarde de disque — les disques protégés avec des points de restauration apparaîtront ici, prêts à être récupérés."
+    },
+    "ownerKind": {
+      "physicalServer": "serveur physique",
+      "vm": "VM"
+    },
+    "used": "{{size}} utilisé"
+  },
+  "emptyPointsTitle": "Aucun point de restauration pour l'instant",
+  "point": {
+    "title": "Choisissez un point dans le temps à partir duquel récupérer",
+    "countFor_one": "{{count}} point de restauration pour <1>{{name}}</1>.",
+    "countFor_other": "{{count}} points de restauration pour <1>{{name}}</1>.",
+    "allUnreachable": "Aucun ne peut être sélectionné tant que son référentiel est hors ligne.",
+    "mostRecentSelected": "Le plus récent est sélectionné pour vous.",
+    "unreachableCallout_one": "<1>{{count}} point de restauration</1> est inaccessible — son référentiel est hors ligne. Les sauvegardes existent toujours, mais ne peuvent pas être restaurées tant que le référentiel n'est pas de nouveau en ligne.",
+    "unreachableCallout_other": "<1>{{count}} points de restauration</1> sont inaccessibles — leur référentiel est hors ligne. Les sauvegardes existent toujours, mais ne peuvent pas être restaurées tant que le référentiel n'est pas de nouveau en ligne.",
+    "blockedCallout_one": "<1>{{count}} point de restauration</1> a échoué à un contrôle d'intégrité des fichiers ou n'est pas entièrement écrit, il est donc visible ici mais ne peut pas être restauré.",
+    "blockedCallout_other": "<1>{{count}} points de restauration</1> ont échoué à un contrôle d'intégrité des fichiers ou ne sont pas entièrement écrits, ils sont donc visibles ici mais ne peuvent pas être restaurés.",
+    "empty": {
+      "title": "Ce {{noun}} n'a pas encore de points de restauration",
+      "desc": "Une fois qu'un job de sauvegarde protège cette machine, les points de récupération s'aligneront ici sur une chronologie."
+    },
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "full": "Complète",
+    "incremental": "Incrémentielle",
+    "badge": {
+      "bareMetal": "Image bare-metal",
+      "files": "Fichiers",
+      "unavailable": "Indisponible"
+    },
+    "selected": "Sélectionné",
+    "encrypted": "Chiffré",
+    "encryptedTip": "Les données de cette sauvegarde sont chiffrées au repos",
+    "compression": "Niveau de compression {{level}}",
+    "fromLogical": "à partir de {{size}}",
+    "storedTitle": "{{logical}} de données stockées sous {{stored}}",
+    "offlineTip": "Le référentiel de ce point de restauration est hors ligne — il ne peut pas être lu tant que le référentiel n'est pas de nouveau en ligne.",
+    "block": {
+      "corrupt": "Ce point de restauration a échoué à son contrôle d'intégrité des fichiers de sauvegarde et est bloqué pour la restauration.",
+      "checking": "Un contrôle d'intégrité lit actuellement ce point de restauration.",
+      "failed": "Les fichiers de sauvegarde n'ont pas pu être écrits complètement.",
+      "pending": "Les fichiers de sauvegarde sont encore en cours d'écriture."
+    },
+    "health": {
+      "verified": "Vérifié",
+      "checking": "Vérification en cours",
+      "metadataUnverified": "Métadonnées non vérifiées",
+      "metadataUnverifiedTitle": "Ce manifeste plus ancien n'a pas de somme de contrôle d'intégrité ; ses métadonnées n'ont pas pu être vérifiées.",
+      "corrupt": "Corrompu — bloqué",
+      "unavailable": "Contrôle indisponible",
+      "notVerified": "Non vérifié"
+    }
+  },
+  "howToRecover": "Comment souhaitez-vous récupérer ?",
+  "whereLand": "Choisir l’emplacement",
+  "review": {
+    "title": "Vérifier et confirmer"
+  },
+  "summary": {
+    "machine": "Machine",
+    "server": "Serveur",
+    "disk": "Disque",
+    "restorePoint": "Point de restauration",
+    "recoveryMode": "Mode de récupération",
+    "destination": "Destination",
+    "placement": "Emplacement",
+    "placementSub": "Datastore : {{datastore}}",
+    "placementSub_hyperv": "Stockage : {{datastore}}",
+    "placementSub_proxmox": "Stockage : {{datastore}}",
+    "placementSubMapped_one": "Datastore : {{datastore}}, et {{count}} autre mappé",
+    "placementSubMapped_other": "Datastore : {{datastore}}, et {{count}} autres mappés",
+    "placementSubMapped_hyperv_one": "Stockage : {{datastore}}, et {{count}} autre mappé",
+    "placementSubMapped_hyperv_other": "Stockage : {{datastore}}, et {{count}} autres mappés",
+    "placementSubMapped_proxmox_one": "Stockage : {{datastore}}, et {{count}} autre mappé",
+    "placementSubMapped_proxmox_other": "Stockage : {{datastore}}, et {{count}} autres mappés",
+    "powerState": "État d’alimentation",
+    "macAddresses": "Adresses MAC",
+    "macKept": "Reprises de la sauvegarde",
+    "macNew": "Nouvelles",
+    "vtpm": "vTPM",
+    "vtpmNew": "Nouveau et vide",
+    "vtpmSub": "La sauvegarde ne contient pas le contenu du vTPM : BitLocker dans l’invité demandera sa clé de récupération."
+  },
+  "restorePointSub": "{{type}} · {{size}}",
+  "mode": {
+    "subtitle": "Choisissez de restaurer la machine entière ou seulement quelques fichiers. Vous confirmerez avant toute exécution.",
+    "entireVm": {
+      "title": "VM entière",
+      "desc": "Récupérez la machine complète — chaque disque, exactement tel qu'il était à ce moment."
+    },
+    "fileLevel": {
+      "title": "Récupération au niveau des fichiers",
+      "desc": "Parcourez le snapshot et récupérez uniquement les fichiers ou dossiers dont vous avez besoin."
+    },
+    "instant": {
+      "title": "Démarrage instantané",
+      "desc": "Allumez la VM directement depuis la sauvegarde en quelques secondes — rien n'est copié. Les blocs sont diffusés à la demande ; idéal pour une vérification rapide ou un basculement DR."
+    },
+    "original": {
+      "title": "Emplacement d'origine",
+      "desc": "Restaure la VM sous son nom, son hôte et son datastore d’origine. Si la VM existe encore, elle est écrasée sur place une fois la restauration entièrement écrite.",
+      "desc_hyperv": "Restaure les disques de la VM dans la VM elle-même, sur son hôte actuel. Elle conserve son identité, ses cartes réseau et son rôle de cluster ; ses disques, ses processeurs et sa mémoire reviennent à l’état de la sauvegarde, et ses cartes réseau aux commutateurs virtuels et VLAN que la sauvegarde a enregistrés.",
+      "desc_proxmox": "Restaure par-dessus la VM elle-même, sur son nœud. Elle garde son VMID, ses adresses MAC et son UUID SMBIOS ; chaque disque revient sur le stockage où la VM le garde maintenant, et sa configuration revient à celle que la sauvegarde a enregistrée.",
+      "sourceRemoved": "Indisponible : la VM n’est plus dans l’inventaire, il n’y a donc rien sur quoi restaurer. Restaurez-la vers un nouvel emplacement.",
+      "overSsh": "Indisponible : sur un hôte de type VMware Standalone - SSH, une VM existante ne peut pas être remplacée. Restaurez-la vers un nouvel emplacement comme nouvelle VM."
+    },
+    "newLocation": {
+      "title": "Nouvel emplacement",
+      "desc": "Restaure la VM en tant que copie sur un autre hôte. Utilisez cette option pour des tests, des vérifications côte à côte ou une migration.",
+      "desc_proxmox": "Restaure la VM en tant que nouvelle VM sur un nœud du cluster, avec le prochain VMID libre du cluster, de nouvelles adresses MAC et un nouvel UUID SMBIOS. Utilisez cette option pour des tests, des vérifications côte à côte ou une migration."
+    },
+    "instantCallout": "L'invité démarre sur son propre hôte directement depuis le référentiel via iSCSI — les blocs se chargent à mesure qu'il les lit, il fonctionne donc en quelques secondes sans copie complète. Les écritures atterrissent dans une surcouche temporaire, de sorte que la sauvegarde reste immuable. Ignorez-la lorsque vous avez terminé pour libérer le disque.",
+    "targetEnv": "Environnement cible",
+    "targetPlaceholder": "Choisissez où restaurer…",
+    "targetEnvFirst": "Choisissez d’abord l’environnement : l’hôte, les datastores et les réseaux ci-dessous sont les siens.",
+    "noTargetEnvForRemoved": "Aucun environnement connecté ne peut accueillir cette VM. Ajoutez un environnement de la plateforme depuis laquelle elle a été sauvegardée, puis revenez ici.",
+    "crossPlatform": "Restauration multiplateforme",
+    "sub": {
+      "instant": "S'exécute depuis la sauvegarde via iSCSI — aucune copie",
+      "original": "Même nom, hôte et datastore que l'original",
+      "original_hyperv": "Même VM et même hôte ; ses disques sont remplacés",
+      "original_proxmox": "Même VM, même VMID et même nœud ; ses disques sont remplacés",
+      "newLocation": "En tant que copie vers un nouvel emplacement"
+    },
+    "dest": {
+      "fileLevel": "Chemins d'origine de l'invité",
+      "instant": "{{name}} (instantané)",
+      "selectTarget": "Sélectionnez une cible…",
+      "pickTarget": "Choisissez un environnement cible ci-dessus",
+      "converted": "Converti {{from}} → {{to}}",
+      "bootsOn": "Démarre sur l'hôte de {{name}}",
+      "blocked": "Cette appliance ne peut pas restaurer vers un autre hyperviseur."
+    },
+    "originalOverwriteWarning": "Cette opération écrasera la VM existante sur son hôte et son datastore actuels une fois tous les disques restaurés. Cette action est irréversible.",
+    "originalOverwriteWarning_hyperv": "Cette opération éteint la VM, ramène ses processeurs et sa mémoire à ce que la sauvegarde a enregistré et remplace ses disques par ceux restaurés, en supprimant les fichiers de disque actuels une fois que la VM pointe vers les nouveaux. Ses cartes réseau sont reconnectées aux commutateurs virtuels et VLAN que la sauvegarde a enregistrés. Une VM avec des points de contrôle est refusée, tout comme un hôte qui n’a plus un commutateur enregistré par la sauvegarde : supprimez d’abord les points de contrôle ou recréez le commutateur, ou restaurez vers un nouvel emplacement. Cette action est irréversible.",
+    "originalOverwriteWarning_proxmox": "Cette opération éteint la VM et restaure par-dessus. PVE supprime les disques de la VM avant d’écrire ceux restaurés : une restauration qui échoue laisse donc la VM sans ses disques jusqu’à ce qu’elle soit restaurée à nouveau depuis ce point. Une VM protégée ou verrouillée est refusée, tout comme une VM qui ne porte plus le nom qu’elle avait lors de la sauvegarde ; un disque physique transmis directement à la VM est laissé tel quel. Cette action est irréversible.",
+    "originalOverwriteConfirmLabel": "Tapez <1>{{name}}</1> pour confirmer l'écrasement",
+    "restoredVmName": "Nom de la VM restaurée",
+    "restoredVmNameHint": "Laissez vide pour utiliser <1>{{name}}</1>.",
+    "restoredVmNameError": {
+      "whitespace": "Ne peut pas commencer ni se terminer par une espace.",
+      "tooLong": "Doit comporter 80 caractères maximum.",
+      "forbiddenChars": "Ne peut pas contenir / \\ : * ? \" < > ni |.",
+      "nonAscii": "Utilisez uniquement des lettres latines, des chiffres et des symboles clavier standards — pas de cyrillique ni d’autres caractères non latins.",
+      "pveName": "Proxmox VE accepte les lettres, les chiffres et les traits d’union, en parties séparées par des points, jusqu’à 63 caractères.",
+      "duplicate": "Une VM portant ce nom existe déjà dans l’environnement cible. Choisissez un autre nom."
+    },
+    "targetHost": "Hôte cible",
+    "targetHost_proxmox": "Nœud cible",
+    "targetHostAuto": "Automatique",
+    "targetHostAutoWithValue": "{{name}} (automatique)",
+    "datastoreAuto": "Automatique — utiliser celui par défaut de l’hôte",
+    "datastoreAutoWithValue": "{{name}} (automatique)",
+    "datastoreFree": "{{free}} libres",
+    "datastoreMap": "Mappage des datastores",
+    "datastoreMap_hyperv": "Mappage du stockage",
+    "datastoreMap_proxmox": "Mappage du stockage",
+    "datastoreMapTarget": "Datastore cible",
+    "datastoreMapTarget_hyperv": "Emplacement de stockage cible",
+    "datastoreMapTarget_proxmox": "Stockage cible",
+    "datastoreMapTargetPlaceholder": "Choisir un datastore…",
+    "datastoreMapTargetPlaceholder_hyperv": "Choisissez un emplacement de stockage…",
+    "datastoreMapTargetPlaceholder_proxmox": "Choisissez un stockage…",
+    "datastoreMapUnknownSource": "Datastore non enregistré",
+    "datastoreMapUnknownSource_hyperv": "Emplacement de stockage non enregistré",
+    "datastoreMapUnknownSource_proxmox": "Stockage non enregistré",
+    "datastoreMapNone": "Ce point de restauration n’enregistre aucun disque à placer.",
+    "datastoreMapDisks_one": "{{count}} disque",
+    "datastoreMapDisks_other": "{{count}} disques",
+    "datastoreMapNeeds": "nécessite {{size}}",
+    "datastoreMapNeedsUnknown": "taille non enregistrée",
+    "datastoreMapFreeUnknown": "espace libre inconnu",
+    "datastoreMapCombined": "{{count}} datastores source arrivent sur {{datastore}} : {{required}} au total, {{free}} libres.",
+    "datastoreMapCombined_hyperv": "{{count}} emplacements source aboutissent sur {{datastore}} : {{required}} au total, {{free}} libres.",
+    "datastoreMapCombined_proxmox": "{{count}} stockages source aboutissent sur {{datastore}} : {{required}} au total, {{free}} libres.",
+    "datastoreMapHostNone": "L’hôte sélectionné ne monte aucun datastore. Choisissez un autre hôte ou relancez l’analyse de l’inventaire.",
+    "datastoreMapHostNone_hyperv": "L’hôte sélectionné ne signale aucun emplacement de stockage. Choisissez un autre hôte, ou relancez l’analyse de l’inventaire.",
+    "datastoreMapHostNone_proxmox": "Le nœud sélectionné n’a aucun stockage pour les disques de VM. Choisissez un autre nœud, ou relancez l’analyse de l’inventaire.",
+    "datastoreMapHint": "Chaque datastore où résident les disques de la VM est restauré vers la cible que vous choisissez pour lui. La liste ne montre que les datastores montés par l’hôte sélectionné ; un datastore de même nom est choisi automatiquement. Un disque thin est mesuré d’après ce que contient la sauvegarde, un disque thick d’après sa taille provisionnée.",
+    "datastoreMapHint_hyperv": "Chaque lecteur, volume partagé de cluster ou partage SMB contenant des disques de la VM est restauré à l’emplacement que vous choisissez pour lui, dans un dossier au nom de la VM. La liste n’affiche que le stockage signalé par l’hôte sélectionné ; un emplacement du même nom est choisi automatiquement. Un disque dynamique compte pour ce que contient la sauvegarde, un disque fixe pour sa taille. L’hôte revérifie l’espace avant toute écriture.",
+    "datastoreMapHint_proxmox": "Chaque stockage depuis lequel les disques de la VM ont été sauvegardés est restauré vers le stockage que vous choisissez pour lui ; un stockage du même nom est choisi automatiquement. La liste ne montre que les stockages qui accueillent des disques de VM sur le nœud sélectionné. PVE y écrit chaque disque sur un nouveau volume, quel que soit le type de stockage, et la restauration vérifie chaque stockage sur le nœud avant d’écrire quoi que ce soit.",
+    "datastoreMapUnmapped": "Choisissez un datastore cible pour {{name}}.",
+    "datastoreMapUnmapped_hyperv": "Choisissez un emplacement de stockage cible pour {{name}}.",
+    "datastoreMapUnmapped_proxmox": "Choisissez un stockage cible pour {{name}}.",
+    "datastoreMapInsufficient": "{{datastore}} n’a pas assez d’espace libre pour les disques qui y arrivent : {{required}} requis, {{free}} libres — il manque {{short}}.",
+    "networkMap": "Mappage réseau",
+    "networkMap_hyperv": "Mappage des commutateurs virtuels",
+    "networkMap_proxmox": "Mappage des ponts",
+    "networkMapSource": "Réseau source",
+    "networkMapSource_hyperv": "Commutateur source",
+    "networkMapSource_proxmox": "Pont source",
+    "networkMapMac": "MAC {{mac}}",
+    "networkMapTarget": "Réseau cible",
+    "networkMapTarget_hyperv": "Commutateur virtuel cible",
+    "networkMapTarget_proxmox": "Pont cible",
+    "networkMapTargetPlaceholder": "Choisir un réseau…",
+    "networkMapTargetPlaceholder_hyperv": "Choisissez un commutateur virtuel…",
+    "networkMapTargetPlaceholder_proxmox": "Choisissez un pont…",
+    "networkMapNone": "Cette VM n'a aucune carte réseau à mapper.",
+    "networkMapHostNone": "Aucun commutateur virtuel n'a été découvert sur l'hôte sélectionné. Choisissez un autre hôte ou relancez l'analyse de l'inventaire.",
+    "networkMapHostNone_proxmox": "Aucun pont n’a été découvert sur le nœud sélectionné. Choisissez un autre nœud, ou relancez l’analyse de l’inventaire.",
+    "networkMapEnvNone": "Aucun commutateur virtuel n'a été découvert dans cet environnement. Relancez l'analyse de l'inventaire et réessayez.",
+    "networkMapEnvNone_proxmox": "Aucun pont n’a été découvert dans ce cluster. Relancez l’analyse de l’inventaire et réessayez.",
+    "networkMapHint": "Les réseaux source proviennent des cartes réseau de la VM elle-même ; la liste cible n'affiche que les commutateurs virtuels de l'hôte sélectionné, et celui du même nom est sélectionné automatiquement — choisissez-en un autre dans la liste si besoin.",
+    "networkMapHint_hyperv": "Chaque carte réseau est connectée au commutateur virtuel que vous choisissez pour elle sur l’hôte cible ; un commutateur du même nom est sélectionné automatiquement. La présence de chaque commutateur sur l’hôte est vérifiée avant toute écriture.",
+    "networkMapHint_proxmox": "Chaque carte réseau est connectée au pont que vous choisissez pour elle sur le nœud cible ; un pont du même nom est sélectionné automatiquement. Le nœud est vérifié pour chaque pont avant toute écriture.",
+    "networkMapIncomplete_one": "Choisissez un réseau cible pour {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_other": "Choisissez un réseau cible pour ces adaptateurs : {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_hyperv_one": "Choisissez un commutateur virtuel cible pour {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_hyperv_other": "Choisissez un commutateur virtuel cible pour ces adaptateurs : {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_proxmox_one": "Choisissez un pont cible pour {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "networkMapIncomplete_proxmox_other": "Choisissez un pont cible pour ces adaptateurs : {{adapters}} — l’appliance prend le mappage en une seule fois, pas adaptateur par adaptateur.",
+    "powerOn": "Allumer après la restauration",
+    "powerOnHint": "Démarre la VM dès que la restauration est terminée.",
+    "powerOnYes": "S’allume après la restauration",
+    "powerOnNo": "Reste éteinte",
+    "keepMac": "Conserver les adresses MAC",
+    "keepMacHint": "Les cartes réseau de la VM restaurée reprennent les adresses MAC qu’elles avaient lors de la sauvegarde. À activer seulement si la VM d’origine n’existe plus ou n’est pas sur ce réseau : deux VM ayant la même adresse MAC sur un réseau coupent mutuellement leurs connexions.",
+    "keepMacChecking": "Vérification de la possibilité de les conserver pour ce point de restauration…",
+    "keepMacUnavailable": "Ce point de restauration ne peut pas conserver ses adresses MAC.",
+    "keepMacRunning": "{{vm}} est toujours en marche. Si elle est sur le même réseau, les deux VM couperont mutuellement leurs connexions.",
+    "macFromInventory": "Adresse actuelle de la VM, non enregistrée dans la sauvegarde",
+    "macFromPoint": "Enregistrée dans la sauvegarde"
+  },
+  "bareMetal": {
+    "subtitle": "Il s'agit d'une image complète du serveur — elle revient d'un seul bloc. Vous confirmerez avant toute exécution.",
+    "mode": {
+      "title": "Récupération bare-metal",
+      "desc": "Démarre le média de récupération sur le serveur, puis restaure chaque volume et l'état du système exactement tels qu'ils étaient à ce moment."
+    },
+    "lockedDest": "Une image bare-metal retourne vers <1>{{name}}</1> — le serveur d'origine, ses disques d'origine. La restauration vers un matériel différent n'est pas prise en charge, la destination est donc verrouillée.",
+    "summarySub": "Chaque volume + état du système",
+    "dest": {
+      "value": "Serveur d'origine",
+      "sub": "De retour sur les propres disques de {{name}}"
+    },
+    "overwriteWarning": "Ceci restaure sur place et <1>écrase tout sur</1> <2>{{name}}</2> — chaque volume et l'état du système sont remplacés par ce point de restauration. Vous confirmerez avant toute exécution."
+  },
+  "files": {
+    "title": "Choisissez les fichiers à récupérer",
+    "subtitle": "Parcourez les dossiers sauvegardés de <1>{{name}}</1> et cochez ce dont vous avez besoin. Ils sont téléchargés directement depuis la sauvegarde — rien ne change sur le serveur.",
+    "dest": {
+      "value": "Téléchargé vers vous",
+      "sub": "Le serveur reste intact"
+    }
+  },
+  "disk": {
+    "title": "Comment souhaitez-vous récupérer ce disque ?",
+    "subtitle": "Remettez le disque là où il était, ou exportez-le en tant que fichier à attacher ailleurs. Vous confirmerez avant toute exécution.",
+    "original": {
+      "title": "Restaurer sur place",
+      "desc": "Réécrit le disque sur son périphérique d'origine sur {{name}}. Rapide, mais le contenu actuel du disque est écrasé."
+    },
+    "export": {
+      "title": "Exporter en tant que fichier",
+      "desc": "Matérialisez le disque en un fichier de disque virtuel que vous pouvez attacher à n'importe quelle machine — sûr pour l'inspection ou la récupération côte à côte."
+    },
+    "exportCallout": "Le disque est reconstruit en un fichier <1>{{format}}</1> sur l'appliance — rien n'est touché sur {{owner}}. Téléchargez-le lorsqu'il est prêt.",
+    "rawImage": "image disque brute",
+    "sub": {
+      "exportOnAppliance": "{{format}} sur l'appliance",
+      "overwrites": "Écrase le périphérique d'origine"
+    },
+    "dest": {
+      "downloadable": "Fichier téléchargeable",
+      "on": "Sur {{name}}"
+    },
+    "overwriteWarning": "Ceci écrase <1>{{name}}</1> ({{device}}) sur <2>{{owner}}</2> — les autres disques du {{noun}} ne sont pas touchés, mais le contenu actuel de celui-ci est remplacé. Vous confirmerez avant toute exécution."
+  },
+  "fileBrowser": {
+    "searchPlaceholder": "Rechercher dans ce snapshot…",
+    "searchAria": "Rechercher des fichiers dans le point de restauration",
+    "folderPathAria": "Chemin du dossier",
+    "selectAllAria": "Sélectionner tous les fichiers visibles",
+    "resultsFor": "Résultats pour « {{query}} »",
+    "name": "Nom",
+    "modified": "Modifié",
+    "size": "Taille",
+    "loading": "Ouverture de la sauvegarde…",
+    "error": {
+      "title": "Impossible de lire ce dossier",
+      "desc": "La sauvegarde est peut-être encore en cours de montage — réessayez."
+    },
+    "noMatch": {
+      "title": "Rien ne correspond à cette recherche",
+      "desc": "Essayez un autre nom de fichier ou de dossier."
+    },
+    "empty": {
+      "title": "Ce dossier est vide"
+    },
+    "selectFile": "Sélectionner {{name}}",
+    "downloadFile": "Télécharger {{name}}"
+  },
+  "conversion": {
+    "title": "Conversion multiplateforme",
+    "subtitle": "{{name}} exécute un hyperviseur différent de cette VM. SYS-PROTECT convertit le disque et adapte l'invité pour qu'il y démarre.",
+    "noFormatChange": "Aucun changement de format",
+    "firmware": "Firmware",
+    "bootConfidence": "Confiance de démarrage",
+    "guestAdaptation": "Adaptation de l'invité",
+    "planLabel": "Plan de conversion",
+    "noCaveats": "Aucune réserve particulière — l'invité devrait démarrer sur {{platform}} avec ses pilotes adaptés automatiquement.",
+    "confidence": {
+      "high": "Confiance élevée",
+      "medium": "Confiance moyenne",
+      "low": "Confiance faible"
+    },
+    "blocked": {
+      "title": "Cette cible ne peut pas recevoir la copie",
+      "body": "Déplacer cette VM de {{from}} vers {{to}} suppose de convertir ses disques et d’adapter l’invité, ce que cette appliance ne sait pas faire. Choisissez une cible sous {{from}}.",
+      "notBuilt": "Pas encore implémenté",
+      "unaffected": "La sauvegarde elle-même reste intacte. Elle demeure restaurable à l’emplacement d’origine et vers toute cible exécutant le même hyperviseur que l’originale."
+    }
+  },
+  "instant": {
+    "title": "Restauration instantanée",
+    "namedInstant": "{{name}} (instantané)",
+    "fallbackName": "VM instantanée",
+    "toast": {
+      "discarded": {
+        "title": "VM instantanée ignorée",
+        "desc": "Le disque à la demande a été libéré."
+      },
+      "discardError": {
+        "title": "Impossible d'ignorer la VM instantanée",
+        "desc": "L'appliance a refusé la requête."
+      }
+    },
+    "subtitle": {
+      "failed": "La restauration instantanée n'a pas pu démarrer.",
+      "discarded": "« {{name}} » a été ignorée et le disque à la demande libéré.",
+      "running": "« {{name}} » s'exécute directement depuis la sauvegarde.",
+      "booting": "Publication de la sauvegarde et mise sous tension de « {{name}} »…"
+    },
+    "runningCallout": "Les blocs se chargent à la demande à mesure que l'invité les lit ; les écritures atterrissent dans une surcouche temporaire, de sorte que la sauvegarde reste immuable. Ignorez la VM lorsque vous avez terminé pour libérer le disque.",
+    "discardBtn": "Ignorer la VM instantanée",
+    "status": {
+      "discarded": "Ignorée",
+      "booting": "Démarrage"
+    }
+  },
+  "refusal": {
+    "pointUnavailable": {
+      "title": "Ce point de restauration ne peut pas être lu",
+      "desc": "L’appliance possède ce point mais refuse de l’ouvrir — il peut être scellé, purgé, ou stocké sur un support hors ligne. Choisissez un autre point, ou remettez ce stockage en ligne."
+    },
+    "pointMissing": {
+      "title": "Ce point de restauration n’existe plus",
+      "desc": "Le point, sa copie dans le référentiel ou son manifeste n’est plus là. Choisissez un autre point dans la liste — il a pu être purgé depuis le chargement de cet assistant."
+    },
+    "targetUnreachable": {
+      "title": "L’environnement cible n’a pas répondu",
+      "desc": "L’appliance est enregistrée auprès de cet environnement mais ne parvient pas à le joindre pour l’instant, elle ne peut donc pas y placer la VM. Vérifiez l’hôte et les identifiants de l’environnement, puis réessayez."
+    },
+    "targetNotScanned": {
+      "title": "L’environnement cible n’a pas été analysé",
+      "desc": "Il n’a aucun hôte découvert, il n’y a donc nulle part où placer la VM. Réanalysez-le depuis l’Inventaire, puis relancez la restauration."
+    },
+    "targetMissing": {
+      "title": "Cet environnement cible n’existe plus",
+      "desc": "L’appliance ne connaît plus l’environnement proposé par cet assistant. Recommencez et choisissez une cible dans la liste actuelle."
+    },
+    "placementMissing": {
+      "title": "L’emplacement choisi n’existe plus",
+      "desc": "L’hôte, le datastore ou le réseau sélectionné dans l’assistant n’est plus là. Revenez à l’étape précédente et choisissez-les dans la liste actuelle."
+    },
+    "nameTaken": {
+      "title": "Ce nom est déjà pris",
+      "desc": "Une VM portant ce nom existe déjà dans l’environnement cible. Choisissez un autre nom et relancez la restauration."
+    },
+    "originalVmGone": {
+      "title": "La VM d'origine a disparu",
+      "desc": "Elle a été supprimée après le chargement de cet assistant — il ne reste donc rien à restaurer sur place. Recommencez pour la restaurer en tant que nouvelle VM."
+    },
+    "notEnoughSpace": {
+      "title": "Espace insuffisant sur le datastore",
+      "desc": "Le datastore cible n'a pas assez d'espace libre pour cette restauration."
+    },
+    "unsupported": {
+      "title": "Cette restauration n’est pas prise en charge",
+      "desc": "Le mode ou l’option demandé par l’assistant n’est pas implémenté sur cette appliance, rien n’a donc été démarré. Essayez un autre mode de restauration."
+    },
+    "rejected": {
+      "title": "L'appliance a refusé la restauration",
+      "desc": "Elle a donné une raison pour laquelle cette console n’a pas de formulation propre. Rien n’a été démarré."
+    },
+    "signedOut": {
+      "title": "Votre session a pris fin",
+      "desc": "L’appliance n’accepte plus cette session : la restauration n’a jamais été tentée. Reconnectez-vous, puis réessayez."
+    },
+    "versionMismatch": {
+      "title": "Les versions de la console et de l’appliance diffèrent",
+      "desc": "Elles parlent des versions d’API différentes, la restauration n’a donc pas été envoyée. Mettez à jour la console ou l’appliance pour les aligner sur la même version."
+    },
+    "unreachable": {
+      "title": "Impossible de joindre l'appliance",
+      "desc": "La restauration n'a pas été démarrée. Vérifiez le backend et réessayez."
+    },
+    "noSession": {
+      "title": "La restauration n’a pas démarré",
+      "desc": "L’appliance a accepté la demande mais n’a nommé aucune session de restauration : rien n’est en cours. Vérifiez Activité, puis réessayez."
+    },
+    "encryptionKeyUnavailable": {
+      "title": "SYS-PROTECT n’a aucune clé pour cette sauvegarde",
+      "desc": "Le point de restauration est chiffré et aucune clé n’a pu être résolue — la tâche qui la détenait a été supprimée, ou sa clé a été remplacée. Saisissez la clé avec laquelle cette sauvegarde a été écrite, puis relancez la restauration."
+    }
+  },
+  "encryptionKey": {
+    "title": "Clé de chiffrement",
+    "desc": "Ce point de restauration est chiffré. SYS-PROTECT le déchiffrera avec la clé qu’il détient pour cette sauvegarde.",
+    "requiredDesc": "SYS-PROTECT n’a aucune clé pour ce point de restauration — la tâche qui la détenait a disparu, ou sa clé a été remplacée. Saisissez la clé avec laquelle cette sauvegarde a été écrite.",
+    "useAnother": "Utiliser une autre clé",
+    "label": "Clé",
+    "placeholder": "La clé avec laquelle cette sauvegarde a été écrite",
+    "hint": "Laissez vide pour utiliser la clé que SYS-PROTECT détient déjà. Une clé saisie ici ne sert qu’à cette restauration : elle n’est pas conservée.",
+    "show": "Afficher la clé",
+    "hide": "Masquer la clé"
+  },
+  "flr": {
+    "title": "Récupération au niveau des fichiers",
+    "titleVm": "Fichiers de {{vm}}",
+    "pointOf": "Point de restauration du {{when}}",
+    "loading": "Chargement de la session…",
+    "closeSession": "Fermer la session",
+    "idle_one": "Se ferme après {{count}} minute sans requête",
+    "idle_other": "Se ferme après {{count}} minutes sans requête",
+    "latest": "Se ferme au plus tard à {{when}}",
+    "noKvm": "Le serveur exécute cette session en émulation, sans KVM : elle est plus lente que d’habitude.",
+    "mode": {
+      "title": "Mode de restauration",
+      "explain": "Ouvre les systèmes de fichiers du point de restauration en lecture seule sur le serveur, pour les parcourir et télécharger des fichiers et des dossiers sans restaurer la VM. Prêt en quelques secondes depuis un dépôt local ou SMB, plus long depuis S3."
+    },
+    "open": {
+      "button": "Ouvrir le point de restauration",
+      "failed": "Le point de restauration n’a pas pu être ouvert"
+    },
+    "state": {
+      "starting": "Ouverture",
+      "ready": "Ouverte",
+      "closing": "Fermeture",
+      "ended": "Fermée",
+      "failed": "Échec"
+    },
+    "stage": {
+      "disks": "Lecture des disques",
+      "launch": "Démarrage",
+      "inspect": "Recherche des systèmes de fichiers",
+      "mount": "Montage des volumes"
+    },
+    "opening": {
+      "title": "Ouverture du point de restauration",
+      "hint": "Quelques secondes depuis un dépôt local ou SMB, jusqu’à quelques minutes depuis S3 ou sur un serveur sans KVM."
+    },
+    "ended": {
+      "title": "La session est fermée",
+      "desc": "La session n’est plus ouverte.",
+      "reopen": "Rouvrir le point de restauration"
+    },
+    "failed": {
+      "title": "Le point de restauration n’a pas pu être ouvert",
+      "retry": "Réessayer",
+      "log": "Journal de la session"
+    },
+    "notFound": {
+      "title": "Session introuvable",
+      "desc": "La session n’existe pas ou appartient à un autre utilisateur.",
+      "back": "Retour à la restauration"
+    },
+    "volumes": {
+      "drives": "Lecteurs",
+      "mounts": "Points de montage",
+      "other": "Autres volumes"
+    },
+    "volumeState": {
+      "mounted": "Lisible",
+      "locked": "Chiffré",
+      "unsupported": "Non pris en charge",
+      "incomplete": "Incomplet",
+      "unreadable": "Illisible"
+    },
+    "up": "Dossier parent",
+    "pathBar": "Chemin",
+    "col": {
+      "name": "Nom",
+      "size": "Taille",
+      "modified": "Modifié",
+      "owner": "Propriétaire",
+      "mode": "Droits",
+      "path": "Chemin"
+    },
+    "type": {
+      "file": "Fichier",
+      "folder": "Dossier",
+      "link": "Lien",
+      "block": "Périphérique bloc",
+      "char": "Périphérique caractère",
+      "fifo": "Tube",
+      "socket": "Socket",
+      "unknown": "Inconnu"
+    },
+    "select": "Sélectionner {{name}}",
+    "selectShown": "Sélectionner les entrées affichées",
+    "sortWhole": "Chargez tout le dossier pour trier ainsi",
+    "linkNotFollowed": "Un lien : il est affiché avec sa cible et n’est pas suivi",
+    "unreadableName": "Ce nom n’est pas un UTF-8 valide. Il ne peut pas être sélectionné seul ; le téléchargement de son dossier l’inclut.",
+    "loadingFolder": "Chargement du dossier…",
+    "emptyFolder": "Ce dossier est vide.",
+    "shown": "{{shown}} sur {{total}} entrées",
+    "loadMore": "Charger {{count}} de plus",
+    "search": {
+      "label": "Rechercher sous ce dossier",
+      "placeholder": "Rechercher sous {{folder}} par nom ou motif, p. ex. *.conf",
+      "caseSensitive": "Respecter la casse",
+      "run": "Rechercher",
+      "clear": "Retour au dossier",
+      "running": "Recherche en cours… La session attend la recherche, une minute au plus.",
+      "found_one": "{{count}} résultat",
+      "found_other": "{{count}} résultats",
+      "searched_one": "{{count}} dossier parcouru",
+      "searched_other": "{{count}} dossiers parcourus",
+      "truncatedResults": "La recherche s’est arrêtée à sa limite de résultats : cherchez dans un dossier plus étroit ou avec un motif plus précis pour tout voir.",
+      "truncatedTime": "La recherche s’est arrêtée à sa limite de temps : cherchez dans un dossier plus étroit ou avec un motif plus précis pour tout voir.",
+      "openFolder": "Ouvrir le dossier"
+    },
+    "details": {
+      "open": "Détails de {{name}}",
+      "loading": "Chargement…",
+      "type": "Type",
+      "size": "Taille",
+      "entries": "Entrées",
+      "modified": "Modifié",
+      "accessed": "Dernier accès",
+      "changed": "Statut modifié",
+      "owner": "Propriétaire (UID:GID)",
+      "mode": "Droits",
+      "link": "Cible du lien",
+      "links": "Liens physiques",
+      "inode": "Inode",
+      "xattrs": "Attributs étendus",
+      "acl": "ACL",
+      "aclDefault": "ACL par défaut",
+      "bytes_one": "{{count}} octet",
+      "bytes_other": "{{count}} octets"
+    },
+    "selection": {
+      "count_one": "{{count}} élément sélectionné",
+      "count_other": "{{count}} éléments sélectionnés",
+      "counting": "Calcul…",
+      "size": "{{files}} fichiers, {{folders}} dossiers, {{bytes}}",
+      "sizeAtLeast": "Au moins {{files}} fichiers, {{folders}} dossiers, {{bytes}}",
+      "clear": "Effacer"
+    },
+    "download": {
+      "button": "Télécharger",
+      "title_one": "Télécharger {{count}} élément",
+      "title_other": "Télécharger {{count}} éléments",
+      "sizeUnknown": "La taille n’est pas encore calculée.",
+      "format": "Format d’archive",
+      "tarKeeps": "tar.gz conserve les propriétaires, les droits, les dates, les attributs étendus, les ACL et les liens.",
+      "zipKeeps": "zip ne conserve que les dates et omet les liens, périphériques et tubes (le journal de la session les liste).",
+      "advanced": "Compression…",
+      "compression": "Compression zip",
+      "deflate": "Deflate",
+      "store": "Stockage, pour les fichiers qui ne se compressent pas",
+      "oneAtATime": "Le téléchargement démarre aussitôt et s’écrit directement sur le disque. Tant qu’il dure, la session ne sert rien d’autre.",
+      "start": "Télécharger",
+      "started": "Téléchargement de {{file}} démarré",
+      "failed": "Le téléchargement n’a pas pu démarrer",
+      "notAllowed": "Votre rôle permet de parcourir, pas de télécharger."
+    },
+    "busy": {
+      "download": "Téléchargement de {{file}} par {{user}} : {{bytes}} jusqu’ici",
+      "find": "Une recherche de {{user}} est en cours",
+      "size": "{{user}} calcule la taille d’une sélection",
+      "anArchive": "une archive",
+      "someone": "un autre utilisateur",
+      "wait": "La session ne sert rien d’autre tant que le téléchargement dure ; la navigation reprend ensuite.",
+      "listWaits": "Un téléchargement occupe la session : ce dossier se charge dès qu’il se termine.",
+      "oneDownload": "Un téléchargement est déjà en cours dans cette session"
+    },
+    "sessions": {
+      "button": "Sessions au niveau fichier ({{count}})",
+      "title": "Sessions au niveau fichier ouvertes",
+      "desc": "Les sessions qui gardent un point de restauration ouvert. Chacune prend environ 1 Gio de mémoire du serveur ; fermez celles dont vous n’avez plus besoin.",
+      "loading": "Chargement des sessions…",
+      "none": "Aucune session au niveau fichier n’est ouverte.",
+      "vm": "VM",
+      "point": "Point de restauration",
+      "owner": "Ouverte par",
+      "state": "État",
+      "opened": "Ouverte",
+      "closes": "Fermeture au plus tard",
+      "open": "Ouvrir",
+      "close": "Fermer",
+      "closed": "La session de {{vm}} est fermée",
+      "closeFailed": "La session n’a pas pu être fermée"
+    },
+    "toAgent": {
+      "button": "Restaurer sur la machine",
+      "title_one": "Restaurer {{count}} élément sur une machine",
+      "title_other": "Restaurer {{count}} éléments sur une machine",
+      "machine": "Machine",
+      "sameMachine": "la machine sauvegardée",
+      "offline": "L’agent de cette machine ne se signale pas : la restauration commence à son retour, et échoue après 15 minutes sans lui.",
+      "where": "Où vont les fichiers",
+      "folder": "Dans un dossier",
+      "folderHint": "Chaque fichier garde son lecteur et ses dossiers en dessous : D:\\Restore\\C\\Users\\…",
+      "original": "À leur emplacement d’origine",
+      "originalHint": "Chaque fichier retourne à sa propre place sur la machine.",
+      "folderInvalid": "Saisissez un dossier sur un lecteur de la machine, comme D:\\Restore, sans .. et pas un partage.",
+      "overwrite": "Remplacer les fichiers présents",
+      "overwriteOn": "Un fichier du même nom est remplacé par celui de la sauvegarde.",
+      "overwriteOff": "Un fichier du même nom est laissé tel quel ; la restauration le signale.",
+      "replaceWarning": "Les fichiers de la machine sont écrasés par leur état dans la sauvegarde. C’est irréversible.",
+      "start": "Restaurer",
+      "started": "Restauration sur {{name}} démarrée",
+      "startedText": "L’agent de {{name}} récupère les fichiers et les écrit ; Activité montre son avancement et ce qu’il n’a pas pu écrire.",
+      "follow": "Suivre dans Activité",
+      "failed": "La restauration n’a pas pu démarrer"
+    }
+  },
+  "source": {
+    "label": "Ce qui est restauré",
+    "vms": "Machines virtuelles",
+    "agents": "Windows Client / Server"
+  },
+  "agent": {
+    "machines": "Clients et serveurs Windows",
+    "machinesDesc": "Machines sauvegardées fichier par fichier par l’agent SYS-PROTECT.",
+    "loading": "Chargement des machines…",
+    "noMachines": "Aucune machine avec l’agent pour l’instant",
+    "noMachinesDesc": "Installez l’agent de sauvegarde sur un client ou serveur Windows, depuis Inventory, pour sauvegarder et restaurer ses fichiers.",
+    "toInventory": "Aller à Inventory",
+    "windows": "Windows",
+    "online": "en ligne",
+    "offline": "hors ligne",
+    "backupsOf": "Sauvegardes de {{name}}",
+    "backupsDesc": "Ouvrez une sauvegarde pour parcourir ses fichiers, les télécharger ou les réécrire sur une machine.",
+    "loadingBackups": "Chargement des sauvegardes…",
+    "noBackups": "Aucune sauvegarde de cette machine pour l’instant",
+    "noBackupsDesc": "Créez une sauvegarde de fichiers Windows pour elle ; chaque exécution conservée est une sauvegarde à restaurer.",
+    "createJob": "Créer une sauvegarde de fichiers",
+    "unknownTime": "Heure inconnue",
+    "newest": "la plus récente",
+    "browse": "Parcourir les fichiers",
+    "notAllowed": "Votre rôle ne permet pas de parcourir les sauvegardes.",
+    "chainBroken": "Une sauvegarde dont celle-ci dépend manque dans le dépôt : elle ne peut pas être ouverte."
+  }
+}

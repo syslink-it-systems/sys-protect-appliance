@@ -1,0 +1,90 @@
+{
+  "page": {
+    "title": "Logs",
+    "description": "The appliance's own system log, and the audit log of every command and user change."
+  },
+  "actions": {
+    "refreshLog": "Refresh the system log",
+    "downloadSupportBundle": "Download support bundle",
+    "bundling": "Building bundle…"
+  },
+  "toast": {
+    "exportedSystemFiltered_one": "Exported {{count}} filtered log line",
+    "exportedSystemFiltered_other": "Exported {{count}} filtered log lines",
+    "exportedSupportBundle": "Support bundle downloaded",
+    "exportSupportBundleFailed": "Couldn't generate the support bundle"
+  },
+  "stats": {
+    "systemErrors": "Errors · 24h",
+    "systemWarnings": "Warnings · 24h"
+  },
+  "filters": {
+    "clearSearch": "Clear search"
+  },
+  "system": {
+    "sources": "Sources",
+    "sourcesGroupLabel": "Log sources — select any number to filter",
+    "sourcesAllShown": "all {{total}} shown",
+    "sourcesSomeShown": "{{selected}} of {{total}} shown",
+    "searchLabel": "Search system log messages",
+    "searchPlaceholder": "Search messages…",
+    "downloadLog": "Download filtered (.log)",
+    "lineCount_one": "{{formatted}} line",
+    "lineCount_other": "{{formatted}} lines",
+    "filteredToSources_one": " · filtered to {{count}} source",
+    "filteredToSources_other": " · filtered to {{count}} sources",
+    "serverLogUnavailable": "Showing events derived from this console's data: the appliance's own log couldn't be read ({{reason}}).",
+    "serverLogUnreachable": "the appliance did not answer",
+    "serverLogMissing": "The appliance found no server log to read. It looked in: {{paths}}."
+  },
+  "tabs": {
+    "system": "System log",
+    "audit": "Audit log"
+  },
+  "audit": {
+    "userPlaceholder": "Filter by user name…",
+    "userLabel": "Only records of this user",
+    "areaLabel": "Filter by product area",
+    "allAreas": "All areas",
+    "resultLabel": "Filter by result",
+    "allResults": "All results",
+    "result": {
+      "allowed": "Allowed",
+      "denied": "Denied",
+      "failed": "Failed"
+    },
+    "refresh": "Refresh the audit log",
+    "loadFailed": "The audit log couldn't be read.",
+    "loading": "Reading the audit log…",
+    "empty": "No audit records match.",
+    "column": {
+      "time": "Time",
+      "user": "User · role",
+      "function": "Function",
+      "target": "Target",
+      "result": "Result",
+      "session": "Session",
+      "via": "Via"
+    },
+    "interface": {
+      "web": "Web console",
+      "cli": "CLI",
+      "api": "API",
+      "scheduler": "Scheduler"
+    },
+    "trigger": {
+      "schedule": "On its schedule",
+      "after-job": "After another job",
+      "after-source": "After its source backup",
+      "immediate": "After a new backup",
+      "copy-window": "Copy window",
+      "copy-backlog": "Backups left to copy",
+      "manual": "Started by hand"
+    },
+    "range": "{{from}}–{{to}} of {{total}}",
+    "newer": "Newer records",
+    "older": "Older records",
+    "note": "Every command from the console, the CLI, automation and the API is recorded with the role the user held at the time — allowed, denied or failed. Page loads in this console are not. Passwords, keys and tokens are masked before a record is written.",
+    "demo": "The demo has no audit log. Connect to a live appliance to read it."
+  }
+}

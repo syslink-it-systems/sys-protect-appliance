@@ -1,0 +1,787 @@
+{
+  "page": {
+    "title": "Wiederherstellen",
+    "description": "Stellen Sie eine ganze Maschine aus einem Wiederherstellungspunkt wieder her."
+  },
+  "actions": {
+    "continue": "Weiter",
+    "startOver": "Von vorn beginnen",
+    "startAnother": "Weitere Wiederherstellung starten"
+  },
+  "steps": {
+    "source": {
+      "label": "Objekt wählen"
+    },
+    "point": {
+      "label": "Wiederherstellungspunkt wählen"
+    },
+    "recover": {
+      "label": "Wiederherstellen"
+    }
+  },
+  "stepper": {
+    "aria": "Wiederherstellungsfortschritt"
+  },
+  "tabs": {
+    "aria": "Was wiederhergestellt werden soll",
+    "vm": "Virtuelle Maschinen",
+    "physicalHost": "Physische Server",
+    "disk": "Festplatten"
+  },
+  "noun": {
+    "vm": "VM",
+    "server": "Server",
+    "disk": "Festplatte"
+  },
+  "cta": {
+    "downloadSelected": "{{count}} ausgewählte herunterladen",
+    "recoverSelected": "{{count}} ausgewählte wiederherstellen",
+    "bootFromBackup": "Vom Backup booten",
+    "recoverServer": "Server wiederherstellen",
+    "exportDisk": "Festplatte exportieren",
+    "restoreDisk": "Festplatte wiederherstellen",
+    "startRestore": "Wiederherstellung starten"
+  },
+  "toast": {
+    "downloading_one": "{{count}} Datei wird heruntergeladen",
+    "downloading_other": "{{count}} Dateien werden heruntergeladen",
+    "downloadingDesc": "Wiederhergestellt aus {{name}} · {{id}}.",
+    "instantStarted": {
+      "title": "Sofortwiederherstellung gestartet",
+      "desc": "{{name}} wird direkt aus dem Backup gebootet…"
+    },
+    "unreachable": {
+      "title": "Appliance nicht erreichbar"
+    },
+    "instantUnreachableDesc": "Die Sofortwiederherstellung wurde nicht gestartet. Prüfen Sie das Backend und versuchen Sie es erneut.",
+    "restoreUnreachableDesc": "Die Wiederherstellung wurde nicht gestartet. Prüfen Sie das Backend und versuchen Sie es erneut.",
+    "refused": {
+      "title": "Die Appliance hat die Wiederherstellung abgelehnt",
+      "desc": "Der Wiederherstellungspunkt wurde möglicherweise bereinigt — wählen Sie einen anderen Punkt und versuchen Sie es erneut."
+    },
+    "started": {
+      "title": "Wiederherstellung gestartet",
+      "desc": "{{name}} wird wiederhergestellt. Verfolgen Sie den Vorgang live in Aktivität.",
+      "descFiles_one": "{{count}} Datei aus {{name}} wird wiederhergestellt. Verfolgen Sie den Vorgang live in Aktivität.",
+      "descFiles_other": "{{count}} Dateien aus {{name}} werden wiederhergestellt. Verfolgen Sie den Vorgang live in Aktivität."
+    },
+    "insufficientSpace": {
+      "title": "Nicht genügend Datastore-Speicherplatz",
+      "desc": "Der Ziel-Datastore hat nicht genügend freien Speicherplatz für diese Wiederherstellung."
+    },
+    "originalVmGone": {
+      "title": "Die ursprüngliche VM ist nicht mehr vorhanden",
+      "desc": "Sie wurde entfernt, nachdem dieser Assistent geladen wurde — es gibt nichts mehr an Ort und Stelle wiederherzustellen. Beginnen Sie erneut, um sie stattdessen als neue VM wiederherzustellen."
+    }
+  },
+  "confirm": {
+    "host": {
+      "title": "{{name}} per Bare-Metal wiederherstellen?",
+      "confirmLabel": "{{name}} wiederherstellen"
+    },
+    "disk": {
+      "title": "{{name}} überschreiben?",
+      "confirmLabel": "{{name}} überschreiben"
+    }
+  },
+  "points_one": "{{count}} Punkt",
+  "points_other": "{{count}} Punkte",
+  "lastBackup": "Letztes Backup {{time}}",
+  "filesSelected_one": "{{count}} Datei ausgewählt",
+  "filesSelected_other": "{{count}} Dateien ausgewählt",
+  "chooseVm": {
+    "title": "Wählen Sie die VM, die Sie wiederherstellen möchten",
+    "subtitle": "Wählen Sie eine beliebige geschützte Maschine. Anschließend wird die Liste der Wiederherstellungspunkte angezeigt.",
+    "searchPlaceholder": "Nach Name oder OS suchen…",
+    "searchAria": "Geschützte VMs durchsuchen",
+    "noMatch": {
+      "title": "Keine Maschinen passen zu dieser Suche",
+      "desc": "Versuchen Sie einen anderen Namen, OS, IP-Adresse oder Tag."
+    },
+    "empty": {
+      "desc": "Führen Sie zuerst einen Backup-Job aus — geschützte VMs mit Wiederherstellungspunkten erscheinen hier, bereit zur Wiederherstellung."
+    },
+    "unknownEnv": "Unbekannte Umgebung",
+    "sourceRemoved": "Quelle entfernt",
+    "sourceRemovedTip": "Diese VM ist nicht mehr im Bestand. Ihre Wiederherstellungspunkte werden an einem neuen Ort wiederhergestellt.",
+    "removedFrom": "Gesichert aus {{env}}"
+  },
+  "chooseHost": {
+    "title": "Wählen Sie den Server, den Sie wiederherstellen möchten",
+    "subtitle": "Wählen Sie einen beliebigen geschützten physischen Server. Anschließend wird die Liste der Wiederherstellungspunkte angezeigt.",
+    "searchPlaceholder": "Nach Name oder OS suchen…",
+    "searchAria": "Geschützte physische Server durchsuchen",
+    "noMatch": {
+      "title": "Keine Server passen zu dieser Suche",
+      "desc": "Versuchen Sie einen anderen Namen, OS, IP-Adresse oder Tag."
+    },
+    "empty": {
+      "desc": "Führen Sie zuerst einen Server- oder Datei-Backup-Job aus — geschützte Server mit Wiederherstellungspunkten erscheinen hier, bereit zur Wiederherstellung."
+    },
+    "agentLabel": "Agent {{status}}"
+  },
+  "chooseDisk": {
+    "title": "Wählen Sie die Festplatte, die Sie wiederherstellen möchten",
+    "subtitle": "Wählen Sie eine beliebige geschützte Festplatte — virtuell oder physisch. Anschließend wird die Liste der Wiederherstellungspunkte angezeigt.",
+    "searchPlaceholder": "Nach Festplatte, Gerät, VM oder Server suchen…",
+    "searchAria": "Geschützte Festplatten durchsuchen",
+    "noMatch": {
+      "title": "Keine Festplatten passen zu dieser Suche",
+      "desc": "Versuchen Sie einen anderen Festplatten-, Geräte-, VM- oder Servernamen."
+    },
+    "empty": {
+      "desc": "Führen Sie zuerst einen Festplatten-Backup-Job aus — geschützte Festplatten mit Wiederherstellungspunkten erscheinen hier, bereit zur Wiederherstellung."
+    },
+    "ownerKind": {
+      "physicalServer": "physischer Server",
+      "vm": "VM"
+    },
+    "used": "{{size}} belegt"
+  },
+  "emptyPointsTitle": "Noch keine Wiederherstellungspunkte",
+  "point": {
+    "title": "Wählen Sie einen Zeitpunkt für die Wiederherstellung",
+    "countFor_one": "{{count}} Wiederherstellungspunkt für <1>{{name}}</1>.",
+    "countFor_other": "{{count}} Wiederherstellungspunkte für <1>{{name}}</1>.",
+    "allUnreachable": "Keiner kann ausgewählt werden, solange sein Repository offline ist.",
+    "mostRecentSelected": "Der aktuellste ist für Sie ausgewählt.",
+    "unreachableCallout_one": "<1>{{count}} Wiederherstellungspunkt</1> ist nicht erreichbar — sein Repository ist offline. Die Backups existieren weiterhin, können aber erst wiederhergestellt werden, wenn das Repository wieder online ist.",
+    "unreachableCallout_other": "<1>{{count}} Wiederherstellungspunkte</1> sind nicht erreichbar — ihr Repository ist offline. Die Backups existieren weiterhin, können aber erst wiederhergestellt werden, wenn das Repository wieder online ist.",
+    "blockedCallout_one": "<1>{{count}} Wiederherstellungspunkt</1> hat eine Dateigesundheitsprüfung nicht bestanden oder ist nicht vollständig geschrieben und ist daher zwar hier sichtbar, kann aber nicht wiederhergestellt werden.",
+    "blockedCallout_other": "<1>{{count}} Wiederherstellungspunkte</1> haben eine Dateigesundheitsprüfung nicht bestanden oder sind nicht vollständig geschrieben und sind daher zwar hier sichtbar, können aber nicht wiederhergestellt werden.",
+    "empty": {
+      "title": "Diese {{noun}} hat noch keine Wiederherstellungspunkte",
+      "desc": "Sobald ein Backup-Job diese Maschine schützt, reihen sich die Wiederherstellungspunkte hier auf einer Zeitachse auf."
+    },
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "full": "Vollständig",
+    "incremental": "Inkrementell",
+    "badge": {
+      "bareMetal": "Bare-Metal-Image",
+      "files": "Dateien",
+      "unavailable": "Nicht verfügbar"
+    },
+    "selected": "Ausgewählt",
+    "encrypted": "Verschlüsselt",
+    "encryptedTip": "Die Daten dieser Sicherung sind im Ruhezustand verschlüsselt",
+    "compression": "Komprimierungsstufe {{level}}",
+    "fromLogical": "aus {{size}}",
+    "storedTitle": "{{logical}} Daten gespeichert als {{stored}}",
+    "offlineTip": "Das Repository dieses Wiederherstellungspunkts ist offline — er kann erst gelesen werden, wenn das Repository wieder online ist.",
+    "block": {
+      "corrupt": "Dieser Wiederherstellungspunkt hat seine Backup-Datei-Gesundheitsprüfung nicht bestanden und ist für die Wiederherstellung gesperrt.",
+      "checking": "Eine Gesundheitsprüfung liest derzeit diesen Wiederherstellungspunkt.",
+      "failed": "Die Backup-Dateien konnten nicht vollständig geschrieben werden.",
+      "pending": "Die Backup-Dateien werden noch geschrieben."
+    },
+    "health": {
+      "verified": "Verifiziert",
+      "checking": "Wird geprüft",
+      "metadataUnverified": "Metadaten nicht verifiziert",
+      "metadataUnverifiedTitle": "Dieses ältere Manifest hat keine Integritätsprüfsumme; seine Metadaten konnten nicht verifiziert werden.",
+      "corrupt": "Beschädigt — gesperrt",
+      "unavailable": "Prüfung nicht verfügbar",
+      "notVerified": "Nicht verifiziert"
+    }
+  },
+  "howToRecover": "Wie möchten Sie wiederherstellen?",
+  "whereLand": "Speicherort wählen",
+  "review": {
+    "title": "Prüfen und bestätigen"
+  },
+  "summary": {
+    "machine": "Maschine",
+    "server": "Server",
+    "disk": "Festplatte",
+    "restorePoint": "Wiederherstellungspunkt",
+    "recoveryMode": "Wiederherstellungsmodus",
+    "destination": "Ziel",
+    "placement": "Platzierung",
+    "placementSub": "Datastore: {{datastore}}",
+    "placementSub_hyperv": "Speicher: {{datastore}}",
+    "placementSub_proxmox": "Speicher: {{datastore}}",
+    "placementSubMapped_one": "Datastore: {{datastore}}, und {{count}} weiterer zugeordnet",
+    "placementSubMapped_other": "Datastore: {{datastore}}, und {{count}} weitere zugeordnet",
+    "placementSubMapped_hyperv_one": "Speicher: {{datastore}} und {{count}} weiterer zugeordnet",
+    "placementSubMapped_hyperv_other": "Speicher: {{datastore}} und {{count}} weitere zugeordnet",
+    "placementSubMapped_proxmox_one": "Speicher: {{datastore}} und {{count}} weiterer zugeordnet",
+    "placementSubMapped_proxmox_other": "Speicher: {{datastore}} und {{count}} weitere zugeordnet",
+    "powerState": "Betriebszustand",
+    "macAddresses": "MAC-Adressen",
+    "macKept": "Aus der Sicherung übernommen",
+    "macNew": "Neu",
+    "vtpm": "vTPM",
+    "vtpmNew": "Neu und leer",
+    "vtpmSub": "Die Sicherung enthält keine vTPM-Inhalte: BitLocker im Gastsystem fragt nach seinem Wiederherstellungsschlüssel."
+  },
+  "restorePointSub": "{{type}} · {{size}}",
+  "mode": {
+    "subtitle": "Wählen Sie, ob Sie die gesamte Maschine oder nur einige Dateien zurückholen möchten. Sie bestätigen, bevor etwas ausgeführt wird.",
+    "entireVm": {
+      "title": "Gesamte VM",
+      "desc": "Stellen Sie die vollständige Maschine wieder her — jede Festplatte, genau wie zu diesem Zeitpunkt."
+    },
+    "fileLevel": {
+      "title": "Wiederherstellung auf Dateiebene",
+      "desc": "Durchsuchen Sie den Snapshot und holen Sie nur die benötigten Dateien oder Ordner zurück."
+    },
+    "instant": {
+      "title": "Sofort-Boot",
+      "desc": "Schalten Sie die VM in Sekunden direkt aus dem Backup ein — nichts wird kopiert. Blöcke werden bei Bedarf gestreamt; ideal für eine schnelle Prüfung oder ein DR-Failover."
+    },
+    "original": {
+      "title": "Ursprünglicher Speicherort",
+      "desc": "Stellt die VM unter ihrem ursprünglichen Namen, Host und Datastore wieder her. Falls die VM noch existiert, wird sie an Ort und Stelle überschrieben, sobald die Wiederherstellung fertig geschrieben ist.",
+      "desc_hyperv": "Stellt die Datenträger der VM in der VM selbst auf ihrem aktuellen Host wieder her. Sie behält ihre Identität, ihre Netzwerkadapter und ihre Clusterrolle; Datenträger, Prozessoren und Arbeitsspeicher kehren zum Stand des Backups zurück, ihre Adapter zu den im Backup erfassten virtuellen Switches und VLANs.",
+      "desc_proxmox": "Stellt über die VM selbst wieder her, auf ihrem Knoten. Sie behält ihre VMID, MAC-Adressen und SMBIOS-UUID; jeder Datenträger kommt zurück auf den Speicher, auf dem die VM ihn jetzt hat, und ihre Konfiguration auf die im Backup erfasste.",
+      "sourceRemoved": "Nicht verfügbar: Die VM ist nicht mehr im Bestand, es gibt also nichts, worüber wiederhergestellt werden könnte. Stellen Sie sie an einem neuen Ort wieder her.",
+      "overSsh": "Nicht verfügbar: Auf einem Host vom Typ VMware Standalone - SSH kann eine vorhandene VM nicht ersetzt werden. Stellen Sie sie an einem neuen Ort als neue VM wieder her."
+    },
+    "newLocation": {
+      "title": "Neuer Speicherort",
+      "desc": "Stellt die VM als Kopie auf einem anderen Host wieder her. Nutzen Sie diese Option für Tests, Vergleichsprüfungen oder eine Migration.",
+      "desc_proxmox": "Stellt die VM als neue VM auf einem Knoten des Clusters wieder her, mit der nächsten freien VMID des Clusters, neuen MAC-Adressen und einer neuen SMBIOS-UUID. Nutzen Sie diese Option für Tests, Vergleichsprüfungen oder eine Migration."
+    },
+    "instantCallout": "Der Gast bootet auf seinem eigenen Host direkt aus dem Repository über iSCSI — Blöcke werden beim Lesen eingeblendet, sodass er in Sekunden läuft, ohne vollständige Kopie. Schreibvorgänge landen in einem Scratch-Overlay, sodass das Backup unveränderlich bleibt. Verwerfen Sie es, wenn Sie fertig sind, um die Festplatte freizugeben.",
+    "targetEnv": "Zielumgebung",
+    "targetPlaceholder": "Wählen Sie das Wiederherstellungsziel…",
+    "targetEnvFirst": "Wählen Sie zuerst die Umgebung: Host, Datastores und Netzwerke unten gehören zu ihr.",
+    "noTargetEnvForRemoved": "Keine verbundene Umgebung kann diese VM aufnehmen. Fügen Sie eine Umgebung der Plattform hinzu, von der sie gesichert wurde, und kommen Sie dann zurück.",
+    "crossPlatform": "Plattformübergreifende Wiederherstellung",
+    "sub": {
+      "instant": "Läuft über iSCSI aus dem Backup — keine Kopie",
+      "original": "Gleicher Name, Host & Datastore wie das Original",
+      "original_hyperv": "Gleiche VM und gleicher Host; ihre Datenträger werden ersetzt",
+      "original_proxmox": "Gleiche VM, VMID und gleicher Knoten; ihre Datenträger werden ersetzt",
+      "newLocation": "Als Kopie an einem neuen Speicherort"
+    },
+    "dest": {
+      "fileLevel": "Ursprüngliche Gastpfade",
+      "instant": "{{name}} (sofort)",
+      "selectTarget": "Ziel auswählen…",
+      "pickTarget": "Wählen Sie oben eine Zielumgebung",
+      "converted": "Konvertiert {{from}} → {{to}}",
+      "bootsOn": "Bootet auf dem Host von {{name}}",
+      "blocked": "Diese Appliance kann nicht auf einen anderen Hypervisor wiederherstellen."
+    },
+    "originalOverwriteWarning": "Dieser Vorgang überschreibt die vorhandene VM auf ihrem aktuellen Host und Datastore, nachdem alle Festplatten wiederhergestellt wurden. Diese Aktion kann nicht rückgängig gemacht werden.",
+    "originalOverwriteWarning_hyperv": "Dies schaltet die VM aus, setzt Prozessoren und Arbeitsspeicher auf den im Backup erfassten Stand zurück und ersetzt ihre Datenträger durch die wiederhergestellten; die aktuellen Datenträgerdateien werden gelöscht, sobald die VM auf die neuen verweist. Ihre Netzwerkadapter werden wieder mit den im Backup erfassten virtuellen Switches und VLANs verbunden. Abgelehnt wird eine VM mit Prüfpunkten, ebenso ein Host, dem ein im Backup erfasster Switch fehlt: Löschen Sie zuerst die Prüfpunkte bzw. legen Sie den Switch neu an, oder stellen Sie an einem neuen Ort wieder her. Diese Aktion kann nicht rückgängig gemacht werden.",
+    "originalOverwriteWarning_proxmox": "Dies schaltet die VM aus und stellt über sie wieder her. PVE entfernt die Datenträger der VM, bevor es die wiederhergestellten schreibt; eine fehlgeschlagene Wiederherstellung lässt die VM daher ohne ihre Datenträger, bis sie erneut aus diesem Punkt wiederhergestellt wird. Abgelehnt wird eine geschützte oder gesperrte VM, ebenso eine VM, die nicht mehr den Namen hat, den sie beim Backup hatte; ein an die VM durchgereichter physischer Datenträger bleibt, wie er ist. Diese Aktion kann nicht rückgängig gemacht werden.",
+    "originalOverwriteConfirmLabel": "Geben Sie <1>{{name}}</1> ein, um das Überschreiben zu bestätigen",
+    "restoredVmName": "Name der wiederhergestellten VM",
+    "restoredVmNameHint": "Leer lassen, um <1>{{name}}</1> zu verwenden.",
+    "restoredVmNameError": {
+      "whitespace": "Darf nicht mit einem Leerzeichen beginnen oder enden.",
+      "tooLong": "Darf höchstens 80 Zeichen lang sein.",
+      "forbiddenChars": "Darf keine der Zeichen / \\ : * ? \" < > oder | enthalten.",
+      "nonAscii": "Nur lateinische Buchstaben, Zahlen und Standardtastatursymbole verwenden — kein Kyrillisch oder andere nicht-lateinische Zeichen.",
+      "pveName": "Proxmox VE akzeptiert Buchstaben, Ziffern und Bindestriche, in durch Punkte getrennten Teilen, bis zu 63 Zeichen.",
+      "duplicate": "In der Zielumgebung existiert bereits eine VM mit diesem Namen. Wählen Sie einen anderen Namen."
+    },
+    "targetHost": "Zielhost",
+    "targetHost_proxmox": "Zielknoten",
+    "targetHostAuto": "Automatisch",
+    "targetHostAutoWithValue": "{{name}} (automatisch)",
+    "datastoreAuto": "Automatisch — Standard des Hosts verwenden",
+    "datastoreAutoWithValue": "{{name}} (automatisch)",
+    "datastoreFree": "{{free}} frei",
+    "datastoreMap": "Datastore-Zuordnung",
+    "datastoreMap_hyperv": "Speicherzuordnung",
+    "datastoreMap_proxmox": "Speicherzuordnung",
+    "datastoreMapTarget": "Ziel-Datastore",
+    "datastoreMapTarget_hyperv": "Ziel-Speicherort",
+    "datastoreMapTarget_proxmox": "Ziel-Speicher",
+    "datastoreMapTargetPlaceholder": "Datastore wählen…",
+    "datastoreMapTargetPlaceholder_hyperv": "Speicherort wählen…",
+    "datastoreMapTargetPlaceholder_proxmox": "Speicher wählen…",
+    "datastoreMapUnknownSource": "Datastore nicht erfasst",
+    "datastoreMapUnknownSource_hyperv": "Speicherort nicht erfasst",
+    "datastoreMapUnknownSource_proxmox": "Speicher nicht erfasst",
+    "datastoreMapNone": "Dieser Wiederherstellungspunkt verzeichnet keine zu platzierenden Festplatten.",
+    "datastoreMapDisks_one": "{{count}} Festplatte",
+    "datastoreMapDisks_other": "{{count}} Festplatten",
+    "datastoreMapNeeds": "benötigt {{size}}",
+    "datastoreMapNeedsUnknown": "Größe nicht erfasst",
+    "datastoreMapFreeUnknown": "freier Speicher unbekannt",
+    "datastoreMapCombined": "{{count}} Quell-Datastores landen auf {{datastore}}: zusammen {{required}}, {{free}} frei.",
+    "datastoreMapCombined_hyperv": "{{count}} Quell-Speicherorte landen auf {{datastore}}: zusammen {{required}}, {{free}} frei.",
+    "datastoreMapCombined_proxmox": "{{count}} Quell-Speicher landen auf {{datastore}}: zusammen {{required}}, {{free}} frei.",
+    "datastoreMapHostNone": "Der gewählte Host bindet keine Datastores ein. Wählen Sie einen anderen Host oder scannen Sie das Inventar erneut.",
+    "datastoreMapHostNone_hyperv": "Der gewählte Host meldet keine Speicherorte. Wählen Sie einen anderen Host, oder scannen Sie das Inventar erneut.",
+    "datastoreMapHostNone_proxmox": "Der gewählte Knoten hat keinen Speicher für VM-Datenträger. Wählen Sie einen anderen Knoten, oder scannen Sie das Inventar erneut.",
+    "datastoreMapHint": "Jeder Datastore, auf dem die Festplatten der VM liegen, wird auf das hier gewählte Ziel wiederhergestellt. Die Liste zeigt nur Datastores, die der gewählte Host einbindet; ein gleichnamiger wird automatisch gewählt. Eine Thin-Festplatte wird nach dem tatsächlichen Sicherungsinhalt bemessen, eine Thick-Festplatte nach ihrer bereitgestellten Größe.",
+    "datastoreMapHint_hyperv": "Jedes Laufwerk, jedes freigegebene Clustervolume und jede SMB-Freigabe mit Datenträgern der VM wird an dem Ort wiederhergestellt, den Sie dafür wählen, in einem nach der VM benannten Ordner. Die Liste zeigt nur den Speicher, den der gewählte Host meldet; ein gleichnamiger wird automatisch gewählt. Ein dynamischer Datenträger zählt mit dem, was das Backup enthält, ein fester mit seiner Größe. Der Host prüft den Platz erneut, bevor etwas geschrieben wird.",
+    "datastoreMapHint_proxmox": "Jeder Speicher, von dem die Datenträger der VM gesichert wurden, wird auf den Speicher wiederhergestellt, den Sie dafür wählen; ein gleichnamiger wird automatisch gewählt. Die Liste zeigt nur die Speicher, die auf dem gewählten Knoten VM-Datenträger aufnehmen. PVE schreibt jeden Datenträger dort auf ein neues Volume, auf jedem Speichertyp, und die Wiederherstellung prüft jeden Speicher auf dem Knoten, bevor etwas geschrieben wird.",
+    "datastoreMapUnmapped": "Wählen Sie einen Ziel-Datastore für {{name}}.",
+    "datastoreMapUnmapped_hyperv": "Wählen Sie einen Ziel-Speicherort für {{name}}.",
+    "datastoreMapUnmapped_proxmox": "Wählen Sie einen Ziel-Speicher für {{name}}.",
+    "datastoreMapInsufficient": "{{datastore}} hat nicht genug freien Speicher für die dort landenden Festplatten: {{required}} erforderlich, {{free}} frei — {{short}} fehlen.",
+    "networkMap": "Netzwerkzuordnung",
+    "networkMap_hyperv": "Zuordnung virtueller Switches",
+    "networkMap_proxmox": "Bridge-Zuordnung",
+    "networkMapSource": "Quellnetzwerk",
+    "networkMapSource_hyperv": "Quell-Switch",
+    "networkMapSource_proxmox": "Quell-Bridge",
+    "networkMapMac": "MAC {{mac}}",
+    "networkMapTarget": "Zielnetzwerk",
+    "networkMapTarget_hyperv": "Virtueller Ziel-Switch",
+    "networkMapTarget_proxmox": "Ziel-Bridge",
+    "networkMapTargetPlaceholder": "Netzwerk auswählen…",
+    "networkMapTargetPlaceholder_hyperv": "Virtuellen Switch wählen…",
+    "networkMapTargetPlaceholder_proxmox": "Bridge wählen…",
+    "networkMapNone": "Diese VM hat keine Netzwerkadapter zum Zuordnen.",
+    "networkMapHostNone": "Auf dem ausgewählten Host wurden keine virtuellen Switches gefunden. Wählen Sie einen anderen Host oder scannen Sie das Inventar erneut.",
+    "networkMapHostNone_proxmox": "Auf dem gewählten Knoten wurden keine Bridges gefunden. Wählen Sie einen anderen Knoten, oder scannen Sie das Inventar erneut.",
+    "networkMapEnvNone": "In dieser Umgebung wurden keine virtuellen Switches gefunden. Scannen Sie das Inventar erneut und versuchen Sie es noch einmal.",
+    "networkMapEnvNone_proxmox": "In diesem Cluster wurden keine Bridges gefunden. Scannen Sie das Inventar erneut und versuchen Sie es noch einmal.",
+    "networkMapHint": "Die Quellnetzwerke stammen von den Netzwerkadaptern der VM selbst; die Zielliste zeigt nur die virtuellen Switches des ausgewählten Hosts, und ein gleichnamiger wird automatisch ausgewählt — wählen Sie bei Bedarf einen anderen aus der Liste.",
+    "networkMapHint_hyperv": "Jeder Netzwerkadapter wird mit dem virtuellen Switch verbunden, den Sie dafür auf dem Zielhost wählen; ein gleichnamiger Switch wird automatisch gewählt. Der Host wird auf jeden Switch geprüft, bevor etwas geschrieben wird.",
+    "networkMapHint_proxmox": "Jeder Netzwerkadapter wird mit der Bridge verbunden, die Sie dafür auf dem Zielknoten wählen; eine gleichnamige Bridge wird automatisch gewählt. Der Knoten wird auf jede Bridge geprüft, bevor etwas geschrieben wird.",
+    "networkMapIncomplete_one": "Wählen Sie ein Zielnetzwerk für {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_other": "Wählen Sie ein Zielnetzwerk für diese Adapter: {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_hyperv_one": "Wählen Sie einen virtuellen Ziel-Switch für {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_hyperv_other": "Wählen Sie einen virtuellen Ziel-Switch für diese Adapter: {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_proxmox_one": "Wählen Sie eine Ziel-Bridge für {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "networkMapIncomplete_proxmox_other": "Wählen Sie eine Ziel-Bridge für diese Adapter: {{adapters}} — die Appliance übernimmt die Zuordnung nur vollständig, nicht adapterweise.",
+    "powerOn": "Nach der Wiederherstellung einschalten",
+    "powerOnHint": "Die VM starten, sobald die Wiederherstellung abgeschlossen ist.",
+    "powerOnYes": "Schaltet sich nach der Wiederherstellung ein",
+    "powerOnNo": "Bleibt ausgeschaltet",
+    "keepMac": "MAC-Adressen beibehalten",
+    "keepMacHint": "Die Netzwerkadapter der wiederhergestellten VM erhalten die MAC-Adressen, die sie bei der Sicherung hatten. Nur einschalten, wenn die ursprüngliche VM nicht mehr existiert oder nicht in diesem Netzwerk ist: Zwei VMs mit derselben MAC-Adresse in einem Netzwerk stören gegenseitig ihre Verbindungen.",
+    "keepMacChecking": "Es wird geprüft, ob dieser Wiederherstellungspunkt sie beibehalten kann…",
+    "keepMacUnavailable": "Dieser Wiederherstellungspunkt kann seine MAC-Adressen nicht beibehalten.",
+    "keepMacRunning": "{{vm}} läuft noch. Ist sie im selben Netzwerk, stören die beiden VMs gegenseitig ihre Verbindungen.",
+    "macFromInventory": "Aktuelle Adresse der VM, nicht in der Sicherung aufgezeichnet",
+    "macFromPoint": "In der Sicherung aufgezeichnet"
+  },
+  "bareMetal": {
+    "subtitle": "Dies ist ein vollständiges Server-Image — es kommt als Ganzes zurück. Sie bestätigen, bevor etwas ausgeführt wird.",
+    "mode": {
+      "title": "Bare-Metal-Wiederherstellung",
+      "desc": "Bootet Wiederherstellungsmedien auf dem Server und stellt anschließend jedes Volume und den Systemzustand genau so wieder her, wie sie zu diesem Zeitpunkt waren."
+    },
+    "lockedDest": "Ein Bare-Metal-Image geht zurück an <1>{{name}}</1> — den ursprünglichen Server, seine ursprünglichen Festplatten. Die Wiederherstellung auf anderer Hardware wird nicht unterstützt, daher ist das Ziel gesperrt.",
+    "summarySub": "Jedes Volume + Systemzustand",
+    "dest": {
+      "value": "Ursprünglicher Server",
+      "sub": "Zurück auf die eigenen Festplatten von {{name}}"
+    },
+    "overwriteWarning": "Dies stellt an Ort und Stelle wieder her und <1>überschreibt alles auf</1> <2>{{name}}</2> — jedes Volume und der Systemzustand werden durch diesen Wiederherstellungspunkt ersetzt. Sie bestätigen, bevor etwas ausgeführt wird."
+  },
+  "files": {
+    "title": "Wählen Sie die wiederherzustellenden Dateien",
+    "subtitle": "Durchsuchen Sie die gesicherten Ordner von <1>{{name}}</1> und markieren Sie, was Sie benötigen. Sie werden direkt aus dem Backup heruntergeladen — nichts auf dem Server wird geändert.",
+    "dest": {
+      "value": "An Sie heruntergeladen",
+      "sub": "Der Server bleibt unberührt"
+    }
+  },
+  "disk": {
+    "title": "Wie möchten Sie diese Festplatte wiederherstellen?",
+    "subtitle": "Legen Sie die Festplatte wieder dort ab, wo sie war, oder exportieren Sie sie als Datei, um sie anderswo anzuhängen. Sie bestätigen, bevor etwas ausgeführt wird.",
+    "original": {
+      "title": "An Ort und Stelle wiederherstellen",
+      "desc": "Schreibt die Festplatte auf ihr ursprüngliches Gerät auf {{name}} zurück. Schnell, aber der aktuelle Inhalt der Festplatte wird überschrieben."
+    },
+    "export": {
+      "title": "Als Datei exportieren",
+      "desc": "Materialisieren Sie die Festplatte als virtuelle Festplattendatei, die Sie an jede Maschine anhängen können — sicher für Inspektion oder parallele Wiederherstellung."
+    },
+    "exportCallout": "Die Festplatte wird in eine <1>{{format}}</1>-Datei auf der Appliance rekonstruiert — nichts auf {{owner}} wird berührt. Laden Sie sie herunter, sobald sie bereit ist.",
+    "rawImage": "Raw-Festplatten-Image",
+    "sub": {
+      "exportOnAppliance": "{{format}} auf der Appliance",
+      "overwrites": "Überschreibt das ursprüngliche Gerät"
+    },
+    "dest": {
+      "downloadable": "Herunterladbare Datei",
+      "on": "Auf {{name}}"
+    },
+    "overwriteWarning": "Dies überschreibt <1>{{name}}</1> ({{device}}) auf <2>{{owner}}</2> — die anderen Festplatten der {{noun}} bleiben unberührt, aber der aktuelle Inhalt dieser wird ersetzt. Sie bestätigen, bevor etwas ausgeführt wird."
+  },
+  "fileBrowser": {
+    "searchPlaceholder": "Diesen Snapshot durchsuchen…",
+    "searchAria": "Dateien im Wiederherstellungspunkt durchsuchen",
+    "folderPathAria": "Ordnerpfad",
+    "selectAllAria": "Alle sichtbaren Dateien auswählen",
+    "resultsFor": "Ergebnisse für „{{query}}“",
+    "name": "Name",
+    "modified": "Geändert",
+    "size": "Größe",
+    "loading": "Backup wird geöffnet…",
+    "error": {
+      "title": "Ordner konnte nicht gelesen werden",
+      "desc": "Das Backup wird möglicherweise noch eingebunden — versuchen Sie es erneut."
+    },
+    "noMatch": {
+      "title": "Nichts passt zu dieser Suche",
+      "desc": "Versuchen Sie einen anderen Datei- oder Ordnernamen."
+    },
+    "empty": {
+      "title": "Dieser Ordner ist leer"
+    },
+    "selectFile": "{{name}} auswählen",
+    "downloadFile": "{{name}} herunterladen"
+  },
+  "conversion": {
+    "title": "Plattformübergreifende Konvertierung",
+    "subtitle": "{{name}} verwendet einen anderen Hypervisor als diese VM. SYS-PROTECT konvertiert die Festplatte und passt den Gast an, damit er dort bootet.",
+    "noFormatChange": "Keine Formatänderung",
+    "firmware": "Firmware",
+    "bootConfidence": "Boot-Zuverlässigkeit",
+    "guestAdaptation": "Gastanpassung",
+    "planLabel": "Konvertierungsplan",
+    "noCaveats": "Keine besonderen Einschränkungen — der Gast sollte auf {{platform}} booten, wobei seine Treiber automatisch angepasst werden.",
+    "confidence": {
+      "high": "Hohe Zuverlässigkeit",
+      "medium": "Mittlere Zuverlässigkeit",
+      "low": "Geringe Zuverlässigkeit"
+    },
+    "blocked": {
+      "title": "Dieses Ziel kann die Kopie nicht aufnehmen",
+      "body": "Diese VM von {{from}} nach {{to}} zu verschieben bedeutet, ihre Festplatten zu konvertieren und den Gast anzupassen — das kann diese Appliance nicht. Wählen Sie ein Ziel mit {{from}}.",
+      "notBuilt": "Noch nicht umgesetzt",
+      "unaffected": "Das Backup selbst bleibt unberührt. Es lässt sich weiterhin am ursprünglichen Ort wiederherstellen und auf jedes Ziel mit demselben Hypervisor wie das Original."
+    }
+  },
+  "instant": {
+    "title": "Sofortwiederherstellung",
+    "namedInstant": "{{name}} (sofort)",
+    "fallbackName": "Sofort-VM",
+    "toast": {
+      "discarded": {
+        "title": "Sofort-VM verworfen",
+        "desc": "Die On-Demand-Festplatte wurde freigegeben."
+      },
+      "discardError": {
+        "title": "Sofort-VM konnte nicht verworfen werden",
+        "desc": "Die Appliance hat die Anfrage abgelehnt."
+      }
+    },
+    "subtitle": {
+      "failed": "Die Sofortwiederherstellung konnte nicht gestartet werden.",
+      "discarded": "„{{name}}“ wurde verworfen und die On-Demand-Festplatte freigegeben.",
+      "running": "„{{name}}“ läuft direkt aus dem Backup.",
+      "booting": "Backup wird veröffentlicht und „{{name}}“ wird eingeschaltet…"
+    },
+    "runningCallout": "Blöcke werden bei Bedarf eingeblendet, während der Gast sie liest; Schreibvorgänge landen in einem Scratch-Overlay, sodass das Backup unveränderlich bleibt. Verwerfen Sie die VM, wenn Sie fertig sind, um die Festplatte freizugeben.",
+    "discardBtn": "Sofort-VM verwerfen",
+    "status": {
+      "discarded": "Verworfen",
+      "booting": "Bootet"
+    }
+  },
+  "refusal": {
+    "pointUnavailable": {
+      "title": "Dieser Wiederherstellungspunkt kann nicht gelesen werden",
+      "desc": "Die Appliance kennt den Punkt, öffnet ihn aber nicht — er kann versiegelt oder bereinigt sein oder auf einem Speicher liegen, der offline ist. Wählen Sie einen anderen Punkt oder bringen Sie den Speicher zurück."
+    },
+    "pointMissing": {
+      "title": "Dieser Wiederherstellungspunkt existiert nicht mehr",
+      "desc": "Der Punkt, seine Kopie im Repository oder sein Manifest ist nicht mehr vorhanden. Wählen Sie einen anderen Punkt aus der Liste — er wurde möglicherweise bereinigt, seit dieser Assistent geladen wurde."
+    },
+    "targetUnreachable": {
+      "title": "Die Zielumgebung antwortet nicht",
+      "desc": "Die Appliance ist bei dieser Umgebung registriert, kann sie aber gerade nicht ansprechen und daher die VM nicht platzieren. Prüfen Sie Host und Anmeldedaten der Umgebung und versuchen Sie es erneut."
+    },
+    "targetNotScanned": {
+      "title": "Die Zielumgebung wurde noch nicht gescannt",
+      "desc": "Sie hat keine erkannten Hosts, also gibt es keinen Platz für die VM. Scannen Sie sie im Inventar neu und starten Sie die Wiederherstellung erneut."
+    },
+    "targetMissing": {
+      "title": "Diese Zielumgebung existiert nicht mehr",
+      "desc": "Die Appliance kennt die Umgebung, die dieser Assistent angeboten hat, nicht mehr. Beginnen Sie erneut und wählen Sie ein Ziel aus der aktuellen Liste."
+    },
+    "placementMissing": {
+      "title": "Die gewählte Platzierung existiert nicht mehr",
+      "desc": "Host, Datastore oder Netzwerk aus dem Assistenten sind nicht mehr vorhanden. Gehen Sie einen Schritt zurück und wählen Sie sie erneut aus der aktuellen Liste."
+    },
+    "nameTaken": {
+      "title": "Dieser Name ist bereits vergeben",
+      "desc": "In der Zielumgebung gibt es bereits eine VM mit diesem Namen. Wählen Sie einen anderen Namen und starten Sie die Wiederherstellung erneut."
+    },
+    "originalVmGone": {
+      "title": "Die ursprüngliche VM ist nicht mehr vorhanden",
+      "desc": "Sie wurde entfernt, nachdem dieser Assistent geladen wurde — es gibt nichts mehr an Ort und Stelle wiederherzustellen. Beginnen Sie erneut, um sie stattdessen als neue VM wiederherzustellen."
+    },
+    "notEnoughSpace": {
+      "title": "Nicht genügend Datastore-Speicherplatz",
+      "desc": "Der Ziel-Datastore hat nicht genügend freien Speicherplatz für diese Wiederherstellung."
+    },
+    "unsupported": {
+      "title": "Diese Wiederherstellung wird nicht unterstützt",
+      "desc": "Der vom Assistenten angeforderte Modus bzw. die Option ist auf dieser Appliance nicht implementiert — es wurde nichts gestartet. Versuchen Sie einen anderen Wiederherstellungsmodus."
+    },
+    "rejected": {
+      "title": "Die Appliance hat die Wiederherstellung abgelehnt",
+      "desc": "Sie hat einen Grund genannt, für den diese Konsole keinen eigenen Satz hat. Es wurde nichts gestartet."
+    },
+    "signedOut": {
+      "title": "Ihre Sitzung ist abgelaufen",
+      "desc": "Die Appliance akzeptiert diese Sitzung nicht mehr — die Wiederherstellung wurde gar nicht erst versucht. Melden Sie sich erneut an und versuchen Sie es noch einmal."
+    },
+    "versionMismatch": {
+      "title": "Konsole und Appliance passen nicht zusammen",
+      "desc": "Sie sprechen unterschiedliche API-Versionen — die Wiederherstellung wurde nicht gesendet. Aktualisieren Sie Konsole oder Appliance, damit beide dieselbe Version haben."
+    },
+    "unreachable": {
+      "title": "Appliance nicht erreichbar",
+      "desc": "Die Wiederherstellung wurde nicht gestartet. Prüfen Sie das Backend und versuchen Sie es erneut."
+    },
+    "noSession": {
+      "title": "Die Wiederherstellung wurde nicht gestartet",
+      "desc": "Die Appliance hat die Anfrage angenommen, aber keine Wiederherstellungssitzung benannt — es läuft nichts. Prüfen Sie „Aktivität“ und versuchen Sie es erneut."
+    },
+    "encryptionKeyUnavailable": {
+      "title": "SYS-PROTECT hat keinen Schlüssel für dieses Backup",
+      "desc": "Der Wiederherstellungspunkt ist verschlüsselt und es konnte kein Schlüssel dafür ermittelt werden — der zugehörige Job wurde gelöscht oder sein Schlüssel ersetzt. Geben Sie den Schlüssel ein, mit dem dieses Backup geschrieben wurde, und starten Sie die Wiederherstellung erneut."
+    }
+  },
+  "encryptionKey": {
+    "title": "Verschlüsselungsschlüssel",
+    "desc": "Dieser Wiederherstellungspunkt ist verschlüsselt. SYS-PROTECT entschlüsselt ihn mit dem Schlüssel, den es für dieses Backup hat.",
+    "requiredDesc": "SYS-PROTECT hat keinen Schlüssel für diesen Wiederherstellungspunkt — der zugehörige Job ist gelöscht oder sein Schlüssel wurde ersetzt. Geben Sie den Schlüssel ein, mit dem dieses Backup geschrieben wurde.",
+    "useAnother": "Anderen Schlüssel verwenden",
+    "label": "Schlüssel",
+    "placeholder": "Der Schlüssel, mit dem dieses Backup geschrieben wurde",
+    "hint": "Leer lassen, um den vorhandenen Schlüssel von SYS-PROTECT zu verwenden. Ein hier eingegebener Schlüssel gilt nur für diese Wiederherstellung und wird nicht gespeichert.",
+    "show": "Schlüssel anzeigen",
+    "hide": "Schlüssel verbergen"
+  },
+  "flr": {
+    "title": "Wiederherstellung auf Dateiebene",
+    "titleVm": "Dateien von {{vm}}",
+    "pointOf": "Wiederherstellungspunkt vom {{when}}",
+    "loading": "Sitzung wird geladen…",
+    "closeSession": "Sitzung schließen",
+    "idle_one": "Schließt nach {{count}} Minute ohne Anfrage",
+    "idle_other": "Schließt nach {{count}} Minuten ohne Anfrage",
+    "latest": "Schließt spätestens um {{when}}",
+    "noKvm": "Der Server führt diese Sitzung emuliert ohne KVM aus, daher ist sie langsamer als sonst.",
+    "mode": {
+      "title": "Art der Wiederherstellung",
+      "explain": "Öffnet die Dateisysteme des Wiederherstellungspunkts schreibgeschützt auf dem Server, sodass Sie sie durchsuchen und Dateien und Ordner herunterladen können, ohne die VM wiederherzustellen. Aus einem lokalen oder SMB-Repository ist sie in Sekunden bereit, aus S3 dauert es länger."
+    },
+    "open": {
+      "button": "Wiederherstellungspunkt öffnen",
+      "failed": "Der Wiederherstellungspunkt konnte nicht geöffnet werden"
+    },
+    "state": {
+      "starting": "Wird geöffnet",
+      "ready": "Geöffnet",
+      "closing": "Wird geschlossen",
+      "ended": "Geschlossen",
+      "failed": "Fehlgeschlagen"
+    },
+    "stage": {
+      "disks": "Datenträger werden gelesen",
+      "launch": "Wird gestartet",
+      "inspect": "Dateisysteme werden gesucht",
+      "mount": "Volumes werden eingebunden"
+    },
+    "opening": {
+      "title": "Wiederherstellungspunkt wird geöffnet",
+      "hint": "Aus einem lokalen oder SMB-Repository dauert das Sekunden, aus S3 oder auf einem Server ohne KVM bis zu einigen Minuten."
+    },
+    "ended": {
+      "title": "Die Sitzung wurde geschlossen",
+      "desc": "Die Sitzung ist nicht mehr geöffnet.",
+      "reopen": "Wiederherstellungspunkt erneut öffnen"
+    },
+    "failed": {
+      "title": "Der Wiederherstellungspunkt konnte nicht geöffnet werden",
+      "retry": "Erneut versuchen",
+      "log": "Sitzungsprotokoll"
+    },
+    "notFound": {
+      "title": "Sitzung nicht gefunden",
+      "desc": "Die Sitzung existiert nicht oder gehört einem anderen Benutzer.",
+      "back": "Zurück zur Wiederherstellung"
+    },
+    "volumes": {
+      "drives": "Laufwerke",
+      "mounts": "Einhängepunkte",
+      "other": "Weitere Volumes"
+    },
+    "volumeState": {
+      "mounted": "Lesbar",
+      "locked": "Verschlüsselt",
+      "unsupported": "Nicht unterstützt",
+      "incomplete": "Unvollständig",
+      "unreadable": "Nicht lesbar"
+    },
+    "up": "Nach oben",
+    "pathBar": "Pfad",
+    "col": {
+      "name": "Name",
+      "size": "Größe",
+      "modified": "Geändert",
+      "owner": "Besitzer",
+      "mode": "Rechte",
+      "path": "Pfad"
+    },
+    "type": {
+      "file": "Datei",
+      "folder": "Ordner",
+      "link": "Verknüpfung",
+      "block": "Blockgerät",
+      "char": "Zeichengerät",
+      "fifo": "Pipe",
+      "socket": "Socket",
+      "unknown": "Unbekannt"
+    },
+    "select": "{{name}} auswählen",
+    "selectShown": "Angezeigte Einträge auswählen",
+    "sortWhole": "Laden Sie den ganzen Ordner, um danach zu sortieren",
+    "linkNotFollowed": "Eine Verknüpfung: Sie wird mit ihrem Ziel angezeigt und nicht verfolgt",
+    "unreadableName": "Dieser Name ist kein gültiges UTF-8. Er kann nicht einzeln ausgewählt werden; ein Download seines Ordners enthält ihn.",
+    "loadingFolder": "Ordner wird geladen…",
+    "emptyFolder": "Dieser Ordner ist leer.",
+    "shown": "{{shown}} von {{total}} Einträgen",
+    "loadMore": "{{count}} weitere laden",
+    "search": {
+      "label": "Unterhalb dieses Ordners suchen",
+      "placeholder": "Unterhalb von {{folder}} nach Name oder Muster suchen, z. B. *.conf",
+      "caseSensitive": "Groß-/Kleinschreibung beachten",
+      "run": "Suchen",
+      "clear": "Zurück zum Ordner",
+      "running": "Suche läuft… Die Sitzung wartet auf die Suche, höchstens eine Minute.",
+      "found_one": "{{count}} Treffer",
+      "found_other": "{{count}} Treffer",
+      "searched_one": "{{count}} Ordner durchsucht",
+      "searched_other": "{{count}} Ordner durchsucht",
+      "truncatedResults": "Die Suche hat bei ihrer Höchstzahl an Treffern angehalten: Suchen Sie in einem engeren Ordner oder mit einem genaueren Muster, um alle Treffer zu sehen.",
+      "truncatedTime": "Die Suche hat bei ihrem Zeitlimit angehalten: Suchen Sie in einem engeren Ordner oder mit einem genaueren Muster, um alle Treffer zu sehen.",
+      "openFolder": "Ordner öffnen"
+    },
+    "details": {
+      "open": "Details zu {{name}}",
+      "loading": "Wird geladen…",
+      "type": "Typ",
+      "size": "Größe",
+      "entries": "Einträge",
+      "modified": "Geändert",
+      "accessed": "Letzter Zugriff",
+      "changed": "Status geändert",
+      "owner": "Besitzer (UID:GID)",
+      "mode": "Rechte",
+      "link": "Verknüpfungsziel",
+      "links": "Harte Verknüpfungen",
+      "inode": "Inode",
+      "xattrs": "Erweiterte Attribute",
+      "acl": "ACL",
+      "aclDefault": "Standard-ACL",
+      "bytes_one": "{{count}} Byte",
+      "bytes_other": "{{count}} Bytes"
+    },
+    "selection": {
+      "count_one": "{{count}} Element ausgewählt",
+      "count_other": "{{count}} Elemente ausgewählt",
+      "counting": "Wird gezählt…",
+      "size": "{{files}} Dateien, {{folders}} Ordner, {{bytes}}",
+      "sizeAtLeast": "Mindestens {{files}} Dateien, {{folders}} Ordner, {{bytes}}",
+      "clear": "Leeren"
+    },
+    "download": {
+      "button": "Herunterladen",
+      "title_one": "{{count}} Element herunterladen",
+      "title_other": "{{count}} Elemente herunterladen",
+      "sizeUnknown": "Die Größe ist noch nicht gezählt.",
+      "format": "Archivformat",
+      "tarKeeps": "tar.gz behält Besitzer, Rechte, Zeiten, erweiterte Attribute, ACLs und Verknüpfungen.",
+      "zipKeeps": "zip behält nur die Zeiten und lässt Verknüpfungen, Geräte und Pipes weg (das Sitzungsprotokoll nennt sie).",
+      "advanced": "Komprimierung…",
+      "compression": "zip-Komprimierung",
+      "deflate": "Deflate",
+      "store": "Speichern, für Dateien, die sich nicht komprimieren lassen",
+      "oneAtATime": "Der Download beginnt sofort und wird direkt auf die Festplatte geschrieben. Solange er läuft, bedient die Sitzung nichts anderes.",
+      "start": "Herunterladen",
+      "started": "Download von {{file}} gestartet",
+      "failed": "Der Download konnte nicht starten",
+      "notAllowed": "Ihre Rolle erlaubt das Durchsuchen, nicht das Herunterladen."
+    },
+    "busy": {
+      "download": "Download von {{file}} durch {{user}}: bisher {{bytes}}",
+      "find": "Eine Suche von {{user}} läuft",
+      "size": "{{user}} zählt eine Auswahl",
+      "anArchive": "einem Archiv",
+      "someone": "einen anderen Benutzer",
+      "wait": "Bis der Download endet, bedient die Sitzung nichts anderes; danach geht das Durchsuchen weiter.",
+      "listWaits": "Ein Download belegt die Sitzung: Dieser Ordner wird geladen, sobald er endet.",
+      "oneDownload": "In dieser Sitzung läuft bereits ein Download"
+    },
+    "sessions": {
+      "button": "Sitzungen auf Dateiebene ({{count}})",
+      "title": "Geöffnete Sitzungen auf Dateiebene",
+      "desc": "Sitzungen, die einen Wiederherstellungspunkt geöffnet halten. Jede belegt etwa 1 GiB Arbeitsspeicher des Servers; schließen Sie die, die Sie nicht mehr brauchen.",
+      "loading": "Sitzungen werden geladen…",
+      "none": "Es sind keine Sitzungen auf Dateiebene geöffnet.",
+      "vm": "VM",
+      "point": "Wiederherstellungspunkt",
+      "owner": "Geöffnet von",
+      "state": "Status",
+      "opened": "Geöffnet",
+      "closes": "Schließt spätestens",
+      "open": "Öffnen",
+      "close": "Schließen",
+      "closed": "Die Sitzung von {{vm}} ist geschlossen",
+      "closeFailed": "Die Sitzung konnte nicht geschlossen werden"
+    },
+    "toAgent": {
+      "button": "Auf Maschine wiederherstellen",
+      "title_one": "{{count}} Element auf eine Maschine wiederherstellen",
+      "title_other": "{{count}} Elemente auf eine Maschine wiederherstellen",
+      "machine": "Maschine",
+      "sameMachine": "die gesicherte Maschine",
+      "offline": "Der Agent dieser Maschine meldet sich nicht: Die Wiederherstellung beginnt, sobald er zurück ist, und schlägt nach 15 Minuten ohne ihn fehl.",
+      "where": "Wohin die Dateien kommen",
+      "folder": "In einen Ordner",
+      "folderHint": "Jede Datei behält Laufwerk und Ordner darunter: D:\\Restore\\C\\Users\\…",
+      "original": "An ihren ursprünglichen Ort",
+      "originalHint": "Jede Datei kommt an ihren eigenen Platz auf der Maschine zurück.",
+      "folderInvalid": "Geben Sie einen Ordner auf einem Laufwerk der Maschine an, etwa D:\\Restore, ohne .. und keine Freigabe.",
+      "overwrite": "Vorhandene Dateien ersetzen",
+      "overwriteOn": "Eine Datei gleichen Namens wird durch die aus dem Backup ersetzt.",
+      "overwriteOff": "Eine Datei gleichen Namens bleibt, wie sie ist; die Wiederherstellung nennt sie.",
+      "replaceWarning": "Dateien auf der Maschine werden mit ihrem Stand aus dem Backup überschrieben. Das lässt sich nicht rückgängig machen.",
+      "start": "Wiederherstellen",
+      "started": "Wiederherstellung auf {{name}} gestartet",
+      "startedText": "Der Agent von {{name}} holt die Dateien und schreibt sie; unter Aktivität sehen Sie, wie weit er ist und was er nicht schreiben konnte.",
+      "follow": "In Aktivität verfolgen",
+      "failed": "Die Wiederherstellung konnte nicht starten",
+      "folderHintPosix": "Jede Datei behält ihre Ordner darunter: /restore/var/www/…",
+      "folderInvalidPosix": "Geben Sie einen vollständigen Pfad an, etwa /restore, ohne „..“.",
+      "offlineWeb": "Die letzte Verbindung zu diesem Webserver ist fehlgeschlagen. Prüfen Sie sie zuerst unter Inventar.",
+      "startedTextWeb": "Dieser Server schreibt die Dateien auf {{name}}; unter Aktivität sehen Sie, wie weit er ist und was er nicht schreiben konnte."
+    }
+  },
+  "source": {
+    "label": "Was wiederhergestellt wird",
+    "vms": "Virtuelle Maschinen",
+    "agents": "Geräte und Webserver"
+  },
+  "agent": {
+    "machines": "Geräte und Webserver",
+    "machinesDesc": "Dateiweise gesichert, über den SYS-PROTECT-Agent oder über SFTP und FTP.",
+    "loading": "Maschinen werden geladen…",
+    "noMachines": "Noch kein Gerät und kein Webserver",
+    "noMachinesDesc": "Installieren Sie unter Inventar den Backup-Agent auf einer Windows- oder Linux-Maschine oder fügen Sie einen Webserver hinzu.",
+    "toInventory": "Zum Inventory",
+    "windows": "Windows",
+    "online": "online",
+    "offline": "offline",
+    "backupsOf": "Backups von {{name}}",
+    "backupsDesc": "Öffnen Sie ein Backup, um seine Dateien zu durchsuchen, herunterzuladen oder auf eine Maschine zurückzuschreiben.",
+    "loadingBackups": "Backups werden geladen…",
+    "noBackups": "Noch kein Backup dieser Maschine",
+    "noBackupsDesc": "Legen Sie eine Dateisicherung dafür an; jeder aufbewahrte Lauf ist ein Backup zum Wiederherstellen.",
+    "createJob": "Dateibackup anlegen",
+    "unknownTime": "Unbekannte Zeit",
+    "newest": "neuestes",
+    "browse": "Dateien durchsuchen",
+    "notAllowed": "Ihre Rolle erlaubt das Durchsuchen von Backups nicht.",
+    "chainBroken": "Eine Sicherung, auf der diese aufbaut, fehlt im Repository. Sie lässt sich daher nicht öffnen."
+  }
+}

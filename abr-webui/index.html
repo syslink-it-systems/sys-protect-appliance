@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright © 2026 Norvitex OÜ (AltaStor.com) -->
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0C1013" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#EEF3F6" media="(prefers-color-scheme: light)" />
+    <meta
+      name="description"
+      content="SYS-PROTECT — free, open-source VMware backup & replication. Sealed in stone: immutable, recoverable, and run on your own servers."
+    />
+    <!-- Brand type: Chakra Petch (headings, labels, numerals) + IBM Plex Sans
+         (body, captions) + JetBrains Mono (data tokens, terminal). All three are
+         self-hosted via @fontsource in src/styles/globals.css — the appliance
+         ships air-gapped, so a font CDN would render nothing. -->
+    <title>SYS-PROTECT · Backup &amp; Replication</title>
+    <!-- Restores the chosen theme before the first paint, so it must not be deferred. -->
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

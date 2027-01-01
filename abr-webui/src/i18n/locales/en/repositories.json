@@ -1,0 +1,656 @@
+{
+  "page": {
+    "title": "Repositories",
+    "description": "Where your backups live."
+  },
+  "kpi": {
+    "totalCapacity": "Total capacity",
+    "totalCapacityHint_one": "Across {{count}} repository",
+    "totalCapacityHint_other": "Across {{count}} repositories",
+    "totalCapacityVolumesHint_one": "{{count}} repository on {{volumes}} volume(s)",
+    "totalCapacityVolumesHint_other": "{{count}} repositories on {{volumes}} volume(s), each counted once",
+    "used": "Used capacity",
+    "usedHint": "{{pct}}% of total"
+  },
+  "health": {
+    "title": "Storage health",
+    "reclaimable": "Reclaimable",
+    "reclaimableHint": "pending garbage collection",
+    "inMaintenance": "In maintenance",
+    "integrityIssues": "Integrity issues"
+  },
+  "empty": {
+    "title": "No repositories yet",
+    "description": "Point SYS-PROTECT at storage you already own."
+  },
+  "type": {
+    "hardenedImmutable": {
+      "label": "Hardened Linux repository",
+      "short": "Hardened repository"
+    },
+    "objectLockS3": {
+      "label": "S3 storage",
+      "short": "Object storage"
+    },
+    "nfs": {
+      "label": "NFS share",
+      "short": "NFS share"
+    },
+    "smb": {
+      "label": "SMB / CIFS share",
+      "short": "SMB / CIFS share"
+    },
+    "local": {
+      "label": "Local storage",
+      "short": "Local storage"
+    }
+  },
+  "status": {
+    "healthy": "Healthy",
+    "warning": "Warning",
+    "critical": "Critical",
+    "unavailable": "Unavailable"
+  },
+  "integrity": {
+    "verified": {
+      "label": "Verified",
+      "blurb": "All chunks checksum-verified against the manifest."
+    },
+    "scanning": {
+      "label": "Scanning",
+      "blurb": "Re-hashing stored chunks and cross-checking the index."
+    },
+    "issues": {
+      "label": "Issues found",
+      "blurb": "Some chunks failed verification — a rescan or repair is advised."
+    },
+    "never": {
+      "label": "Never scanned",
+      "blurb": "This repository hasn't been integrity-checked yet."
+    }
+  },
+  "immutability": {
+    "summary": "{{mode}} lock · {{days}}",
+    "mode": {
+      "governance": "Governance",
+      "compliance": "Compliance"
+    },
+    "currentLabel": "Currently",
+    "validate": "Validate against the bucket",
+    "validating": "Validating…",
+    "validateHint": "Writes a locked test object, reads its retention back and tries to delete it — the only way to know the bucket really enforces what is configured here.",
+    "validateDirtyHint": "Validates the SAVED setting, not the change above. Save first to check the new one.",
+    "change": {
+      "unchanged": "",
+      "enabled_zero": "Backups written from now on will be locked. Nothing is stored here yet, so nothing is left behind.",
+      "enabled_one": "Backups written from now on will be locked. The {{count}} restore point already stored was written without a lock and stays deletable until you apply immutability to it below.",
+      "enabled_other": "Backups written from now on will be locked. The {{count}} restore points already stored were written without a lock and stay deletable until you apply immutability to them below.",
+      "strengthened_zero": "The stronger setting — a longer period, a stricter mode, or both — applies to backups written from now on.",
+      "strengthened_one": "The stronger setting — a longer period, a stricter mode, or both — applies to backups written from now on. The {{count}} restore point already stored keeps the lock it was written with: a written lock is never extended or strengthened by a settings change. Apply immutability to it below to bring it under the new one.",
+      "strengthened_other": "The stronger setting — a longer period, a stricter mode, or both — applies to backups written from now on. The {{count}} restore points already stored keep the locks they were written with: a written lock is never extended or strengthened by a settings change. Apply immutability to them below to bring them under the new one.",
+      "relaxed": "This only affects backups written from now on. Object Lock retention that is already written can never be shortened or removed, so everything already stored stays locked for its full original period.",
+      "disabled": "Backups written from now on will NOT be locked and can be deleted or overwritten. Anything already written under a lock stays locked until that lock expires."
+    },
+    "effect": {
+      "title": "What this does",
+      "limitationsTitle": "What it does not cover",
+      "warningsTitle": "Conflicts with the jobs writing here",
+      "existingProtected_one": "{{count}} stored restore point is under the current configuration.",
+      "existingProtected_other": "{{count}} stored restore points are under the current configuration.",
+      "existingUnprotected_one": "{{count}} stored restore point is not covered by the current configuration.",
+      "existingUnprotected_other": "{{count}} stored restore points are not covered by the current configuration."
+    },
+    "apply": {
+      "title": "Stored backups",
+      "description_one": "{{count}} restore point is already stored here. Changing the setting above never touches it; this puts it under the current lock, counted from now rather than from when it was written.",
+      "description_other": "{{count}} restore points are already stored here. Changing the setting above never touches them; this puts them under the current lock, counted from now rather than from when they were written.",
+      "action": "Apply to stored backups",
+      "needsEnabled": "Turn immutability on and save it before it can be applied to stored backups.",
+      "needsSaved": "Save the change above first — this applies the repository's saved setting, not the draft.",
+      "confirm_one": "Locks {{count}} stored restore point in {{mode}} mode for {{days}} days, counted from now. In compliance mode this cannot be undone by anyone, and the storage is paid for until it expires.",
+      "confirm_other": "Locks {{count}} stored restore points in {{mode}} mode for {{days}} days, counted from now. In compliance mode this cannot be undone by anyone, and the storage is paid for until it expires.",
+      "confirmAction": "Lock stored backups",
+      "toast": {
+        "done": "Stored backups locked",
+        "failed": "Could not lock the stored backups"
+      }
+    },
+    "toast": {
+      "existingNotCovered": {
+        "title": "{{name}} created with immutability on",
+        "description_one": "{{count}} backup already in this bucket was written without a lock and is not covered. Apply immutability to it from the repository's settings.",
+        "description_other": "{{count}} backups already in this bucket were written without a lock and are not covered. Apply immutability to them from the repository's settings."
+      }
+    }
+  },
+  "validation": {
+    "passedChecks_one": "{{count}} check passed",
+    "passedChecks_other": "{{count}} checks passed",
+    "check": {
+      "unknown": "{{name}}",
+      "bucket": "Bucket",
+      "region": "Region",
+      "endpoint_url": "Endpoint URL",
+      "endpoint_reachable": "Endpoint reachable",
+      "connectivity": "Bucket access",
+      "object_lock": "Object Lock on the bucket",
+      "versioning": "Bucket versioning",
+      "immutability": "Immutability",
+      "immutability_mode": "Lock mode",
+      "retention_period": "Retention period",
+      "write_retention": "Locked write",
+      "retention_readback": "Retention read back",
+      "worm_enforcement": "Delete refused",
+      "block_consistency": "Backup integrity",
+      "session_lock": "Locked sessions",
+      "exists": "Folder exists",
+      "is_directory": "Is a folder",
+      "readable": "Readable by the appliance",
+      "writable": "Writable by the appliance",
+      "permissions": "Folder permissions",
+      "filesystem_probe": "Test write",
+      "storage_location_consistency": "Same storage as recorded",
+      "format": "Path format",
+      "dns": "Server name resolves",
+      "mounted": "Share mounted"
+    }
+  },
+  "compression": {
+    "none": {
+      "label": "None",
+      "hint": "Fastest writes, no space savings"
+    },
+    "optimal": {
+      "label": "Optimal",
+      "hint": "Balanced ratio and CPU (recommended)"
+    },
+    "high": {
+      "label": "High",
+      "hint": "Maximum ratio, higher CPU cost"
+    }
+  },
+  "actions": {
+    "manage": "Manage {{name}}",
+    "editSettings": "Edit settings",
+    "setDefault": "Set as default",
+    "scanning": "Scanning…",
+    "rescan": "Rescan",
+    "verify": "Verify repository",
+    "verifying": "Verifying…",
+    "exitMaintenance": "Exit maintenance",
+    "enterMaintenance": "Enter maintenance",
+    "delete": "Delete repository",
+    "rebuild": "Rebuild from repository…"
+  },
+  "toast": {
+    "rescanStarted": {
+      "title": "Integrity scan started…",
+      "description": "Re-verifying every chunk in {{name}} against its manifest."
+    },
+    "rescanFailed": {
+      "title": "Couldn't start the integrity scan",
+      "description": "{{name}} could not be scanned. Try again in a moment."
+    },
+    "verifyOk": {
+      "title": "{{name}} verified"
+    },
+    "verifyFailed": {
+      "title": "{{name}} failed validation"
+    },
+    "defaultSet": {
+      "title": "{{name}} is the default repository",
+      "description": "New backup jobs store here unless you pick another repository."
+    },
+    "defaultFailed": {
+      "title": "Couldn't make {{name}} the default repository"
+    },
+    "maintenanceOn": {
+      "title": "Maintenance mode on",
+      "description": "{{name}} is read-only and jobs are paused while you service it."
+    },
+    "maintenanceOff": {
+      "title": "Maintenance mode off",
+      "description": "{{name}} is back online and accepting backups."
+    },
+    "maintenanceFailed": {
+      "title": "Couldn't change maintenance mode",
+      "description": "{{name}}'s maintenance state was not updated. Try again."
+    },
+    "rescanDone": {
+      "title": "{{name}} scanned"
+    }
+  },
+  "card": {
+    "openDetails": "Open {{name}} details",
+    "importedSubtitle": "Imported backups · read-only",
+    "threatLockedTitle": "Sealed by threat response — holds restore points for {{names}}",
+    "threatLocked": "Threat-locked",
+    "sessionsLocked": "Sessions locked",
+    "sessionsNotLocked": "Sessions not locked",
+    "hostsAccount": "Hosts: {{account}}",
+    "lockBackground": "Sessions not locked yet, and those that failed to lock, are locked by this appliance in the background every 15 minutes.",
+    "maintenance": "Maintenance",
+    "scanningIntegrity": "Scanning integrity",
+    "verifying": "Verifying",
+    "capacityOfFree": "of {{capacity}} · {{free}} free",
+    "volumeOfFree": "used of {{capacity}} on its volume · {{free}} free",
+    "backupData": "Backups here: {{size}}",
+    "elasticNote": "Elastic storage · no fixed capacity",
+    "percentUsed": "{{pct}}% used",
+    "criticallyFull": " · critically full",
+    "runningLow": " · running low",
+    "metric": {
+      "restorePoints": "Restore points",
+      "jobsWritingHere": "Jobs writing here"
+    }
+  },
+  "detail": {
+    "warningsTitle": "Needs attention",
+    "inMaintenance": "In maintenance · read-only, jobs paused",
+    "threatLockedTitle": "Threat-locked · sealed by threat response",
+    "threatLockedBody": "This repository holds restore points for {{names}}, currently under active threat investigation. The seal lifts automatically when the threat is contained or dismissed.",
+    "storagePath": "Storage path",
+    "mountPath": "Mounted at",
+    "hypervShare": "Hyper-V share",
+    "smbShare": "SMB share",
+    "notShared": "Not shared",
+    "hypervShareAccount": "as {{account}}",
+    "hypervShareHostAccount": "hosts as {{account}}",
+    "hypervShareNoAccount": "no account · VMware jobs only",
+    "sessionLock": {
+      "label": "Backup sessions",
+      "on": "Locked after each backup",
+      "off": "Not locked",
+      "locked": "The hosts open the share as {{account}}, which keeps only Read on each backup once it is written, so a compromised host cannot change or delete the backups written before.",
+      "noAccount": "Hyper-V and Proxmox VE jobs cannot use this repository: it has no account for the hosts to open the share with. Give it one in Edit settings.",
+      "notLockedSmb": "The hosts open the share as {{account}}, which may change and delete every backup in it. A host account, in Edit settings, locks each session after its backup.",
+      "notLockedShared": "The hosts open the share as {{account}}, which may change and delete every backup in it. Lock backup sessions, in Edit settings, locks each session after its backup.",
+      "countLocked": "{{count}} locked",
+      "countPending": "{{count}} not locked yet",
+      "countFailed": "{{count}} failed to lock",
+      "background": "this appliance locks them in the background every 15 minutes"
+    },
+    "immutability": "Immutability",
+    "immutabilityOff": "Off — backups stay deletable",
+    "immutabilityConfiguredNote_zero": "This is the configured setting. Run Verify repository to confirm the bucket really enforces it.",
+    "immutabilityConfiguredNote_one": "This is the configured setting and applies to backups written from now on. {{count}} restore point already stored keeps whatever lock it was written with. Run Verify repository to confirm the bucket really enforces it.",
+    "immutabilityConfiguredNote_other": "This is the configured setting and applies to backups written from now on. {{count}} restore points already stored keep whatever lock they were written with. Run Verify repository to confirm the bucket really enforces it.",
+    "immutabilityOffNote": "Backups written here can be deleted or overwritten. Edit settings to turn Object Lock on.",
+    "validationTitle": "Validation",
+    "shareAccount": "Share account",
+    "storageMode": "Storage mode",
+    "directNoDedup": "Direct (no dedup)",
+    "deduplicated": "Deduplicated",
+    "shareOffline": "· share offline",
+    "capacity": "Capacity",
+    "usedOfFree": "{{used}} of {{capacity}} · {{free}} free",
+    "usedElastic": "{{used}} used",
+    "elasticNote": "Elastic storage · no fixed capacity",
+    "lastScan": "Last scan",
+    "lastScanHint": "A rescan checks the restore points the catalog holds against the files in the repository, and counts backups in it the catalog does not know. Backups and restores do not need one.",
+    "jobsWriting": "Jobs writing to this repository",
+    "noJobsTarget": "No jobs currently target this repository.",
+    "footer": {
+      "rescan": "Rescan",
+      "maintenance": "Maintenance"
+    },
+    "device": "Reached through device"
+  },
+  "add": {
+    "defaultName": "New repository",
+    "toast": {
+      "failed": {
+        "title": "Couldn't add repository",
+        "description": "The appliance refused the request — check the path and capacity, then try again.",
+        "s3Description": "The appliance refused the request — check the bucket, endpoint, and access keys, then try again."
+      },
+      "shareOffline": {
+        "title": "Repository added, but the share is offline",
+        "description": "{{name}} — couldn't mount {{path}}. Check the host is reachable, the share exists, and the credentials are right."
+      },
+      "added": {
+        "title": "Repository added",
+        "smbDedup": "{{name}} — mounted, deduplicated, ready to receive backups.",
+        "smbDirect": "{{name}} — mounted, direct (no dedup), ready to receive backups.",
+        "ready": "{{name}} — {{size}} ready to receive backups.",
+        "readyElastic": "{{name}} — elastic storage, ready to receive backups."
+      },
+      "notShared": {
+        "title": "{{name}} was added, but isn't shared"
+      },
+      "found": {
+        "title": "{{name}} already holds backups",
+        "description": "{{count}} backup session(s) are stored there. Register them with Rebuild from repository in its menu."
+      }
+    },
+    "trigger": "Add repository",
+    "title": "Add repository",
+    "description": "Specify the backup repository settings.",
+    "nameLabel": "Name",
+    "nameDefaultHint": "Left empty, it is named “{{name}}”.",
+    "typeLabel": "Type",
+    "capacityLabel": "Capacity",
+    "capacityUnit": "Capacity unit",
+    "sharePathLabel": "Share path (UNC)",
+    "pathLabel": "Path",
+    "mountPathLabel": "Mounted on this appliance at",
+    "mountedByHandLabel": "Already mounted on this appliance",
+    "mountedByHandHint": "Leave this off and the appliance mounts the share itself, also after a restart. Turn it on only when you mounted the share yourself, for example in /etc/fstab.",
+    "mountPathHint": "The folder where you mounted the same share on this appliance. It keeps the manifests, merges chains and verifies backups there.",
+    "smbNotMounted": "Is the share mounted at {{path}}? This appliance reaches the share only through that folder, and an unreachable share or a mount that is missing reads as a folder that does not exist.",
+    "sharedHint": "This appliance shares a local repository's folder over SMB right away, so Hyper-V hosts can back up into it.",
+    "mountPathRequired": "Enter the folder this appliance mounts the share at.",
+    "shareCredentials": "Share credentials",
+    "username": "Username",
+    "password": "Password",
+    "domainLabel": "Domain / workgroup <1>(optional)</1>",
+    "credentialsNote": "Used to mount the SMB/CIFS share. The password is stored in the appliance credential vault and never shown again.",
+    "storageMode": "Storage mode",
+    "mode": {
+      "deduplicated": {
+        "title": "Deduplicated",
+        "hint": "Chunked + compressed on the share — saves space"
+      },
+      "direct": {
+        "title": "Direct",
+        "hint": "Whole files, no dedup — less CPU, faster restores"
+      }
+    },
+    "storageModeNote": "Turn dedup off when the share is on a dedup appliance/NAS, or when faster restores and lower CPU matter more than space.",
+    "adding": "Adding…",
+    "checking": "The appliance is checking the repository. On a slow server, or with a host account, this can take a few minutes.",
+    "blocker": {
+      "name": "Fix the name to add the repository.",
+      "s3Location": "Enter the bucket and region.",
+      "s3Keys": "Enter the access key and its secret.",
+      "s3Endpoint": "Fix the endpoint URL.",
+      "lockDays": "Fix the retention period of the lock.",
+      "unc": "Enter the share path as \\\\server\\share.",
+      "accounts": "Complete the accounts of the share.",
+      "mountPath": "Enter the folder the share is mounted at."
+    },
+    "s3": {
+      "bucketLabel": "Bucket",
+      "bucketRequired": "Enter a bucket name.",
+      "regionLabel": "Region",
+      "regionRequired": "Enter a region.",
+      "endpointLabel": "Endpoint",
+      "endpointHint": "Only for S3-compatible storage — leave empty for AWS S3.",
+      "endpointInvalid": "Enter a full http:// or https:// URL.",
+      "prefixLabel": "Prefix",
+      "optional": "(optional)",
+      "accessKeyLabel": "Access key ID",
+      "accessKeyRequired": "Enter an access key ID.",
+      "secretKeyLabel": "Secret access key",
+      "secretKeyShow": "Show secret access key",
+      "secretKeyHide": "Hide secret access key",
+      "secretKeyRequired": "Enter a secret access key.",
+      "verifyTlsLabel": "Verify TLS certificate",
+      "verifyTlsAria": "Verify the endpoint’s TLS certificate",
+      "immutability": {
+        "label": "Immutable backups (Object Lock)",
+        "hint": "Every backup written here is locked in the bucket for the retention period and cannot be deleted or overwritten until it expires — not by this appliance, and not by anyone who takes over its credentials.",
+        "aria": "Write backups under S3 Object Lock retention",
+        "modeLabel": "Lock mode",
+        "mode": {
+          "governance": "Governance",
+          "compliance": "Compliance"
+        },
+        "modeHint": {
+          "governance": "An account holding the bypass permission can still lift a lock early. Protects against a compromised backup account while leaving a deliberate administrator a way out.",
+          "compliance": "Nobody can shorten or remove a lock before it expires — not the appliance, not the account root. Storage is paid for until the last lock lapses."
+        },
+        "retentionLabel": "Lock for (days)",
+        "retentionInvalid": "Enter a whole number of days between 1 and {{max}}.",
+        "existingNote": "Applies to backups written from now on. Backups already in the bucket are not locked by this — put them under it from the repository's settings after it is created."
+      },
+      "test": "Test connection",
+      "testing": "Testing…"
+    },
+    "smb": {
+      "test": "Test connection",
+      "testing": "Testing…"
+    },
+    "otherServer": {
+      "hint": "Add it only when that server no longer uses this location, as when this appliance replaces it.",
+      "add": "Add anyway"
+    }
+  },
+  "delete": {
+    "toast": {
+      "deleted": {
+        "title": "Repository deleted",
+        "description": "{{name}} was removed: no new backups can target it. Its folder or bucket was left on the storage."
+      },
+      "failed": {
+        "title": "Couldn't delete repository",
+        "description": "{{name}} could not be removed. Try again in a moment."
+      }
+    },
+    "title": "Delete {{name}}?",
+    "description": "The repository is taken off this appliance, unmounted and unshared where it was, and no job can store in it. The folder or bucket itself is not deleted, and whatever files are left in it stay there. This can't be undone, but the same storage can be added again.",
+    "blockedDescription": "This repository can't be deleted yet:",
+    "jobsBlock_one": "<1>{{count}}</1> job still targets this repository — repoint or remove it first.",
+    "jobsBlock_other": "<1>{{count}}</1> jobs still target this repository — repoint or remove them first.",
+    "backupsBlock_one": "<1>{{count}}</1> restore point is still stored in this repository — delete it first, or wait until retention removes it.",
+    "backupsBlock_other": "<1>{{count}}</1> restore points are still stored in this repository — delete them first, or wait until retention removes them.",
+    "typeToConfirm": "Type <1>{{name}}</1> to confirm",
+    "deleting": "Deleting…"
+  },
+  "edit": {
+    "toast": {
+      "saved": {
+        "title": "Repository settings saved",
+        "descriptionGeneric": "{{name}}'s settings were updated."
+      },
+      "failed": {
+        "title": "Couldn't save repository settings",
+        "description": "{{name}}'s changes were not applied. Try again in a moment."
+      }
+    },
+    "title": "Edit repository",
+    "description": {
+      "name": "Change this repository's name.",
+      "smb": "Change this repository's name, the share path the hosts reach it by, the account they open it with, and its host account.",
+      "sharedLocal": "Change this repository's name, and whether its backup sessions are locked against the hosts.",
+      "s3": "Change this repository's name and its Object Lock setting."
+    },
+    "saving": "Saving…",
+    "saveSettings": "Save settings",
+    "savedStaysOpen": "Saved. The restore points already stored here ({{count}}) are not covered by it — put them under the lock below, or close."
+  },
+  "protect": {
+    "label": "Lock backup sessions",
+    "hint": "The hosts open this repository's share as {{account}}. Locked, that account keeps only Read on every backup, may write only into the session of a running backup, and each session is locked once its backup is written.",
+    "turningOn": "Saving locks every session already stored here and proves the share with a probe session; a share that fails is put back as it was. The folder's file system must keep POSIX ACLs (ext4, XFS). Refused while a backup or restore uses the repository.",
+    "turningOff": "Once saved, {{account}} may change and delete every backup in this repository again. Refused while a backup or restore uses the repository.",
+    "toast": {
+      "on": "{{name}}: backup sessions are locked",
+      "off": "{{name}}: backup sessions are no longer locked",
+      "failed": "Couldn't change the session lock"
+    }
+  },
+  "lockConfirm": {
+    "removeHost": {
+      "title": "Remove the host account?",
+      "description": "The hosts will open the share as {{repoAccount}} again, which may change and delete every backup written from now on: new backup sessions are no longer locked. Sessions already locked stay locked against {{account}}.",
+      "action": "Remove host account"
+    },
+    "protectOn": {
+      "title": "Lock backup sessions?",
+      "description": "{{account}} will keep only Read on the backups stored here, so a compromised host cannot change or delete them. Saving locks every session already stored and checks the share with a probe session; on a large repository this can take several minutes.",
+      "action": "Lock sessions"
+    },
+    "protectOff": {
+      "title": "Stop locking backup sessions?",
+      "description": "{{account}} will be able to change and delete every backup in this repository again, and so will anyone who takes over a Hyper-V host or Proxmox VE node.",
+      "action": "Stop locking"
+    }
+  },
+  "share": {
+    "label": "Share path (UNC)",
+    "optional": "(optional)",
+    "hint": "The path every Hyper-V host reaches this repository by. abr-vhdx-tool writes Hyper-V backups through it from the host.",
+    "hintMounted": "\\\\server\\share, optionally with a folder of the share after it. The appliance mounts it by itself; Hyper-V hosts and Proxmox VE nodes reach the repository by the same path.",
+    "hintDevice": "\\\\nas\\share, optionally with a folder of the share after it, as the device reaches it in its network: by name or IP address.",
+    "uncRequired": "Enter the share's UNC path: \\\\server\\share.",
+    "uncInvalid": "Enter a UNC path: \\\\server\\share, optionally with a folder of the share after it.",
+    "usernameLabel": "Repository account",
+    "passwordLabel": "Password",
+    "passwordUnchanged": "Unchanged",
+    "passwordRequired": "Enter the account's password.",
+    "accountHint": "This appliance opens the share with this account, and so do the hosts unless a host account is given below. The share must write as the user the appliance runs as (Samba's force user). Without an account, only VMware jobs can use the share.",
+    "accountHintMounted": "The appliance mounts the share with this account, and the hosts open it with it too unless a host account is given below. It needs write access. The server must offer SMB 3 with encryption, unless SMB2 is ticked below.",
+    "accountHintDevice": "An account on the NAS or file server, with write access. So that backups do not take the way through the internet, backed-up Windows machines get it for the length of a backup and write to the share themselves. The server must offer SMB 3 with encryption, unless SMB2 is ticked below.",
+    "accountRequired": "Enter the account the appliance mounts the share with.",
+    "smb2": {
+      "label": "SMB2",
+      "hint": "Only for an old NAS or file server without SMB 3. Left off, the share is opened with SMB 3, encrypted.",
+      "warning": "SMB 2 is not encrypted: the backups can be read on the network. Use it only in a trusted internal network, and only when the device cannot do SMB 3."
+    },
+    "host": {
+      "label": "Host account",
+      "hint": "Locks each backup session against the hosts once its backup is written. Hyper-V hosts and Proxmox VE nodes then get only this account, which keeps Read on finished backups, while the repository account stays on this appliance. Give it share permission Change and Read & execute on the folder.",
+      "usernameLabel": "Account",
+      "remove": "Remove host account",
+      "keep": "Keep host account",
+      "checkHint": "Saving it checks on the share, with both accounts, that a backup session can be opened, written and locked; a share that fails is refused with the reason.",
+      "removes": "Saving removes the host account {{account}}: the hosts get the repository account again and new sessions are not locked. Sessions already locked stay locked.",
+      "problem": {
+        "hostPassword": "Enter the host account's password.",
+        "hostNeedsAccount": "A host account needs the repository account above, with its password.",
+        "hostSameAccount": "The host account must be another account than the repository account."
+      }
+    },
+    "device": {
+      "browse": "Browse",
+      "hint": "When the NAS or file server is in a network this server does not reach, such as when the server is on the internet: choose a Windows device with the agent in that network. It needs no open ports.",
+      "hintChosen": "The server reaches the share through {{name}}. The device must be on during backups and restores; one that always runs is best."
+    }
+  },
+  "default": {
+    "chip": "Default",
+    "chipTitle": "New backup jobs store here unless you pick another repository"
+  },
+  "rebuild": {
+    "title": "Rebuild from {{name}}",
+    "description": "Register the backup sessions of this repository that the catalog does not hold, as after the loss of the database. Check first: it changes nothing.",
+    "configBackup": "Use the repository's configuration backup",
+    "configBackupHint": "Brings back what it recorded, keys and credentials included.",
+    "password": "Password of the configuration backup",
+    "previousCopy": "Take the previous copy instead of the current one",
+    "check": "Check",
+    "run": "Rebuild",
+    "checking": "Reading the repository…",
+    "rebuilding": "Rebuilding the catalog…",
+    "wouldRegister": "Would register {{points}} restore point(s) in {{chains}} chain(s) from {{sessions}} session folder(s); {{known}} already in the catalog.",
+    "registered": "Registered {{points}} restore point(s) in {{chains}} chain(s) from {{sessions}} session folder(s); {{known}} already in the catalog.",
+    "fromConfigBackup": "{{count}} of them come from the configuration backup.",
+    "jobDefinitions": "Jobs take their settings from the job definitions written <1></1>.",
+    "states": "{{gfs}} restore point(s) get their GFS marks back and {{bin}} go back to the recycle bin.",
+    "statesDone": "{{gfs}} restore point(s) got their GFS marks back and {{bin}} went back to the recycle bin.",
+    "broken": "{{missing}} restore point(s) lack a disk backup and {{broken}} have a broken chain.",
+    "configBackupThere": "The repository holds a configuration backup. With its password, keys and credentials come back too.",
+    "configBackupForAdmin": "The repository holds a configuration backup. An administrator can rebuild with it to bring back keys and credentials too.",
+    "foreign": "{{count}} session(s) were written by server {{server}} and are skipped.",
+    "adopt": "This server replaces it",
+    "jobs": "Jobs that come back, disabled ({{count}})",
+    "inventories": "Inventories that come back ({{count}})",
+    "source": {
+      "config-backup": "configuration backup",
+      "job-definitions": "job definitions",
+      "manifest": "manifests only",
+      "inventory-backup": "From an inventory backup"
+    },
+    "withoutKeys": "{{count}} encrypted chain(s) have no key in the catalog.",
+    "skipped": "Skipped: {{orphan}} orphan, {{foreign}} of another server, {{unreadable}} unreadable",
+    "brokenLinks": "Sessions without a parent ({{count}})",
+    "more": "and {{count}} more",
+    "openInventories": "Inventory",
+    "openJobs": "Jobs",
+    "completeInventories": "Give the restored inventories their address and credentials.",
+    "enableJobs": "Check the restored jobs, then enable them.",
+    "keys": "{{count}} encrypted chain(s) need their keys. Each key is tried on every chain.",
+    "key": "Encryption key {{number}}",
+    "anotherKey": "Add a key",
+    "tryKeys": "Try the keys",
+    "keyResult": "{{keyed}} restore point(s) got their key, {{unmatched}} open with no key given, {{unreadable}} cannot be read.",
+    "nothingLeft": "Nothing else is left to do.",
+    "inventoryBackups": {
+      "wouldUse_one": "{{count}} recreated inventory takes its name, cluster and nodes from an inventory backup ({{found}} inventories have backups here).",
+      "wouldUse_other": "{{count}} recreated inventories take their name, cluster and nodes from inventory backups ({{found}} inventories have backups here).",
+      "used_one": "{{count}} recreated inventory took its name, cluster and nodes from an inventory backup ({{found}} inventories have backups here).",
+      "used_other": "{{count}} recreated inventories took their name, cluster and nodes from inventory backups ({{found}} inventories have backups here).",
+      "jobNotRebuilt": "Inventory backup jobs are not rebuilt: create them again under Backup, with a password, to keep backing up those inventories."
+    }
+  },
+  "scan": {
+    "title": "Last rescan found",
+    "nothing": "Nothing that needs attention.",
+    "notInCatalog_one": "{{count}} backup session in this repository is not in the catalog. Rebuild from repository can register it.",
+    "notInCatalog_other": "{{count}} backup sessions in this repository are not in the catalog. Rebuild from repository can register them."
+  },
+  "manifests": {
+    "pendingTitle_one": "{{count}} restore point has no manifest in this repository",
+    "pendingTitle_other": "{{count}} restore points have no manifest in this repository",
+    "pendingBody": "The manifest is the repository's own record of a restore point. Without it the point restores as usual, but a rebuild of the catalog from this repository would not find it. A rescan or a verify saves the missing manifests.",
+    "pendingChip_one": "{{count}} without manifest",
+    "pendingChip_other": "{{count}} without manifest",
+    "saved_one": "Saved the missing manifest of {{count}} restore point.",
+    "saved_other": "Saved the missing manifests of {{count}} restore points.",
+    "failed_one": "The manifest of {{count}} restore point could not be saved: {{reason}}",
+    "failed_other": "The manifests of {{count}} restore points could not be saved: {{reason}}"
+  },
+  "configBackups": {
+    "title": "Configuration backups",
+    "description": "Encrypted copies of this appliance's configuration. The repository keeps the current one and the one before it.",
+    "storeOpen": "Back up now…",
+    "store": "Back up now",
+    "storeTitle": "Back up the configuration to {{name}}",
+    "storeDescription": "Stores a new current copy. The current one becomes the previous one, and the previous one is replaced.",
+    "stored": "Configuration stored in {{name}}",
+    "restoreOpen": "Restore…",
+    "restore": "Restore",
+    "restoring": "Restoring…",
+    "restoreTitle": "Restore the configuration from {{name}}",
+    "restoredFrom": "Configuration restored from {{name}}",
+    "restoreDescription": "The backup's jobs, restore points with their encryption keys, repositories, environments and users go into this appliance's catalog.",
+    "restoreWarning": "Records with the same ID are overwritten by the backup's, and everything else here is kept. An account with the same name as one in the backup is replaced by it and signed out, yours too if it is among them. Server settings in the backup are not applied.",
+    "restoredToast": "Configuration restored",
+    "passwordRequired": "Enter the password the copy was made with.",
+    "repositoryReplaced": "The backup holds a record of this repository of its own, which took this one's place.",
+    "copyLabel": "Copy to restore",
+    "which": {
+      "current": "Current",
+      "previous": "Previous"
+    },
+    "missing": "None",
+    "unreadable": "Cannot be read: {{reason}}",
+    "unreadableShort": "cannot be read",
+    "madeBy": "Version {{version}} · server {{server}}"
+  },
+  "browse": {
+    "title": "Browse the network of {{name}}",
+    "description": "Choose the share or folder for the backups. A device that is not listed opens by its name or IP address.",
+    "address": "Place in the network",
+    "network": "Network",
+    "open": "Open",
+    "searching": "Looking for devices in the network…",
+    "loading": "Opening…",
+    "username": "Account",
+    "signIn": "Sign in",
+    "retry": "Try again",
+    "back": "Back",
+    "emptyNetwork": "No file servers found. Enter the name or IP address of the NAS above.",
+    "emptyServer": "This device shows no shares. You can enter the name of the share above.",
+    "emptyFolder": "No folders here. You can use this place or make a folder.",
+    "newFolder": "New folder",
+    "create": "Create",
+    "choose": "Use this folder"
+  },
+  "device": {
+    "via": "through {{name}}",
+    "connected": "The server reaches this repository through the device {{name}}.",
+    "offline": "The device {{name}}, through which the server reaches this repository, is not connected."
+  }
+}

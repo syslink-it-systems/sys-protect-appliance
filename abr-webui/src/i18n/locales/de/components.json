@@ -1,0 +1,75 @@
+{
+  "devicePicker": {
+    "label": "Erreichbar über",
+    "direct": "Direkt von diesem Server",
+    "notConnected": "{{name}} ist gerade nicht verbunden. Sein Netzwerk ist erst wieder erreichbar, wenn das Gerät eingeschaltet und online ist.",
+    "offline": "{{name}} (nicht verbunden)",
+    "tooOld": "{{name}} (Agent-Update auf 1.5.0 nötig)"
+  },
+  "dataTable": {
+    "range": "{{start}}–{{end}} von {{total}}",
+    "selected_one": "{{count}} ausgewählt",
+    "selected_other": "{{count}} ausgewählt",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite"
+  },
+  "pipeline": {
+    "title": "Pipeline",
+    "bottleneck": "Engpass: {{label}}",
+    "bottleneckNone": "Engpass: —",
+    "bottleneckHint": "Abgeleitet daraus, wo die Übertragungspipe wartet – Rückstau am Repository vs. Warten auf den Gast-Lesevorgang / das LAN. Eine Best-Effort-Auswertung der Pipeline, keine Hardware-Messung.",
+    "bottleneckLabel": {
+      "source": "Quelle (Gast-Lesevorgang)",
+      "network": "Netzwerk (LAN)",
+      "target": "Ziel (Repository)"
+    },
+    "stage": {
+      "source": {
+        "label": "Quelle",
+        "sub": "Gast-Lesevorgang"
+      },
+      "network": {
+        "label": "Netzwerk",
+        "sub": "über das LAN"
+      },
+      "target": {
+        "label": "Ziel",
+        "sub": "Repository · physisch"
+      },
+      "pulled": "gelesen",
+      "pool": "Pool"
+    },
+    "caption": {
+      "staging": "Das Quellabbild wird auf der Appliance gelesen und bereitgestellt – die Übertragung zum Zielhost startet als Nächstes.",
+      "onWire": " ({{rate}} auf der Leitung)",
+      "incremental": "Rekonstruiert das Abbild mit <1>{{rate}}</1> logisch – ein inkrementeller Lauf gibt das vollständige Abbild aus dem Repository über localhost erneut aus, dies ist also kein Leitungs- oder Repository-Schreibdurchsatz.",
+      "processing": "Verarbeitet <1>{{rate}}</1> des Gast-Abbilds; der Repository-Schreibvorgang ist der physische Fußabdruck nach der Komprimierung.",
+      "fallback": "Der Repository-Schreibvorgang sind physische Bytes nach der Komprimierung."
+    }
+  },
+  "logViewer": {
+    "filter": {
+      "info": "Info",
+      "warnings": "Warnungen",
+      "errors": "Fehler"
+    },
+    "live": "live",
+    "autoScroll": "Auto-Scroll",
+    "autoScrollOn": "Auto-Scroll ist an: Die Ansicht folgt den neuesten Einträgen. Klicken oder nach oben scrollen, um hier anzuhalten.",
+    "autoScrollOff": "Auto-Scroll ist aus: Die Ansicht bleibt stehen, während weiter Einträge eintreffen. Klicken oder ans Ende scrollen, um wieder den neuesten Einträgen zu folgen.",
+    "stateOn": "an",
+    "stateOff": "aus",
+    "newEntries_one": "{{count}} neuer Eintrag",
+    "newEntries_other": "{{count}} neue Einträge",
+    "empty": {
+      "title": "Noch keine Log-Ausgabe",
+      "description": "Sobald der Lauf startet, werden hier Zeilen gestreamt."
+    }
+  },
+  "brand": {
+    "tagline": "Backup & Replikation"
+  },
+  "progressBar": {
+    "label": "Fortschritt"
+  }
+}
