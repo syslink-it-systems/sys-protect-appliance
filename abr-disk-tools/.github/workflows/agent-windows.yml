@@ -1,0 +1,84 @@
+# SPDX-License-Identifier: Apache-2.0
+#
+# The Windows agent on a real Windows: what Wine and the tests on Linux do not
+# show, such as signing in to a share and writing a backup to it.
+name: Agent on Windows
+
+on:
+  pull_request:
+    paths: ["agent/**", ".github/workflows/agent-windows.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          cmake -S agent -B build-agent -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++ -DCMAKE_RC_COMPILER=windres
+          cmake --build build-agent
+      - name: Protocol tests
+        run: build-agent/abr-agent-protocol-test.exe
+      - name: The check of restored files
+        run: build-agent/abr-agent-restore-test.exe
+      - name: The agent in its network
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python -m pip install --quiet aiohttp
+          python agent/test/windows_network_test.py build-agent/sys-protect-agent.exe
+
+  # The installer as the backup server hands it out: built on Debian as for a release, the settings written in with msibuild
+  installer:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 15
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends ca-certificates cmake curl git ninja-build g++-mingw-w64-ucrt64 msitools wixl
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          cmake -S agent -B build-agent -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE="$PWD/cmake/mingw-w64-x86_64.cmake"
+          cmake --build build-agent --target abr-agent-msi
+      - name: Write the settings in, as abr-core does
+        run: |
+          mkdir installers
+          cp build-agent/sys-protect-agent.msi installers/plain.msi
+          cp build-agent/sys-protect-agent.msi installers/configured.msi
+          msibuild installers/configured.msi \
+            -q "INSERT INTO \`Property\` (\`Property\`, \`Value\`) VALUES ('SERVER', 'https://127.0.0.1:9')" \
+            -q "INSERT INTO \`Property\` (\`Property\`, \`Value\`) VALUES ('TOKEN', 'abrt_test')" \
+            -q "INSERT INTO \`Property\` (\`Property\`, \`Value\`) VALUES ('THUMBPRINT', 'AABBCC')"
+      # abr-agent 1.5.0, the last one under the old name, for the upgrade
+      - name: Fetch the agent to upgrade from
+        run: |
+          curl -fsSL --retry 3 -o server.deb https://github.com/syslink-it-systems/abr-core/releases/download/v26.12.7/sys-protect-server_amd64.deb
+          dpkg-deb -x server.deb server
+          cp server/opt/altastor-backup/tools/abr-agent/abr-agent.msi installers/old.msi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installers
+          path: installers/
+          if-no-files-found: error
+
+  install:
+    needs: installer
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: installers
+          path: installers
+      - name: Install, upgrade and remove
+        run: agent/test/windows_install_test.ps1 -Folder installers
