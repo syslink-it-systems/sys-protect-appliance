@@ -1,0 +1,949 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright © 2026 Norvitex OÜ (AltaStor.com)
+
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import hmac
+import logging
+import os
+import re
+import secrets
+import threading
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from typing import Any
+from uuid import uuid4
+
+from pymongo.errors import PyMongoError
+
+from python.srv.core.mongo_db_wrapper import (
+    USERS,
+    catalog_records,
+    delete_other_sessions_for_user,
+    delete_session,
+    delete_sessions_for_user,
+    delete_user,
+    get_session,
+    persist_session,
+    persist_user,
+    renew_session,
+    replace_user_password,
+)
+from python.srv.core.server_defaults import env_int
+from python.srv.core.utils import utc_now
+
+from . import portal_sign_in, rbac, role_service, two_factor
+from .api_errors import ApiError, api_error
+from .attempt_limiter import Attempt, AttemptLimiter, TooManyAttempts, client_network
+
+LOGGER = logging.getLogger(__name__)
+
+NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 ._-]*$")
+MAX_USER_NAME_LENGTH = 64
+MIN_PASSWORD_LENGTH = 8
+MAX_PASSWORD_LENGTH = 128
+PASSWORD_SCHEME = "pbkdf2_sha256"
+PASSWORD_ITERATIONS = 600_000
+MAX_PASSWORD_ITERATIONS = 10_000_000
+PASSWORD_SALT_BYTES = 16
+ITERATIONS_PATTERN = re.compile(r"[0-9]{1,8}")
+_TIMING_SALT = bytes(PASSWORD_SALT_BYTES)
+
+# Failed sign-ins from one client address over all user names, and of one user name from all addresses, as multiples of
+# ABR_LOGIN_MAX_ATTEMPTS, which itself limits one user name from one address.
+ADDRESS_ATTEMPTS_FACTOR = 4
+NAME_ATTEMPTS_FACTOR = 10
+_ATTEMPTS = AttemptLimiter()
+_SESSION_RENEWAL_LOCK = threading.Lock()
+_USER_CHANGE_LOCK = threading.Lock()
+_SESSION_RENEWALS_IN_FLIGHT: set[str] = set()
+
+
+def session_ttl_seconds() -> int:
+    return env_int("ABR_SESSION_TTL_SECONDS")
+
+
+def web_session_ttl_seconds() -> int:
+    return env_int("ABR_WEB_SESSION_TTL_SECONDS")
+
+
+def web_session_ttl_min_seconds() -> int:
+    return env_int("ABR_WEB_SESSION_MIN_SECONDS")
+
+
+def web_session_ttl_max_seconds() -> int:
+    return env_int("ABR_WEB_SESSION_MAX_SECONDS")
+
+
+def web_session_lifetime_seconds() -> int:
+    return env_int("ABR_WEB_SESSION_LIFETIME_SECONDS", minimum=0)
+
+
+def login_max_attempts() -> int:
+    return env_int("ABR_LOGIN_MAX_ATTEMPTS")
+
+
+def login_lockout_seconds() -> int:
+    return env_int("ABR_LOGIN_LOCKOUT_SECONDS")
+
+
+def _derive(raw_password: str, salt: bytes, iterations: int) -> bytes:
+    return hashlib.pbkdf2_hmac("sha256", raw_password.encode("utf-8"), salt, iterations)
+
+
+def hash_password(raw_password: str) -> str:
+    salt = os.urandom(PASSWORD_SALT_BYTES)
+    digest = _derive(raw_password, salt, PASSWORD_ITERATIONS)
+    return "$".join(
+        (PASSWORD_SCHEME, str(PASSWORD_ITERATIONS), base64.b64encode(salt).decode(), base64.b64encode(digest).decode())
+    )
+
+
+def _legacy_hash(name: str, raw_password: str) -> str:
+    return hashlib.sha256(f"{name},{raw_password}".encode()).hexdigest()
+
+
+def _derived_parts(stored: str) -> tuple[int, bytes, bytes] | None:
+    parts = stored.split("$")
+    if len(parts) != 4 or parts[0] != PASSWORD_SCHEME or not ITERATIONS_PATTERN.fullmatch(parts[1]):
+        return None
+    iterations = int(parts[1])
+    if not 1 <= iterations <= MAX_PASSWORD_ITERATIONS:
+        return None
+    try:
+        return iterations, base64.b64decode(parts[2], validate=True), base64.b64decode(parts[3], validate=True)
+    except (binascii.Error, ValueError):
+        return None
+
+
+def _spend_hash_time(raw_password: str) -> None:
+    _derive(raw_password, _TIMING_SALT, PASSWORD_ITERATIONS)
+
+
+def _verify_password(user: dict[str, Any], raw_password: str) -> bool:
+    stored = str(user.get("passwd") or "")
+    if stored.startswith(PASSWORD_SCHEME + "$"):
+        parts = _derived_parts(stored)
+        if parts is None:
+            _spend_hash_time(raw_password)
+            return False
+        iterations, salt, digest = parts
+        return hmac.compare_digest(_derive(raw_password, salt, iterations), digest)
+    _spend_hash_time(raw_password)
+    return hmac.compare_digest(_legacy_hash(_hash_name(user, str(user["name"])), raw_password).encode(), stored.encode())
+
+
+def _needs_rehash(user: dict[str, Any]) -> bool:
+    parts = _derived_parts(str(user.get("passwd") or ""))
+    return parts is None or parts[0] != PASSWORD_ITERATIONS
+
+
+def _hash_name(user: dict[str, Any], name: str) -> str:
+    """The name a user's legacy password hash was made with. A rename without
+    a new password keeps the old name for it in ``passwd_name``, since the hash
+    can only be made again from the password itself."""
+    return str(user.get("passwd_name") or name)
+
+
+def _rehash_after_sign_in(user: dict[str, Any], raw_password: str) -> None:
+    if not _needs_rehash(user):
+        return
+    try:
+        replace_user_password(user["id"], str(user.get("passwd") or ""), hash_password(raw_password))
+    except (ApiError, PyMongoError) as exc:
+        LOGGER.warning("Could not store the new password hash of user %s; it is tried again at the next sign-in: %s",
+                       user.get("name"), exc)
+
+
+def _now_dt() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _parse_dt(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def _proof_key(name: str) -> str:
+    """The count of wrong second factors and of wrong own passwords in a session. Only who already has the password or
+    a session can fill it, so it is strict and holds for every address, sign-in included."""
+    return f"proof:{name.strip().lower()}"
+
+
+def _sign_in_keys(name: str, client: str) -> tuple[str, str, str]:
+    lowered = name.strip().lower()
+    return f"sign-in:{client}:{lowered}", f"address:{client}", f"name:{lowered}"
+
+
+@contextmanager
+def _counted(limits: dict[str, int], message: str = "Too many failed attempts. Try again later.") -> Iterator[Attempt]:
+    try:
+        with _ATTEMPTS.attempt(limits, login_lockout_seconds()) as attempt:
+            yield attempt
+    except TooManyAttempts:
+        raise api_error(429, "too_many_attempts", message) from None
+
+
+def reset_login_lockout_state_for_testing() -> None:
+    _ATTEMPTS.reset()
+
+
+def _public_user(user: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": user["id"],
+        "name": user["name"],
+        "fullName": user.get("fullName", ""),
+        "role": user.get("role"),
+        "enabled": rbac.is_enabled(user),
+        "created_at": user.get("created_at"),
+        "passwordPolicyExempt": bool(user.get("password_policy_exempt", False)),
+        "totpEnabled": bool(user.get("totp_enabled", False)),
+    }
+
+
+def _find_user_by_name(name: str) -> dict[str, Any] | None:
+    lowered = name.strip().lower()
+    return next((user for user in catalog_records(USERS) if str(user.get("name") or "").lower() == lowered), None)
+
+
+def _is_from_portal(user: dict[str, Any]) -> bool:
+    return bool(user.get("portal_id"))
+
+
+def list_users() -> list[dict[str, Any]]:
+    """The users of this server. The provider's people, who sign in from the portal, are not among them."""
+    return [
+        _public_user(user)
+        for user in sorted(catalog_records(USERS), key=lambda item: str(item.get("name") or "").lower())
+        if not _is_from_portal(user)
+    ]
+
+
+def get_user(user_id: str) -> dict[str, Any]:
+    return _public_user(_listed_user_or_404(user_id))
+
+
+def _listed_user_or_404(user_id: str) -> dict[str, Any]:
+    user = _user_or_404(user_id)
+    if _is_from_portal(user):
+        raise api_error(404, "user_not_found", f"User not found: {user_id}")
+    return user
+
+
+def _user_or_404(user_id: str) -> dict[str, Any]:
+    user = USERS.get(user_id)
+    if user is None:
+        raise api_error(404, "user_not_found", f"User not found: {user_id}")
+    return user
+
+
+def _role_or_422(value: Any) -> str:
+    role = rbac.resolve_role(value)
+    if role is None:
+        known = ", ".join(role.id for role in rbac.ROLES) + ", or a custom role's ID or name"
+        if value is None or value == "":
+            raise api_error(422, "invalid_user", f"A role is required: one of {known}.")
+        raise api_error(422, "invalid_role", f"Unknown role {value!r}: use one of {known}.", role=value)
+    return role.id
+
+
+def _refuse_losing_the_last_administrator(user: dict[str, Any], change: str) -> None:
+    """At least one enabled Administrator must remain, or nobody could manage
+    users and roles any more."""
+    if not rbac.is_active_administrator(user):
+        return
+    others = [
+        other for other in rbac.active_administrators(catalog_records(USERS))
+        # The provider's people are no administrator the customer could turn to in the console
+        if other["id"] != user["id"] and not _is_from_portal(other)
+    ]
+    if not others:
+        raise api_error(
+            409,
+            "last_administrator",
+            f"Cannot {change} {user['name']}: it is the last active Administrator. "
+            "Give another enabled user the Administrator role first.",
+            user_id=user["id"],
+        )
+
+
+def password_problem(name: str, password: Any) -> str | None:
+    if not isinstance(password, str) or len(password) < MIN_PASSWORD_LENGTH:
+        return f"Password must be at least {MIN_PASSWORD_LENGTH} characters."
+    if len(password) > MAX_PASSWORD_LENGTH:
+        return f"Password must be at most {MAX_PASSWORD_LENGTH} characters."
+    if not password.strip():
+        return "Password cannot be only spaces."
+    if password.strip().lower() == name.strip().lower():
+        return "Password cannot be the user name."
+    return None
+
+
+def _user_name_or_422(value: Any) -> str:
+    name = str(value or "").strip()
+    if not NAME_PATTERN.fullmatch(name):
+        raise api_error(
+            422,
+            "invalid_user",
+            "User name must use Latin letters, numbers, spaces, dots, underscores, or hyphens, "
+            "and cannot start with a separator.",
+        )
+    if len(name) > MAX_USER_NAME_LENGTH:
+        raise api_error(422, "invalid_user", f"User name must be at most {MAX_USER_NAME_LENGTH} characters.")
+    return name
+
+
+def _refuse_taken_name(name: str, *, user_id: str | None = None) -> None:
+    existing = _find_user_by_name(name)
+    if existing is not None and existing["id"] != user_id:
+        raise api_error(409, "user_exists", f"A user named {name!r} already exists.")
+
+
+def create_user(
+    payload: dict[str, Any], *, enforce_password_policy: bool = True, acting_user_id: str | None = None
+) -> dict[str, Any]:
+    name = _user_name_or_422(payload.get("name"))
+    full_name = str(payload.get("fullName") or "").strip()
+    password = payload.get("password")
+
+    problem = password_problem(name, password)
+    if problem and enforce_password_policy:
+        raise api_error(422, "invalid_user", problem)
+    role = _role_or_422(payload.get("role"))
+    role_service.ensure_can_manage_user(acting_user_id, function_id="user.create", new_role=role)
+    _refuse_taken_name(name)
+
+    now = utc_now()
+    record = {
+        "id": str(uuid4()),
+        "name": name,
+        "fullName": full_name,
+        "role": role,
+        "enabled": True,
+        "passwd": hash_password(password),
+        "created_at": now,
+        "updated_at": now,
+        # True only when the actual password fails the password policy (so a
+        # bootstrap account using a strong password isn't nagged just because
+        # enforcement was skipped for it). Surfaced to callers so CLI/UI can
+        # prompt to fix it until there's a real change-password flow.
+        "password_policy_exempt": problem is not None,
+    }
+    persist_user(record)
+    return _public_user(record)
+
+
+def update_user(
+    user_id: str, payload: dict[str, Any], *, acting_user_id: str | None = None
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    with _USER_CHANGE_LOCK:
+        return _update_user(user_id, payload, acting_user_id=acting_user_id)
+
+
+def _update_user(
+    user_id: str, payload: dict[str, Any], *, acting_user_id: str | None = None
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Change a user's name, full name, role, enabled state or password, or
+    reset their two-factor sign-in. Answers the user and what changed, as
+    ``{field: {"from": old, "to": new}}`` (a new password only as its field,
+    without values). Nobody changes their own role, nor a user whose role allows
+    more than the caller's."""
+    user = _listed_user_or_404(user_id)
+    new_role = _role_or_422(payload["role"]) if payload.get("role") is not None else None
+    role_service.ensure_can_manage_user(
+        acting_user_id,
+        function_id="user.edit",
+        target=user,
+        new_role=new_role if new_role != user.get("role") else None,
+    )
+    updated = dict(user)
+    if "name" in payload and payload["name"] is not None:
+        updated["name"] = _user_name_or_422(payload["name"])
+        _refuse_taken_name(updated["name"], user_id=user_id)
+    password = payload.get("password")
+    if password is not None:
+        if user_id == acting_user_id:
+            raise api_error(
+                409,
+                "own_password",
+                "Change your own password with your current one: Change password in the console, "
+                "or abr auth change-password.",
+                user_id=user_id,
+            )
+        problem = password_problem(updated["name"], password)
+        if problem:
+            raise api_error(422, "invalid_user", problem)
+        updated["passwd"] = hash_password(password)
+        updated.pop("passwd_name", None)
+        updated["password_policy_exempt"] = False
+    elif updated["name"] != user["name"] and _derived_parts(str(user.get("passwd") or "")) is None:
+        updated["passwd_name"] = _hash_name(user, user["name"])
+    if "fullName" in payload and payload["fullName"] is not None:
+        updated["fullName"] = str(payload["fullName"]).strip()
+    if new_role is not None:
+        updated["role"] = new_role
+    if "enabled" in payload and payload["enabled"] is not None:
+        if not isinstance(payload["enabled"], bool):
+            raise api_error(422, "invalid_user", "enabled must be true or false.")
+        updated["enabled"] = payload["enabled"]
+    reset_totp = payload.get("totp_reset") is not None
+    if reset_totp:
+        if not isinstance(payload["totp_reset"], bool):
+            raise api_error(422, "invalid_user", "totp_reset must be true or false.")
+        # A stolen session must not be able to shed its own second factor.
+        if user_id == acting_user_id:
+            raise api_error(
+                409,
+                "own_totp",
+                "Turn off your own two-factor sign-in with your password and a code, under Settings -> "
+                "Security in the Web UI.",
+                user_id=user_id,
+            )
+        reset_totp = payload["totp_reset"] and bool(user.get("totp_enabled"))
+        if reset_totp:
+            updated.update(two_factor.CLEARED)
+
+    changes = {
+        field: {"from": user.get(field), "to": updated.get(field)}
+        for field in ("name", "fullName", "role", "enabled")
+        if user.get(field) != updated.get(field)
+    }
+    if password is not None:
+        changes["password"] = {"from": None, "to": None}
+    if reset_totp:
+        changes["totpEnabled"] = {"from": True, "to": False}
+    if not changes:
+        return _public_user(user), changes
+    if not rbac.is_active_administrator(updated):
+        _refuse_losing_the_last_administrator(user, "disable" if not rbac.is_enabled(updated) else "demote")
+
+    updated["updated_at"] = utc_now()
+    persist_user(updated)
+    # A new password set by somebody else signs the user out everywhere: who
+    # holds a session now no longer knows the password it was opened with. A
+    # reset second factor does too: it usually follows a lost phone.
+    if not rbac.is_enabled(updated) or password is not None or reset_totp:
+        delete_sessions_for_user(user_id)
+    return _public_user(updated), changes
+
+
+def remove_user(user_id: str, *, acting_user_id: str | None = None) -> dict[str, Any]:
+    with _USER_CHANGE_LOCK:
+        return _remove_user(user_id, acting_user_id=acting_user_id)
+
+
+def _remove_user(user_id: str, *, acting_user_id: str | None = None) -> dict[str, Any]:
+    user = _listed_user_or_404(user_id)
+    role_service.ensure_can_manage_user(acting_user_id, function_id="user.delete", target=user)
+    _refuse_losing_the_last_administrator(user, "delete")
+    if len(USERS) <= 1:
+        raise api_error(
+            409,
+            "last_user",
+            "Cannot delete the last remaining user: this would lock everyone out of the API.",
+        )
+    delete_user(user_id)
+    delete_sessions_for_user(user_id)
+    return {"id": user_id, "deleted": True}
+
+
+def change_password(user_id: str, current_password: str, new_password: str, *, keep_token: str) -> dict[str, Any]:
+    with _USER_CHANGE_LOCK:
+        return _change_password(user_id, current_password, new_password, keep_token=keep_token)
+
+
+def _change_password(user_id: str, current_password: str, new_password: str, *, keep_token: str) -> dict[str, Any]:
+    user = USERS.get(user_id)
+    if user is None:
+        raise api_error(404, "user_not_found", f"User not found: {user_id}")
+
+    name = str(user["name"])
+    key = _proof_key(name)
+
+    # A lockout that holds for login too: a stolen-but-not-yet-invalidated token
+    # shouldn't let an attacker brute-force the current password offline via
+    # this endpoint just because they're already holding a session.
+    with _counted({key: login_max_attempts()}) as attempt:
+        if not _verify_password(user, current_password):
+            attempt.failed = True
+            raise api_error(401, "invalid_credentials", "Current password is incorrect.")
+    # The password alone must not reset the count of wrong codes.
+    if not user.get("totp_enabled"):
+        _ATTEMPTS.clear(key)
+
+    problem = password_problem(name, new_password)
+    if problem:
+        raise api_error(422, "invalid_user", problem)
+    if _verify_password(user, new_password):
+        raise api_error(422, "invalid_user", "The new password must differ from the current one.")
+
+    updated = dict(user)
+    updated["passwd"] = hash_password(new_password)
+    updated.pop("passwd_name", None)
+    updated["password_policy_exempt"] = False
+    updated["updated_at"] = utc_now()
+    persist_user(updated)
+
+    # Everywhere else gets logged out; the session making this call (which
+    # just proved it knows the new/current password) stays valid.
+    delete_other_sessions_for_user(user_id, keep_token)
+
+    return _public_user(updated)
+
+
+def _use_second_factor(
+    user: dict[str, Any], totp_code: str | None, recovery_code: str | None, *, status: int
+) -> dict[str, Any]:
+    """Accept the user's second factor, a code from the authenticator app or
+    an unused recovery code, through the shared validation in ``two_factor``,
+    and use it up. A refused one counts against the sign-in lockout."""
+    if totp_code and recovery_code:
+        raise api_error(
+            422, "invalid_argument", "Give a code from the authenticator app or a recovery code, not both."
+        )
+    with _counted({_proof_key(str(user["name"])): login_max_attempts()}) as attempt:
+        try:
+            if recovery_code:
+                return two_factor.use_recovery_code(user["id"], recovery_code, status=status)
+            return two_factor.use_totp_code(user["id"], totp_code, status=status)
+        except ApiError as exc:
+            attempt.failed = exc.code in two_factor.REFUSALS
+            raise
+
+
+def login(
+    name: str,
+    password: str,
+    *,
+    client_type: str = "web",
+    duration_seconds: int | None = None,
+    totp_code: str | None = None,
+    recovery_code: str | None = None,
+    client_address: str | None = None,
+) -> dict[str, Any]:
+    """Sign a user in. Wrong passwords are counted for the name and the client's address together, so that a stranger
+    cannot lock somebody else out, and with higher limits for the address and for the name alone."""
+    message = "Too many failed login attempts. Try again later."
+    limit = login_max_attempts()
+    proof_key = _proof_key(name)
+    sign_in_key, address_key, name_key = _sign_in_keys(name, client_network(client_address))
+    try:
+        _ATTEMPTS.ensure_open(proof_key, limit, login_lockout_seconds())
+    except TooManyAttempts:
+        raise api_error(429, "too_many_attempts", message) from None
+
+    limits = {sign_in_key: limit, address_key: limit * ADDRESS_ATTEMPTS_FACTOR, name_key: limit * NAME_ATTEMPTS_FACTOR}
+    with _counted(limits, message) as attempt:
+        user = _find_user_by_name(name)
+        if user is None:
+            _spend_hash_time(password)
+        if user is None or not _verify_password(user, password):
+            attempt.failed = True
+            raise api_error(401, "invalid_credentials", "Invalid username or password.")
+
+    _ensure_may_sign_in(user)
+
+    client = "web" if client_type == "web" else "cli"
+
+    if client == "web" and duration_seconds is not None:
+        _ensure_web_session_duration(duration_seconds)
+
+    # Last of the checks, so that nothing refused afterwards wastes the code,
+    # and only then are the failures cleared: a correct password alone must not
+    # reset the count, or whoever holds it could guess codes without limit.
+    used_recovery_code = bool(user.get("totp_enabled") and recovery_code)
+    if user.get("totp_enabled"):
+        if not totp_code and not recovery_code:
+            raise api_error(401, "totp_required", "Enter the code from your authenticator app.")
+        user = _use_second_factor(user, totp_code, recovery_code, status=401)
+    _ATTEMPTS.clear(sign_in_key, proof_key)
+    _rehash_after_sign_in(user, password)
+    return {
+        **_open_session(user, client, duration_seconds),
+        **({"recovery_codes_left": len(user.get("totp_recovery") or [])} if used_recovery_code else {}),
+    }
+
+
+def _ensure_may_sign_in(user: dict[str, Any]) -> None:
+    if not rbac.is_enabled(user):
+        raise api_error(403, "account_disabled", "This account is disabled. Ask an Administrator to enable it.")
+    if rbac.role_id_of(user) is None:
+        raise api_error(
+            403, "role_invalid", "This account has no valid role. Ask an Administrator to assign one.",
+            role=user.get("role"),
+        )
+
+
+def _open_session(user: dict[str, Any], client: str, duration_seconds: int | None = None) -> dict[str, Any]:
+    now = _now_dt()
+    token = secrets.token_urlsafe(32)
+    session = {
+        "token": token,
+        "user_id": user["id"],
+        "expires_at": (now + timedelta(seconds=session_ttl_seconds())).isoformat(),
+        "created_at": utc_now(),
+        "client": client,
+    }
+    if client == "web":
+        lifetime = web_session_lifetime_seconds()
+        session["idle_timeout_seconds"] = duration_seconds if duration_seconds is not None else web_session_ttl_seconds()
+        session["absolute_expires_at"] = (now + timedelta(seconds=lifetime)).isoformat() if lifetime else None
+        session["expires_at"] = _renewed_expiry(session, now).isoformat()
+    persist_session(session)
+    return {
+        "token": token,
+        **_session_expiry(session),
+        "user": _public_user(user),
+        "permissions": rbac.allowed_functions(user["role"]),
+    }
+
+
+def _free_portal_name(email: str) -> str:
+    """A name the portal's user can have here: an e-mail address has characters that a name has not."""
+    base = "portal." + (re.sub(r"[^A-Za-z0-9._-]+", "-", email).strip("-") or "user")[:MAX_USER_NAME_LENGTH - 12]
+    name, number = base, 2
+    while _find_user_by_name(name) is not None:
+        name, number = f"{base}-{number}", number + 1
+    return name
+
+
+def user_of_portal_ticket(ticket: str) -> dict[str, Any]:
+    """The user here of the portal's user a ticket is for, made the first time. Uses the ticket up."""
+    person = portal_sign_in.redeem(ticket)
+    with _USER_CHANGE_LOCK:
+        user = next((user for user in catalog_records(USERS) if user.get("portal_id") == person.portal_id), None)
+        if user is None:
+            now = utc_now()
+            user = {
+                "id": str(uuid4()),
+                "name": _free_portal_name(person.email),
+                "fullName": person.full_name,
+                "role": rbac.ADMINISTRATOR,
+                "enabled": True,
+                # No password matches this, so only the portal signs this user in
+                "passwd": "",
+                "portal_id": person.portal_id,
+                "created_at": now,
+                "updated_at": now,
+                "password_policy_exempt": False,
+            }
+            persist_user(user)
+        else:
+            # Nobody here sees or changes this user, so a role from before that was so must not stay
+            current = {
+                **user, "fullName": person.full_name or user.get("fullName", ""), "role": rbac.ADMINISTRATOR, "enabled": True,
+            }
+            if current != user:
+                user = {**current, "updated_at": utc_now()}
+                persist_user(user)
+    return user
+
+
+def open_portal_session(user: dict[str, Any]) -> dict[str, Any]:
+    _ensure_may_sign_in(user)
+    return _open_session(user, "web")
+
+
+def _ensure_own_password(user: dict[str, Any], password: str) -> None:
+    """Check the password of a signed-in user, with a lockout that holds for login too.
+    Refused with 422, because a 401 tells a client its session has ended."""
+    name = str(user["name"])
+    with _counted({_proof_key(name): login_max_attempts()}) as attempt:
+        if not _verify_password(user, password):
+            attempt.failed = True
+            raise api_error(422, "invalid_password", "The password is incorrect.")
+
+
+def _reauthenticate(
+    user: dict[str, Any], password: str, totp_code: str | None, recovery_code: str | None
+) -> dict[str, Any]:
+    """What a change to a user's own second factor takes besides the session:
+    the password and, while two-factor sign-in is on, a code or a recovery
+    code. A stolen session alone must not be able to change or remove it."""
+    _ensure_own_password(user, password)
+    if user.get("totp_enabled"):
+        if not totp_code and not recovery_code:
+            raise api_error(
+                422, "totp_required", "Enter a code from your authenticator app, or a recovery code."
+            )
+        user = _use_second_factor(user, totp_code, recovery_code, status=422)
+    _ATTEMPTS.clear(_proof_key(str(user["name"])))
+    return user
+
+
+def start_totp_setup(
+    user_id: str, password: str, *, totp_code: str | None = None, recovery_code: str | None = None
+) -> dict[str, Any]:
+    """Give the user a new secret to scan: enrollment, or re-enrollment while
+    two-factor sign-in is on. Nothing changes at sign-in until ``enable_totp``
+    has seen a code made from it; until then the current secret keeps working,
+    and starting again replaces the new one."""
+    user = _reauthenticate(_user_or_404(user_id), password, totp_code, recovery_code)
+    secret = two_factor.new_secret()
+    persist_user({**user, "totp_pending_secret": secret, "updated_at": utc_now()})
+    return two_factor.provisioning(secret, str(user["name"]))
+
+
+def enable_totp(user_id: str, code: str, *, keep_token: str) -> dict[str, Any]:
+    """Make the secret from ``start_totp_setup`` the user's, once the
+    authenticator app has shown it holds it; a previous secret stops working.
+    Answers new recovery codes, which are never shown again and replace any
+    earlier ones, and signs the user out everywhere else: those sessions never
+    gave a code made from this secret."""
+    user = _user_or_404(user_id)
+    pending = user.get("totp_pending_secret")
+    if not pending:
+        raise api_error(409, "totp_setup_required", "Start the two-factor setup first.")
+    step = two_factor.check_totp(pending, code, last_step=None, status=422)
+    recovery_codes, digests = two_factor.new_recovery_codes(user_id)
+    updated = {
+        **user,
+        "totp_enabled": True,
+        "totp_secret": pending,
+        "totp_pending_secret": None,
+        "totp_last_step": step,
+        "totp_recovery": digests,
+        "updated_at": utc_now(),
+    }
+    persist_user(updated)
+    delete_other_sessions_for_user(user_id, keep_token)
+    return {"user": _public_user(updated), "recovery_codes": recovery_codes}
+
+
+def disable_totp(
+    user_id: str, password: str, *, totp_code: str | None = None, recovery_code: str | None = None
+) -> dict[str, Any]:
+    """Turn the user's own two-factor sign-in off."""
+    user = _user_or_404(user_id)
+    if not user.get("totp_enabled"):
+        raise api_error(409, "totp_not_enabled", "Two-factor sign-in is not on.")
+    user = _reauthenticate(user, password, totp_code, recovery_code)
+    updated = {**user, **two_factor.CLEARED, "updated_at": utc_now()}
+    persist_user(updated)
+    return _public_user(updated)
+
+
+def regenerate_recovery_codes(
+    user_id: str, password: str, *, totp_code: str | None = None, recovery_code: str | None = None
+) -> dict[str, Any]:
+    """A new set of recovery codes for the user; every earlier one stops
+    working."""
+    user = _user_or_404(user_id)
+    if not user.get("totp_enabled"):
+        raise api_error(409, "totp_not_enabled", "Two-factor sign-in is not on.")
+    user = _reauthenticate(user, password, totp_code, recovery_code)
+    recovery_codes, digests = two_factor.new_recovery_codes(user_id)
+    persist_user({**user, "totp_recovery": digests, "updated_at": utc_now()})
+    return {"recovery_codes": recovery_codes}
+
+
+def whoami(user_id: str, token: str | None = None) -> dict[str, Any]:
+    user = _user_or_404(user_id)
+    role = rbac.get_role(rbac.role_id_of(user))
+    session = get_session(token) if token else None
+    return {
+        "user": _public_user(user),
+        "role": rbac.role_to_dto(role, with_permissions=False) if role else None,
+        "permissions": rbac.allowed_functions(role.id if role else None),
+        **({"recovery_codes_left": len(user.get("totp_recovery") or [])} if user.get("totp_enabled") else {}),
+        **(_session_expiry(session) if session else {}),
+    }
+
+
+def _ensure_web_session_duration(duration_seconds: Any) -> None:
+    minimum, maximum = web_session_ttl_min_seconds(), web_session_ttl_max_seconds()
+    if not isinstance(duration_seconds, int) or not (minimum <= duration_seconds <= maximum):
+        raise api_error(
+            422,
+            "invalid_session_duration",
+            f"Session duration must be between {minimum} and {maximum} seconds.",
+        )
+
+
+def _renewed_expiry(session: dict[str, Any], now: datetime) -> datetime:
+    if str(session.get("client") or "") == "web":
+        idle = session.get("idle_timeout_seconds")
+        expiry = now + timedelta(seconds=idle if isinstance(idle, int) and idle > 0 else web_session_ttl_seconds())
+    else:
+        expiry = now + timedelta(seconds=session_ttl_seconds())
+    absolute_expires_at = _parse_dt(session.get("absolute_expires_at"))
+    return min(expiry, absolute_expires_at) if absolute_expires_at is not None else expiry
+
+
+def _session_expiry(session: dict[str, Any]) -> dict[str, Any]:
+    return {"expires_at": session.get("expires_at"), "absolute_expires_at": session.get("absolute_expires_at")}
+
+
+def _live_session(token: str) -> dict[str, Any]:
+    session = get_session(token)
+    if session is None:
+        raise api_error(401, "unauthorized", "Missing, invalid, or expired session token.")
+    return session
+
+
+def extend_session(token: str, duration_seconds: int) -> dict[str, Any]:
+    session = _live_session(token)
+    if str(session.get("client") or "") != "web":
+        raise api_error(400, "session_not_extendable", "Only web sessions support an adjustable duration.")
+    _ensure_web_session_duration(duration_seconds)
+    updated = {**session, "idle_timeout_seconds": duration_seconds}
+    updated["expires_at"] = _renewed_expiry(updated, _now_dt()).isoformat()
+    renew_session(token, {"idle_timeout_seconds": duration_seconds, "expires_at": updated["expires_at"]})
+    return _session_expiry(updated)
+
+
+def touch_session(token: str) -> dict[str, Any]:
+    session = _live_session(token)
+    updated = {**session, "expires_at": _renewed_expiry(session, _now_dt()).isoformat()}
+    _save_session_renewal(token, {"expires_at": updated["expires_at"]})
+    return _session_expiry(updated)
+
+
+def logout(token: str) -> None:
+    delete_session(token)
+
+
+def _session_write_best_effort(action: Callable[[], Any], description: str) -> None:
+    try:
+        action()
+    except Exception as exc:
+        LOGGER.warning("Could not persist %s to the catalog database: %s", description, exc)
+
+
+def _save_session_renewal(token: str, fields: dict[str, Any]) -> None:
+    """Renew a session whether or not the catalog can be written."""
+    _session_write_best_effort(lambda: renew_session(token, fields, keep_unsaved=True), "a session renewal")
+
+
+def _renew_session_in_background(token: str, fields: dict[str, Any]) -> None:
+    with _SESSION_RENEWAL_LOCK:
+        if token in _SESSION_RENEWALS_IN_FLIGHT:
+            return
+        _SESSION_RENEWALS_IN_FLIGHT.add(token)
+
+    def _run() -> None:
+        try:
+            _save_session_renewal(token, fields)
+        finally:
+            with _SESSION_RENEWAL_LOCK:
+                _SESSION_RENEWALS_IN_FLIGHT.discard(token)
+
+    threading.Thread(target=_run, name="session-renewal", daemon=True).start()
+
+
+def authenticate(token: str | None, *, background: bool = False) -> dict[str, Any] | None:
+    if not token:
+        return None
+    session = get_session(token)
+    if session is None:
+        return None
+
+    expires_at = _parse_dt(session.get("expires_at"))
+    if expires_at is None or _now_dt() >= expires_at:
+        _session_write_best_effort(lambda: delete_session(token), "an expired session removal")
+        return None
+
+    user = USERS.get(session.get("user_id"))
+    if user is None:
+        _session_write_best_effort(lambda: delete_session(token), "an orphaned session removal")
+        return None
+    if not rbac.is_enabled(user):
+        _session_write_best_effort(lambda: delete_session(token), "a disabled user's session removal")
+        return None
+
+    if not (background and str(session.get("client") or "") == "web" and "idle_timeout_seconds" in session):
+        _renew_session_in_background(token, {"expires_at": _renewed_expiry(session, _now_dt()).isoformat()})
+
+    return {"token": token, "user_id": user["id"], "user_name": user["name"], "role": user.get("role")}
+
+
+def bootstrap_admin_if_needed() -> None:
+    if USERS:
+        return
+    if portal_sign_in.public_key() is not None:
+        if os.getenv("ABR_BOOTSTRAP_ADMIN_PASSWORD_HASH"):
+            _make_first_customer_administrator()
+            return
+        # The portal signs the first user in. The default password must open no server on the internet.
+        LOGGER.info("No first user is made: users sign in from the provider's portal.")
+        return
+    password = os.getenv("ABR_BOOTSTRAP_ADMIN_PASSWORD")
+    if not password:
+        LOGGER.warning(
+            "No users exist yet and ABR_BOOTSTRAP_ADMIN_PASSWORD is not set: the REST API has "
+            "no way to authenticate until a user is created. Set ABR_BOOTSTRAP_ADMIN_PASSWORD "
+            "(and optionally ABR_BOOTSTRAP_ADMIN_USER) and restart to auto-create the first admin user."
+        )
+        return
+    name = os.environ["ABR_BOOTSTRAP_ADMIN_USER"]
+    # The bootstrap password is exempt from the normal length policy: it only
+    # exists to get the very first login working (e.g. local dev convenience
+    # defaults), and the account it creates is flagged (password_policy_exempt)
+    # so CLI/UI can nag about it -- see create_user().
+    create_user(
+        {"name": name, "password": password, "fullName": "Administrator", "role": rbac.ADMINISTRATOR},
+        enforce_password_policy=False,
+    )
+    LOGGER.info("Bootstrapped initial admin user %r.", name)
+
+
+def _make_first_customer_administrator() -> None:
+    """The customer's own first administrator. The portal showed the password once and gave only its hash along."""
+    password_hash = os.environ["ABR_BOOTSTRAP_ADMIN_PASSWORD_HASH"].strip()
+    if _derived_parts(password_hash) is None:
+        LOGGER.error("ABR_BOOTSTRAP_ADMIN_PASSWORD_HASH is no hash of a password: no first user is made.")
+        return
+    name, now = _user_name_or_422(os.environ.get("ABR_BOOTSTRAP_ADMIN_USER")), utc_now()
+    persist_user({
+        "id": str(uuid4()),
+        "name": name,
+        "fullName": "Administrator",
+        "role": rbac.ADMINISTRATOR,
+        "enabled": True,
+        "passwd": password_hash,
+        "created_at": now,
+        "updated_at": now,
+        "password_policy_exempt": False,
+    })
+    LOGGER.info("Made the customer's first administrator %r.", name)
+
+
+def backfill_user_roles() -> int:
+    """Give users from before roles existed the Administrator role, which is
+    what they could do then. Answers how many changed."""
+    changed = 0
+    for user in catalog_records(USERS):
+        updated = dict(user)
+        if rbac.with_default_role(updated):
+            persist_user(updated)
+            changed += 1
+    return changed
+
+
+def ensure_import_keeps_an_administrator(snapshot: dict[str, Any], replaced: list[dict[str, Any]]) -> None:
+    """Refuse a catalog import after which no enabled Administrator would be
+    left: imported users replace current ones by ID and, when ``replaced``, by
+    name."""
+    after = {user["id"]: user for user in catalog_records(USERS)}
+    for user in replaced:
+        after.pop(str(user.get("id")), None)
+    for user in (snapshot.get("users") or {}).values():
+        if isinstance(user, dict) and user.get("id"):
+            incoming = dict(user)
+            rbac.with_default_role(incoming)
+            after[str(incoming["id"])] = incoming
+    if after and not rbac.active_administrators(after.values()):
+        raise api_error(
+            409,
+            "last_administrator",
+            "The import would leave no enabled Administrator, so nobody could manage users and roles. "
+            "Nothing was imported.",
+        )

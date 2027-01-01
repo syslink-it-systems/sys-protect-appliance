@@ -1,0 +1,438 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+#
+# Runs the instances of the cloud edition on this machine: one container for each customer, with an account, a network,
+# folders and a mounts broker of its own. See doc/CloudInstances.md.
+
+set -euo pipefail
+umask 077
+
+PROGRAM="$(realpath "${BASH_SOURCE[0]}")"
+APP="$(dirname "${PROGRAM}")"
+readonly ETC=/etc/sys-protect-cloud
+readonly DATA=/var/lib/sys-protect-cloud
+readonly RUN=/run/sys-protect-cloud
+readonly UNITS=/etc/systemd/system
+readonly CHAIN=SYS-PROTECT-CLOUD
+# Where an instance has no business: private, shared, link-local and reserved networks, other instances among them.
+CLOSED=(0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16 198.18.0.0/15
+  224.0.0.0/4 240.0.0.0/4)
+
+usage() {
+  cat <<EOF
+Usage: sys-protect-instance COMMAND
+
+  build-image PACKAGE.deb IMAGE   Build the image from a release's sys-protect-server_amd64.deb
+  create NAME --image IMAGE --url https://NAME.example.com --listen ADDRESS:PORT --proxies ADDRESS[,...]
+         --mongodb-uri-file FILE [--memory 2g] [--cpus 2] [--portal-key KEY]
+         [--admin-file FILE] [--files FOLDER]
+                                  Make an instance and start it. FILE holds the address of a database of its own, with
+                                  an account that can use only that one; - reads it from the standard input. With the
+                                  portal's public key, its users sign in from there, and no first password is made.
+                                  --admin-file then makes the customer's first administrator: a line with the name and one
+                                  with the password's hash, as the server keeps it (pbkdf2_sha256$...)
+                                  --files brings an instance over from another machine, with its database: FOLDER has
+                                  data/credentials.key, data/catalog-identity.json and tls/ of the instance there
+  update NAME --image IMAGE       Give an instance another image, and restart it if it runs
+  limits NAME [--vms N] [--workstations N] [--servers N] [--websites N] [--computers N] [--storage-bytes N]
+                                  Set how many VMs, workstations and servers with the agent, and web servers the customer's
+                                  jobs may back up, and how much storage the backups may hold before no machine can be
+                                  added. --computers limits workstations and servers together. What is left out has no limit
+  start|stop|status NAME
+  list
+  remove NAME                     Remove an instance. Its folders, with the key of its passwords, are set aside in
+                                  ${DATA}/.removed; nothing is deleted
+  firewall                        Set the rules for the instances' networks again, after a change of ${ETC}/allowed
+EOF
+}
+
+die() { echo "sys-protect-instance: $*" >&2; exit 1; }
+
+check_name() {
+  # Also the first label of a host name and part of a Linux account's name
+  [[ "${1:-}" =~ ^[a-z][a-z0-9-]{0,26}[a-z0-9]$ ]] || die "'${1:-}' is no instance name: 2 to 28 of a-z, 0-9 and -, a letter first."
+}
+
+existing() {
+  check_name "${1:-}"
+  [[ -f "${ETC}/instances/$1/instance.conf" ]] || die "There is no instance $1."
+}
+
+setting() { sed -n "s/^$2=//p" "${ETC}/instances/$1/instance.conf" | tail -n 1; }
+
+put_setting() {
+  local file="${ETC}/instances/$1/instance.conf"
+  { grep -v "^$2=" "${file}" || true; echo "$2=$3"; } > "${file}.new"
+  mv "${file}.new" "${file}"
+}
+
+account() { echo "sp-$1"; }
+container() { echo "sys-protect-$1"; }
+unit() { echo "sys-protect-instance-$1"; }
+broker_unit() { echo "sys-protect-mounts-$1"; }
+# Linux allows 15 characters for the name of a network interface.
+bridge() { echo "sp-$(printf '%s' "$1" | sha256sum | cut -c1-11)"; }
+
+broker() {
+  (cd "${APP}" && exec /usr/bin/python3 -B -m python.srv.brokers.mounts_broker "$@")
+}
+
+# --------------------------------------------------------------------------------------------------- the network --
+
+# Lines of ${ETC}/allowed: ADDRESS:PORT, such as the database servers and the name servers inside the provider's network
+allowed_rules() {
+  local line address port protocol
+  [[ -f "${ETC}/allowed" ]] || return 0
+  while IFS= read -r line; do
+    line="${line%%#*}"
+    line="${line//[[:space:]]/}"
+    [[ -n "${line}" ]] || continue
+    [[ "${line}" =~ ^([0-9]{1,3}(\.[0-9]{1,3}){3}):([0-9]{1,5})$ ]] || die "${ETC}/allowed: '${line}' is not ADDRESS:PORT."
+    address="${BASH_REMATCH[1]}" port="${BASH_REMATCH[3]}"
+    for protocol in tcp udp; do
+      echo "-A $1 -d ${address}/32 -p ${protocol} -m ${protocol} --dport ${port} -j $2"
+    done
+  done < "${ETC}/allowed"
+}
+
+firewall() {
+  local forwarded host network
+  forwarded="$(allowed_rules "${CHAIN}" RETURN)"
+  host="$(allowed_rules "${CHAIN}-HOST" ACCEPT)"
+  # Both chains change in one step, so that no moment passes without rules.
+  {
+    echo "*filter"
+    echo ":${CHAIN} - [0:0]"
+    echo ":${CHAIN}-HOST - [0:0]"
+    echo "-A ${CHAIN} -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN"
+    [[ -z "${forwarded}" ]] || echo "${forwarded}"
+    for network in "${CLOSED[@]}"; do echo "-A ${CHAIN} -d ${network} -j DROP"; done
+    # This machine itself: only what is allowed, on whatever address of it
+    echo "-A ${CHAIN}-HOST -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT"
+    [[ -z "${host}" ]] || echo "${host}"
+    echo "-A ${CHAIN}-HOST -j DROP"
+    echo COMMIT
+  } | iptables-restore --wait --noflush
+  iptables -w -C DOCKER-USER -i sp-+ -j "${CHAIN}" 2>/dev/null || iptables -w -I DOCKER-USER -i sp-+ -j "${CHAIN}"
+  iptables -w -C INPUT -i sp-+ -j "${CHAIN}-HOST" 2>/dev/null || iptables -w -I INPUT -i sp-+ -j "${CHAIN}-HOST"
+}
+
+ensure_network() {
+  local name
+  name="$(container "$1")"
+  docker network inspect "${name}" >/dev/null 2>&1 || docker network create --driver bridge \
+    --opt "com.docker.network.bridge.name=$(bridge "$1")" "${name}" >/dev/null
+}
+
+# ------------------------------------------------------------------------------------ what systemd runs, as root --
+
+prepare() {
+  existing "$1"
+  install -d -m 0755 "${RUN}" "${RUN}/$1" "${RUN}/$1/mounts"
+  install -d -m 0750 -g "$(account "$1")" "${RUN}/$1/broker"
+  publish_limits "$1"
+  docker rm --force "$(container "$1")" >/dev/null 2>&1 || true
+  # Shares of an earlier run lead through a network that went with its container.
+  release "$1"
+}
+
+run() {
+  existing "$1"
+  local uid gid folder="${DATA}/$1" options=()
+  uid="$(id -u "$(account "$1")")"
+  gid="$(id -g "$(account "$1")")"
+  # Without its rules no instance starts.
+  firewall
+  ensure_network "$1"
+  if [[ -c /dev/kvm ]]; then
+    options+=(--device /dev/kvm --group-add "$(stat -c %g /dev/kvm)")
+  fi
+  exec docker run --rm --name "$(container "$1")" --hostname "$1" \
+    --network "$(container "$1")" --publish "$(setting "$1" LISTEN):8443" \
+    --user "${uid}:${gid}" --cap-drop ALL --security-opt no-new-privileges --read-only \
+    --tmpfs /tmp:mode=1777,size=512m \
+    --memory "$(setting "$1" MEMORY)" --memory-swap "$(setting "$1" MEMORY)" --cpus "$(setting "$1" CPUS)" \
+    --pids-limit 1024 --ulimit nofile=65536:65536 \
+    --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 \
+    --env-file "${ETC}/instances/$1/server.env" \
+    --mount "type=bind,src=${folder}/passwd,dst=/etc/passwd,readonly" \
+    --mount "type=bind,src=${folder}/data,dst=/var/lib/altastor-backup" \
+    --mount "type=bind,src=${folder}/cache,dst=/var/cache/altastor-backup" \
+    --mount "type=bind,src=${folder}/tmp,dst=/var/tmp" \
+    --mount "type=bind,src=${folder}/log,dst=/var/log/altastor-backup" \
+    --mount "type=bind,src=${folder}/tls,dst=/etc/altastor-backup/tls" \
+    --mount "type=bind,src=${ETC}/public,dst=/etc/sys-protect/public,readonly" \
+    --mount "type=bind,src=${RUN}/$1/broker,dst=/run/sys-protect,readonly" \
+    --mount "type=bind,src=${RUN}/$1/mounts,dst=/run/altastor-backup-mounts,bind-propagation=rslave" \
+    "${options[@]}" "$(setting "$1" IMAGE)"
+}
+
+# One request of an instance's server, with the connection as the standard input. The share is mounted from inside the
+# instance's network: a share behind a Windows agent is reached at a port there, and nothing else of this machine is.
+serve_mounts() {
+  existing "$1"
+  local network
+  network="$(docker inspect --format '{{.NetworkSettings.SandboxKey}}' "$(container "$1")")"
+  [[ -n "${network}" ]] || die "Instance $1 has no network."
+  cd "${APP}"
+  exec nsenter --net="${network}" -- /usr/bin/python3 -B -m python.srv.brokers.mounts_broker \
+    --service-user "$(account "$1")" --mounts-root "${RUN}/$1/mounts"
+}
+
+release() {
+  existing "$1"
+  broker --service-user "$(account "$1")" --mounts-root "${RUN}/$1/mounts" --unmount-all
+}
+
+write_units() {
+  local name="$1"
+  cat > "${UNITS}/$(unit "${name}").service" <<EOF
+[Unit]
+Description=SYS-PROTECT instance ${name}
+Requires=docker.service $(broker_unit "${name}").socket
+After=docker.service network-online.target $(broker_unit "${name}").socket
+Wants=network-online.target
+
+[Service]
+ExecStartPre=${PROGRAM} prepare ${name}
+ExecStart=${PROGRAM} run ${name}
+ExecStop=/usr/bin/docker stop --time 90 $(container "${name}")
+ExecStopPost=${PROGRAM} release ${name}
+Restart=on-failure
+RestartSec=10
+TimeoutStartSec=300
+TimeoutStopSec=180
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  cat > "${UNITS}/$(broker_unit "${name}").socket" <<EOF
+[Unit]
+Description=SYS-PROTECT instance ${name}: mounts of SMB repositories
+
+[Socket]
+ListenStream=${RUN}/${name}/broker/mounts.sock
+SocketGroup=$(account "${name}")
+SocketMode=0660
+DirectoryMode=0755
+Accept=yes
+EOF
+  cat > "${UNITS}/$(broker_unit "${name}")@.service" <<EOF
+[Unit]
+Description=SYS-PROTECT instance ${name}: mounts of SMB repositories, one request
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=${PROGRAM} serve-mounts ${name}
+StandardInput=socket
+StandardOutput=journal
+StandardError=journal
+EOF
+  chmod 0644 "${UNITS}/$(unit "${name}").service" "${UNITS}/$(broker_unit "${name}").socket" "${UNITS}/$(broker_unit "${name}")@.service"
+}
+
+# ------------------------------------------------------------------------------------------ what an operator runs --
+
+build_image() {
+  local package="${1:-}" image="${2:-}"
+  [[ -f "${package}" && -n "${image}" ]] || die "Usage: sys-protect-instance build-image PACKAGE.deb IMAGE"
+  package="$(realpath "${package}")"
+  tar --create --dereference --file - \
+    --directory "${APP}" Dockerfile \
+    --directory "$(dirname "${package}")" --transform 's|^.*\.deb$|sys-protect-server_amd64.deb|' "$(basename "${package}")" \
+    | docker build --pull --tag "${image}" -
+}
+
+create() {
+  local name="${1:-}" image="" url="" listen="" proxies="" uri_file="" memory=2g cpus=2 portal_key="" admin_file="" files="" file admin="" admin_hash="" uri database password folder uid gid
+  check_name "${name}"
+  shift
+  while (($#)); do
+    (($# > 1)) || die "$1 needs a value."
+    case "$1" in
+      --image) image="$2" ;;
+      --url) url="$2" ;;
+      --listen) listen="$2" ;;
+      --proxies) proxies="$2" ;;
+      --mongodb-uri-file) uri_file="$2" ;;
+      --memory) memory="$2" ;;
+      --cpus) cpus="$2" ;;
+      --portal-key) portal_key="$2" ;;
+      --admin-file) admin_file="$2" ;;
+      --files) files="$2" ;;
+      *) die "Unknown option $1." ;;
+    esac
+    shift 2
+  done
+  [[ -n "${image}" && -n "${url}" && -n "${listen}" && -n "${proxies}" && -n "${uri_file}" ]] || { usage >&2; exit 2; }
+  [[ "${url}" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || die "--url must be like https://${name}.example.com."
+  [[ "${listen}" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}:[0-9]{1,5}$ ]] || die "--listen must be ADDRESS:PORT."
+  [[ "${listen}" != 0.0.0.0:* ]] || die "--listen must name the address the load balancer uses, not every address."
+  [[ "${proxies}" =~ ^[0-9a-fA-F.:/,]+$ ]] || die "--proxies must be addresses or networks separated by commas."
+  [[ "${memory}" =~ ^[0-9]+[mg]$ ]] || die "--memory must be like 2g or 1500m."
+  [[ "${cpus}" =~ ^[0-9]+(\.[0-9]+)?$ ]] || die "--cpus must be a number."
+  [[ -z "${portal_key}" || "${portal_key}" =~ ^[A-Za-z0-9+/]{43}=$ ]] || die "--portal-key must be 32 bytes in base64."
+  if [[ -n "${admin_file}" ]]; then
+    [[ -n "${portal_key}" ]] || die "--admin-file goes with --portal-key."
+    { IFS= read -r admin && IFS= read -r admin_hash; } < "${admin_file}" || die "--admin-file needs two lines: a name and a hash."
+    [[ "${admin}" =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$ ]] || die "The administrator's name may have Latin letters, digits, '.', '_' and '-'."
+    [[ "${admin_hash}" =~ ^pbkdf2_sha256\$[0-9]{1,8}\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]+$ ]] || die "--admin-file has no pbkdf2_sha256 hash."
+  fi
+  if [[ -n "${files}" ]]; then
+    for file in data/credentials.key data/catalog-identity.json; do
+      [[ -f "${files}/${file}" && ! -L "${files}/${file}" ]] || die "--files has no ${file}, and without it the instance does not know its database."
+    done
+  fi
+  [[ ! -e "${ETC}/instances/${name}" ]] || die "Instance ${name} exists already."
+  [[ ! -e "${DATA}/${name}" ]] || die "${DATA}/${name} is left of an earlier instance. Move it away first."
+  ! grep -rqsx "LISTEN=${listen//./\\.}" "${ETC}/instances" || die "Another instance listens on ${listen}."
+  if [[ "${uri_file}" == - ]]; then uri="$(cat)"; else uri="$(cat "${uri_file}")"; fi
+  [[ "${uri}" =~ ^mongodb(\+srv)?://[^/[:space:]]+/([A-Za-z0-9_-]+)(\?[^[:space:]]*)?$ ]] || \
+    die "The database's address must be one line like mongodb://user:password@host/database, with the instance's own database."
+  database="${BASH_REMATCH[2]}"
+
+  getent passwd "$(account "${name}")" >/dev/null || \
+    useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin "$(account "${name}")"
+  uid="$(id -u "$(account "${name}")")"
+  gid="$(id -g "$(account "${name}")")"
+  folder="${DATA}/${name}"
+  install -d -m 0700 "${ETC}" "${ETC}/instances" "${ETC}/instances/${name}"
+  install -d -m 0755 "${DATA}" "${folder}" "${ETC}/public"
+  install -d -m 0750 -o "${uid}" -g "${gid}" "${folder}/data" "${folder}/cache" "${folder}/log" "${folder}/tls" "${folder}/tmp"
+  if [[ -n "${files}" ]]; then
+    for file in data/credentials.key data/catalog-identity.json tls/server.crt tls/server.key tls/server.crt.agents.json; do
+      [[ ! -f "${files}/${file}" ]] || install -m 0600 -o "${uid}" -g "${gid}" "${files}/${file}" "${folder}/${file}"
+    done
+  fi
+  printf 'root:x:0:0:root:/root:/usr/sbin/nologin\naltastor-backup:x:%s:%s::/var/lib/altastor-backup:/usr/sbin/nologin\n' \
+    "${uid}" "${gid}" > "${folder}/passwd"
+  chmod 0644 "${folder}/passwd"
+
+  password="$(python3 -c 'import secrets, string
+print("".join(secrets.choice(string.ascii_letters + string.digits) for _ in range(20)))')"
+  {
+    echo "ABR_EDITION=cloud"
+    echo "ABR_PUBLIC_URL=${url}"
+    echo "ABR_TRUSTED_PROXIES=${proxies}"
+    [[ ! -f "${ETC}/public/public.crt" ]] || echo "ABR_TLS_PUBLIC_CERT_FILE=/etc/sys-protect/public/public.crt"
+    echo "MONGODB_URI=${uri}"
+    echo "MONGODB_DB_NAME=${database}"
+    if [[ -n "${portal_key}" ]]; then
+      echo "ABR_PORTAL_PUBLIC_KEY=${portal_key}"
+      # The customer's first administrator, made while the instance has no users
+      [[ -z "${admin}" ]] || printf 'ABR_BOOTSTRAP_ADMIN_USER=%s\nABR_BOOTSTRAP_ADMIN_PASSWORD_HASH=%s\n' "${admin}" "${admin_hash}"
+    else
+      # The first administrator, made while the instance has no users
+      echo "ABR_BOOTSTRAP_ADMIN_USER=admin"
+      echo "ABR_BOOTSTRAP_ADMIN_PASSWORD=${password}"
+    fi
+  } > "${ETC}/instances/${name}/server.env"
+  printf 'IMAGE=%s\nLISTEN=%s\nMEMORY=%s\nCPUS=%s\n' "${image}" "${listen}" "${memory}" "${cpus}" > "${ETC}/instances/${name}/instance.conf"
+
+  write_units "${name}"
+  if [[ -d /run/systemd/system ]]; then
+    systemctl daemon-reload
+    systemctl enable --quiet --now "$(unit "${name}").service"
+  fi
+  echo "Instance ${name}: ${url}"
+  if [[ -n "${portal_key}" ]]; then
+    echo "  Its users sign in from the portal."
+    [[ -z "${admin}" ]] || echo "  First administrator: ${admin}"
+    return
+  fi
+  echo "  User:      admin"
+  echo "  Password:  ${password}"
+  echo "  (With the database of an earlier instance, its users and their passwords stay as they were.)"
+}
+
+update() {
+  existing "${1:-}"
+  [[ "${2:-}" == --image && -n "${3:-}" ]] || die "Usage: sys-protect-instance update NAME --image IMAGE"
+  docker image inspect "$3" >/dev/null 2>&1 || die "There is no image $3 on this machine."
+  put_setting "$1" IMAGE "$3"
+  # A stopped instance stays stopped and starts with the new image later.
+  if systemctl is-enabled --quiet "$(unit "$1").service"; then systemctl restart "$(unit "$1").service"; fi
+}
+
+# The instance sees this folder, and cannot write in it.
+publish_limits() {
+  local file="${ETC}/instances/$1/limits.json" folder="${RUN}/$1/broker"
+  [[ -f "${file}" && -d "${folder}" ]] || return 0
+  install -m 0640 -g "$(account "$1")" "${file}" "${folder}/limits.json.new"
+  mv "${folder}/limits.json.new" "${folder}/limits.json"
+}
+
+limits() {
+  existing "${1:-}"
+  local name="$1" key values=()
+  shift
+  while (($#)); do
+    case "$1" in
+      --vms) key=vms ;;
+      --computers | --workstations | --servers | --websites) key="${1#--}" ;;
+      --storage-bytes) key=storage_bytes ;;
+      *) die "Unknown option $1." ;;
+    esac
+    [[ "${2:-}" =~ ^(0|[1-9][0-9]{0,17})$ ]] || die "$1 needs a number."
+    values+=("\"${key}\": $2")
+    shift 2
+  done
+  (IFS=,; echo "{${values[*]}}") > "${ETC}/instances/${name}/limits.json.new"
+  mv "${ETC}/instances/${name}/limits.json.new" "${ETC}/instances/${name}/limits.json"
+  publish_limits "${name}"
+}
+
+list() {
+  local folder name state
+  printf '%-28s %-10s %-22s %s\n' NAME STATE LISTEN IMAGE
+  for folder in "${ETC}"/instances/*/; do
+    [[ -f "${folder}instance.conf" ]] || continue
+    name="$(basename "${folder}")"
+    state="$(docker inspect --format '{{.State.Status}}' "$(container "${name}")" 2>/dev/null || true)"
+    printf '%-28s %-10s %-22s %s\n' "${name}" "${state:-stopped}" "$(setting "${name}" LISTEN)" "$(setting "${name}" IMAGE)"
+  done
+}
+
+remove() {
+  existing "${1:-}"
+  local name="$1" aside
+  if [[ -d /run/systemd/system ]]; then
+    systemctl disable --quiet --now "$(unit "${name}").service"
+    systemctl stop "$(broker_unit "${name}").socket"
+  fi
+  docker rm --force "$(container "${name}")" >/dev/null 2>&1 || true
+  release "${name}"
+  docker network rm "$(container "${name}")" >/dev/null 2>&1 || true
+  rm -f "/etc/systemd/system/sys-protect-instance-${name}.service" \
+    "/etc/systemd/system/sys-protect-mounts-${name}.socket" "/etc/systemd/system/sys-protect-mounts-${name}@.service"
+  [[ ! -d /run/systemd/system ]] || systemctl daemon-reload
+  # Without the key in it nobody can read the passwords in the instance's database, so an operator deletes it, not this.
+  aside="${DATA}/.removed/${name}-$(date -u +%Y%m%dT%H%M%SZ)"
+  install -d -m 0700 "${DATA}/.removed" "${aside}"
+  mv "${DATA}/${name}" "${aside}/data"
+  mv "${ETC}/instances/${name}" "${aside}/settings"
+  echo "Removed ${name}. Its folders and settings are in ${aside}; its database and its backups are unchanged."
+}
+
+main() {
+  local command="${1:-}"
+  [[ -n "${command}" ]] || { usage; exit 2; }
+  shift
+  case "${command}" in
+    help|-h|--help) usage; return ;;
+  esac
+  [[ "${EUID}" -eq 0 ]] || die "Run this as root."
+  case "${command}" in
+    build-image) build_image "$@" ;;
+    create|update|limits|remove|prepare|run|release) "${command}" "$@" ;;
+    serve-mounts) serve_mounts "$@" ;;
+    # A stopped instance stays stopped when the machine starts again.
+    start) existing "${1:-}"; systemctl enable --quiet --now "$(unit "$1").service" ;;
+    stop) existing "${1:-}"; systemctl disable --quiet --now "$(unit "$1").service" ;;
+    status) existing "${1:-}"; systemctl status "$(unit "$1").service" ;;
+    list|firewall) "${command}" ;;
+    *) usage >&2; exit 2 ;;
+  esac
+}
+
+main "$@"

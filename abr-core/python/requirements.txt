@@ -1,0 +1,16 @@
+fastapi
+httpx
+pydantic
+pymongo
+pypsrp
+pyvmomi
+requests
+uvicorn
+websockets
+cryptography
+paramiko
+pyotp
+qrcode
+dnspython
+pyspnego
+sansldap
