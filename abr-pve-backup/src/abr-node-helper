@@ -1,0 +1,1557 @@
+#!/usr/bin/perl -T
+# SPDX-License-Identifier: Apache-2.0
+# Copyright © 2026 Norvitex OÜ (AltaStor.com)
+#
+# abr-node-helper: the only command SYS-PROTECT's SSH key runs on a Proxmox VE node.
+#
+# abr-core puts its key into root's authorized_keys, which PVE shares across the cluster, as
+#
+#   from="<abr-core>",restrict,command="/usr/bin/perl -T /etc/pve/priv/abr-node-helper" ssh-ed25519 ...
+#
+# so whatever the client asks for, sshd runs this script and leaves the request in SSH_ORIGINAL_COMMAND. The script
+# itself lives in /etc/pve/priv, next to the shared authorized_keys: every node has it, also before the abr-pve-backup
+# package is installed and on nodes that join the cluster later. Perl compiles it when a command starts, so replacing
+# it leaves the commands that run as they are.
+#
+# It does only what abr-core needs once a cluster is set up, each request checked by name, path, size and format:
+#
+#   version                  the helper's version, the installed package's and the node's Debian architecture
+#   package-status VERSION   whether the installed package is VERSION or newer, once PVE's daemons have loaded it
+#   install-package          installs the abr-pve-backup package that comes on standard input, and answers once
+#                            PVE's daemons have loaded it
+#   remove-package           removes the package that a setup which failed has installed, with the dependencies only
+#                            it needed, while the cluster has no storage of type abr
+#   put-run NAME             writes a run file from standard input to /run/abr
+#   get-result NAME          prints a result file of /run/abr
+#   remove-run BASE          removes the run, result, log and stop files of one run
+#   stop-run BASE RUN        asks the provider to stop a backup run, which fails it at its next step so that vzdump
+#                            cleans up after itself
+#   clean-restore BASE       releases what a restore's task left behind when it was killed: the NBD devices it had
+#                            attached, with their nbdkit, and the lock "create" of its VM
+#   clean-backup BASE [freeze]  repairs what a backup's task left on its VM when it was killed: the lock "backup",
+#                            the snapshot access and fleecing images, and with freeze the guest's frozen file systems
+#   hand-secrets BASE        keeps a run's secrets, read from standard input, in memory and hands them once to the
+#                            PVE task the run file names, over a Unix socket in /run/abr
+#   check-repository         whether this node reaches a repository, read with its secrets from standard input,
+#                            before abr-core starts a task that uses it
+#   nbd-devices              how many kernel NBD devices the node has and how many are in use
+#   cluster-info             the cluster's members, SSH host keys and API certificates from /etc/pve
+#   remove-token INVENTORY   removes the inventory's API token of abr@pve
+#   remove-key INVENTORY     removes the inventory's line from the shared authorized_keys
+#   update-helper            replaces this script with the one on standard input, after checking that it runs
+#   collect-config PART      streams the configuration of the cluster or of this node, PART cluster or node, as a tar
+#                            that ends with its manifest, for an inventory backup; it only reads
+#   ensure-storage NAME      adds the storage of type abr of one backup server, abr-<its 12 characters>, when the
+#                            cluster does not have it yet
+#   remove-storage NAME      removes such a storage from the cluster
+#
+# Each backup server has a storage of its own, since PVE keeps a VM's dirty bitmaps per storage, and its run files
+# carry the storage's name: backup-<vmid>-<storage> and restore-<vmid>-<ctime>-<storage>. The storage "abr", which
+# servers of earlier versions share, keeps the run names backup-<vmid> and restore-<vmid>-<ctime>.
+#
+# Anything else is refused. Every request, granted or refused, is logged to syslog as abr-node-helper.
+#
+use strict;
+use warnings;
+
+use Digest::SHA ();
+use Encode ();
+use Fcntl qw(O_CREAT O_EXCL O_WRONLY LOCK_EX LOCK_NB);
+use File::Temp qw(tempfile);
+use IO::Select;
+use IO::Socket::UNIX;
+use IPC::Open3 ();
+use JSON::PP;
+use POSIX ();
+use Socket qw(SOCK_STREAM SOL_SOCKET SO_PEERCRED);
+use Symbol ();
+use Sys::Syslog qw(openlog syslog closelog);
+use Time::HiRes ();
+use Time::Local qw(timegm);
+
+# The package's version, written here from VERSION when the package is built; 0.0.0 in the source tree.
+our $VERSION = '0.0.0';
+
+# Tests run the script outside SSH with ABR_NODE_HELPER_ROOT, under which every path below and the stand-ins of the
+# commands it runs are found. A client of the SSH key cannot set the variable, and under SSH it is ignored anyway.
+my $ROOT = '';
+if (!defined($ENV{SSH_CONNECTION}) && ($ENV{ABR_NODE_HELPER_ROOT} // '') =~ m{^(/[A-Za-z0-9_./-]+)$}) {
+    $ROOT = $1;
+}
+$ENV{PATH} = ($ROOT ? "$ROOT/bin:" : '') . '/usr/sbin:/usr/bin:/sbin:/bin';
+delete @ENV{qw(IFS CDPATH ENV BASH_ENV PERL5LIB PERLLIB PERL5OPT)};
+
+my $RUN_DIR = "$ROOT/run/abr";
+my $NBD_RECORDS = "$RUN_DIR/nbd";
+my $NBD_LOCK = "$RUN_DIR/nbd-devices.lock";
+my $SYSFS = "$ROOT/sys";
+my $PROC = "$ROOT/proc";
+my $QEMU_CONFIGS = "$ROOT/etc/pve/qemu-server";
+my $HELPER = "$ROOT/etc/pve/priv/abr-node-helper";
+my $AUTHORIZED_KEYS = "$ROOT/etc/pve/priv/authorized_keys";
+my $STORAGE_CONFIG = "$ROOT/etc/pve/storage.cfg";
+my $PACKAGE = 'abr-pve-backup';
+my $TASK_USER = 'abr@pve';
+my $KEY_MARK = 'altastor-inventory';
+
+# Limits on what comes in on standard input.
+my $MAX_RUN_FILE = 4 << 20;
+my $MAX_SECRETS = 64 << 10;
+my $MAX_PACKAGE = 512 << 20;
+my $MAX_HELPER = 1 << 20;
+
+# The longest a hand-off waits for its task, whatever the run file's expiry says, which abr-core sets from
+# ALTASTOR_PVE_RUN_FILE_MINUTES: the offer lasts as long as the run file.
+my $MAX_HAND_OFF = 24 * 3600;
+
+# How often an offer of secrets is checked for being of use still, and how long its task may take to show up once the
+# connection to abr-core is lost, which may have stopped while PVE was starting the task. Tests wait less.
+my $OFFER_CHECK = $ROOT ? 1 : 5;
+my $TASK_START_WAIT = $ROOT ? 2 : 15;
+
+# How long a detached NBD device may take to go: the kernel removes it once the last process that holds it open, such
+# as the qemu-img of a killed restore, has closed it. Tests under a scratch root wait less.
+my $DETACH_WAIT = $ROOT ? 1 : 20;
+
+my $OWN_STORAGE = qr/abr-[a-z0-9]{1,12}/;
+my $BACKUP_BASE = qr/backup-[1-9][0-9]{2,8}(?:-$OWN_STORAGE)?/;
+my $RESTORE_BASE = qr/restore-[1-9][0-9]{2,8}-[0-9]{1,12}(?:-$OWN_STORAGE)?/;
+my $RUN_BASE = qr/(?:$BACKUP_BASE|$RESTORE_BASE)/;
+my $RUN_ID = qr/[A-Za-z0-9][A-Za-z0-9_-]{0,63}/;
+my $STORAGE = qr/[a-z][a-z0-9_.-]*[a-z0-9]/;
+my $UPID = qr/UPID:[A-Za-z0-9.-]+:[0-9A-F]{8}:[0-9A-F]{8,9}:[0-9A-F]{8}:[a-z]+:[^:]*:[^:]+:/;
+my $INVENTORY = qr/[A-Za-z0-9][A-Za-z0-9_-]{0,63}/;
+my $DEB_VERSION = qr/[0-9][A-Za-z0-9.+~-]{0,63}/;
+my $NODE_NAME = qr/[A-Za-z0-9][A-Za-z0-9.-]{0,62}/;
+my $SECRET = qr/[^\x00-\x1f\x7f]{1,4096}/;
+
+my $JSON = JSON::PP->new->utf8->canonical;
+
+my $source = ($ENV{SSH_CONNECTION} // '') =~ m/^([0-9A-Fa-f.:]+) / ? $1 : 'local';
+# Logging never stops a request: without a syslog socket the messages are lost, and the request goes on.
+eval { openlog('abr-node-helper', 'pid', 'authpriv') };
+
+sub note {
+    my ($priority, $message) = @_;
+    eval { syslog($priority, '%s', "from $source: $message") };
+}
+
+sub refuse {
+    my ($message) = @_;
+    note('warning', "refused: $message");
+    print STDERR "abr-node-helper: $message\n";
+    exit(2);
+}
+
+sub fail {
+    my ($message) = @_;
+    note('err', "failed: $message");
+    print STDERR "abr-node-helper: $message\n";
+    exit(1);
+}
+
+sub answer {
+    my ($data) = @_;
+    print $JSON->encode($data), "\n";
+}
+
+# Reads standard input whole, up to a limit.
+sub read_input {
+    my ($limit, $what) = @_;
+
+    binmode(STDIN);
+    my $data = '';
+    while (1) {
+        my $got = sysread(STDIN, my $chunk, 1 << 20);
+        fail("reading $what: $!") if !defined($got);
+        last if $got == 0;
+        $data .= $chunk;
+        refuse("$what is larger than " . ($limit >> 10) . " KiB") if length($data) > $limit;
+    }
+    return $data;
+}
+
+sub read_file {
+    my ($path) = @_;
+
+    open(my $fh, '<:raw', $path) or return undef;
+    my $text = do { local $/; <$fh> };
+    close($fh);
+    return $text;
+}
+
+# Replaces a file by a rename, so that readers see the old content or the new one. Files in /etc/pve take no mode:
+# the cluster file system gives every file its own.
+sub write_file {
+    my ($path, $data, $mode) = @_;
+
+    my $temporary = "$path.new-$$";
+    unlink($temporary);
+    sysopen(my $fh, $temporary, O_CREAT | O_EXCL | O_WRONLY, $mode // 0600) or fail("creating $temporary: $!");
+    binmode($fh);
+    print {$fh} $data or fail("writing $temporary: $!");
+    close($fh) or fail("writing $temporary: $!");
+    rename($temporary, $path) or do { unlink($temporary); fail("replacing $path: $!") };
+}
+
+# Runs a command with its output on standard error, so that standard output stays the answer. Returns the exit code.
+sub run_quietly {
+    my (@command) = @_;
+
+    open(my $saved, '>&', \*STDOUT) or fail("cannot save standard output: $!");
+    open(STDOUT, '>&', \*STDERR) or fail("cannot redirect standard output: $!");
+    my $status = system { $command[0] } @command;
+    open(STDOUT, '>&', $saved) or fail("cannot restore standard output: $!");
+    return $status == -1 ? 127 : $status >> 8;
+}
+
+# A command's standard output, or undef when it fails.
+sub output_of {
+    my (@command) = @_;
+
+    open(my $fh, '-|', @command) or return undef;
+    my $text = do { local $/; <$fh> };
+    close($fh) or return undef;
+    return $text;
+}
+
+sub installed_version {
+    my $status = output_of('dpkg-query', '-W', '-f', '${Status} ${Version}', $PACKAGE) // '';
+    return $status =~ m/^install ok installed ($DEB_VERSION)$/ ? $1 : undef;
+}
+
+# The node's Debian architecture, such as amd64: abr-core picks the package for it, and only that one is installed.
+sub node_architecture {
+    my $architecture = output_of('dpkg', '--print-architecture') // '';
+    chomp($architecture);
+    return $architecture;
+}
+
+sub ensure_run_dir {
+    if (!-d $RUN_DIR) {
+        mkdir($RUN_DIR, 0700) or -d $RUN_DIR or fail("creating $RUN_DIR: $!");
+    }
+    chmod(0700, $RUN_DIR);
+}
+
+# The request: under SSH the client's command line, which may name this script the way abr-core calls it on a key
+# without the forced command; otherwise the arguments.
+sub request {
+    my @words;
+    if (defined($ENV{SSH_ORIGINAL_COMMAND})) {
+        @words = split(/ +/, $ENV{SSH_ORIGINAL_COMMAND});
+        shift(@words) if @words && $words[0] eq '/usr/bin/perl';
+        shift(@words) if @words && $words[0] eq '-T';
+        shift(@words) if @words && $words[0] =~ m{(?:^|/)abr-node-helper$};
+    } else {
+        @words = @ARGV;
+    }
+    refuse('no command given') if !@words;
+    refuse('request too long') if @words > 4 || grep { length($_) > 256 } @words;
+    return @words;
+}
+
+# ---- run files ------------------------------------------------------------------------------------------------------
+
+sub put_run {
+    my ($name) = @_;
+
+    my ($file) = ($name // '') =~ m/^($RUN_BASE\.json)$/ or refuse('put-run needs a run file name');
+    my $data = read_input($MAX_RUN_FILE, 'the run file');
+    my $run = eval { JSON::PP->new->utf8->decode($data) };
+    refuse('the run file is not a JSON object') if ref($run) ne 'HASH';
+    refuse('the run file is not an abr-pve-run file') if ($run->{format} // '') ne 'abr-pve-run';
+    ensure_run_dir();
+    # A path built in the statement that passes tainted data would be tainted too.
+    my $path = "$RUN_DIR/$file";
+    write_file($path, $data, 0600);
+    # A stop that an earlier run of the same name was asked for is not this run's.
+    my ($base) = $file =~ m/^(.*)\.json$/;
+    unlink("$RUN_DIR/$base.stop");
+    note('info', "wrote $RUN_DIR/$file");
+    answer({ written => $file });
+}
+
+sub get_result {
+    my ($name) = @_;
+
+    my ($file) = ($name // '') =~ m/^($RUN_BASE\.result\.json)$/ or refuse('get-result needs a result file name');
+    my $text = read_file("$RUN_DIR/$file");
+    if (!defined($text)) {
+        print STDERR "abr-node-helper: no $file\n";
+        exit(3);
+    }
+    binmode(STDOUT);
+    print $text;
+}
+
+sub remove_run {
+    my ($name) = @_;
+
+    my ($base) = ($name // '') =~ m/^($RUN_BASE)$/ or refuse('remove-run needs a run name');
+    my @removed = grep { unlink("$RUN_DIR/$_") } map { "$base.$_" } qw(json result.json log stop);
+    note('info', "removed " . (join(', ', @removed) || "nothing of $base"));
+    answer({ removed => \@removed });
+}
+
+# Asks the provider to stop a backup run: it reads the stop file at each step and fails the backup when the file names
+# its run, so that vzdump takes its own error path. A stop of the task would kill vzdump before that path ran.
+sub stop_run {
+    my ($name, $wanted) = @_;
+
+    my ($base) = ($name // '') =~ m/^($BACKUP_BASE)$/ or refuse('stop-run needs the name of a backup run');
+    my ($run_id) = ($wanted // '') =~ m/^($RUN_ID)$/ or refuse('stop-run needs a run ID');
+    ensure_run_dir();
+    my $path = "$RUN_DIR/$base.stop";
+    write_file($path, "$run_id\n", 0600);
+    note('info', "asked run $run_id of $base to stop");
+    answer({ requested => JSON::PP::true, run_file => -e "$RUN_DIR/$base.json" ? JSON::PP::true : JSON::PP::false });
+}
+
+# ---- what a killed restore leaves -----------------------------------------------------------------------------------
+
+# Whether a PVE task still runs. PVE names its worker after the task's UPID, which holds the worker's PID and start
+# time, so a later process with the same PID is not taken for the task.
+sub task_running {
+    my ($upid) = @_;
+
+    my ($pid) = $upid =~ m/^UPID:[^:]+:([0-9A-F]{8}):/ or return 0;
+    my $name = read_file("$PROC/" . hex($pid) . "/cmdline") // return 0;
+    $name =~ s/\0+$//;
+    return $name eq "task $upid";
+}
+
+# The PVE tasks that run on this node for a VM, of any type. With $any_backup, also the vzdump tasks of several VMs,
+# whose UPID names none.
+sub vm_tasks {
+    my ($vmid, $any_backup) = @_;
+
+    my @tasks;
+    for my $file (glob("$PROC/[0-9]*/cmdline")) {
+        my $name = read_file($file) // next;
+        $name =~ s/\0+$//;
+        my ($upid) = $name =~ m/^task ($UPID)$/ or next;
+        my ($type, $id) = (split(/:/, $upid))[5, 6];
+        push @tasks, $upid if $id eq $vmid || ($any_backup && $type eq 'vzdump' && $id eq '');
+    }
+    return @tasks;
+}
+
+# Runs code under the lock the provider takes to attach and detach devices.
+sub with_nbd_lock {
+    my ($code) = @_;
+
+    open(my $lock, '>>', $NBD_LOCK) or fail("opening $NBD_LOCK: $!");
+    my $deadline = time() + 30;
+    until (flock($lock, LOCK_EX | LOCK_NB)) {
+        fail("$NBD_LOCK is still locked after 30 seconds") if time() > $deadline;
+        select(undef, undef, undef, 0.2);
+    }
+    my @result = $code->();
+    close($lock);
+    return @result;
+}
+
+# nbdkit gets SIGTERM when its task dies, but leaves its socket and pidfile behind. One that has not ended, as when a
+# read waits for a repository that does not answer, is killed: the device it served is gone.
+sub stop_nbdkit {
+    my ($record) = @_;
+
+    my $file = qr{\Q$RUN_DIR\E/restore-[0-9]{1,10}-drive-[a-z]+[0-9]+(?:-backup)?};
+    my ($socket) = ($record->{socket} // '') =~ m/^($file\.sock)$/ or return;
+    my ($pidfile) = ($record->{pidfile} // '') =~ m/^($file\.pid)$/ or return;
+    my ($pid) = (read_file($pidfile) // '') =~ m/^([0-9]{1,10})\s*$/;
+    if ($pid) {
+        my @arguments = split(/\0/, read_file("$PROC/$pid/cmdline") // '');
+        kill('KILL', $pid) if @arguments && $arguments[0] =~ m{(?:^|/)nbdkit$} && grep { $_ eq $socket } @arguments;
+    }
+    unlink($socket, $pidfile);
+}
+
+# Releases the NBD devices of a run whose task is gone. A device is detached only while the kernel still names the
+# process that attached it for the task; one attached anew since then belongs to someone else and stays. Returns the
+# devices released and, by device, why one is kept.
+sub release_devices {
+    my ($base) = @_;
+
+    my (@released, %kept);
+    for my $path (sort glob("$NBD_RECORDS/nbd*.json")) {
+        my ($name) = $path =~ m{/(nbd[0-9]{1,4})\.json$} or next;
+        my $file = "$NBD_RECORDS/$name.json";
+        my $record = eval { JSON::PP->new->utf8->decode(read_file($file) // '') };
+        next if ref($record) ne 'HASH' || ($record->{run} // '') ne $base;
+        my $device = "/dev/$name";
+        my ($upid) = ($record->{upid} // '') =~ m/^($UPID)$/;
+        if (!$upid) {
+            $kept{$device} = 'its record names no task';
+            next;
+        }
+        if (task_running($upid)) {
+            $kept{$device} = "task $upid still runs";
+            next;
+        }
+        my ($attached) = (read_file("$SYSFS/block/$name/pid") // '') =~ m/^([0-9]+)/;
+        my ($recorded) = ($record->{nbd_pid} // '') =~ m/^([0-9]+)$/;
+        # A task killed while nbd-client ran recorded no process; the device is the one it attached.
+        if ($attached && (!$recorded || $attached eq $recorded)) {
+            my $code = run_quietly('timeout', '-k', '5', '60', 'nbd-client', '-d', $device);
+            my $deadline = time() + $DETACH_WAIT;
+            while ($code == 0 && -e "$SYSFS/block/$name/pid" && time() < $deadline) {
+                select(undef, undef, undef, 0.2);
+            }
+            if (-e "$SYSFS/block/$name/pid") {
+                $kept{$device} = $code ? "nbd-client -d failed with exit code $code"
+                    : "a process still holds it open $DETACH_WAIT s after nbd-client -d";
+                next;
+            }
+            push @released, $device;
+        }
+        stop_nbdkit($record);
+        unlink($file);
+    }
+    return (\@released, \%kept);
+}
+
+# Unlocks the VM a restore run was for when its task left it locked "create" and no task works on it any more, so that
+# abr-core can remove it or put its configuration back with its API token, which may not skip a lock. The run file
+# names the VM; once the provider has removed it, the result file does.
+sub unlock_vm {
+    my ($base) = @_;
+
+    my $vmid;
+    for my $file ("$RUN_DIR/$base.json", "$RUN_DIR/$base.result.json") {
+        my $data = eval { JSON::PP->new->utf8->decode(read_file($file) // '') };
+        next if ref($data) ne 'HASH';
+        ($vmid) = ($data->{target_vmid} // '') =~ m/^([1-9][0-9]{2,8})$/;
+        last if $vmid;
+    }
+    return undef if !$vmid;
+    my $vm = { vmid => $vmid, lock => undef, unlocked => JSON::PP::false, kept => undef };
+    my $config = read_file("$QEMU_CONFIGS/$vmid.conf") // return $vm;
+    # The lock is a setting of the VM itself, before the first section such as [PENDING] or a snapshot.
+    my ($settings) = $config =~ m/\A(.*?)(?:^\[|\z)/ms;
+    ($vm->{lock}) = $settings =~ m/^lock: *([a-z-]+) *$/m or return $vm;
+    if ($vm->{lock} ne 'create') {
+        $vm->{kept} = "a restore leaves the lock create only, not $vm->{lock}";
+    } elsif (my @tasks = vm_tasks($vmid)) {
+        $vm->{kept} = "task $tasks[0] still works on it";
+    } else {
+        my $code = run_quietly('qm', 'unlock', $vmid);
+        if ($code == 0) {
+            $vm->{unlocked} = JSON::PP::true;
+        } else {
+            $vm->{kept} = "qm unlock failed with exit code $code";
+        }
+    }
+    return $vm;
+}
+
+sub clean_restore {
+    my ($name) = @_;
+
+    my ($base) = ($name // '') =~ m/^($RESTORE_BASE)$/ or refuse('clean-restore needs the name of a restore run');
+    ensure_run_dir();
+    my ($released, $kept) = with_nbd_lock(sub { release_devices($base) });
+    my $vm = unlock_vm($base);
+    my @done = (@$released ? "released @$released" : (),
+                map { "kept $_: $kept->{$_}" } sort keys %$kept);
+    push @done, "unlocked VM $vm->{vmid}" if $vm && $vm->{unlocked};
+    push @done, "kept the lock of VM $vm->{vmid}: $vm->{kept}" if $vm && $vm->{kept};
+    note('info', "$base: " . (join('; ', @done) || 'nothing left'));
+    answer({ devices => { released => $released, kept => $kept }, vm => $vm });
+}
+
+# ---- what a killed backup leaves ------------------------------------------------------------------------------------
+
+# Repairs what a backup's task left on its VM when it ended without vzdump's clean-up, once no task works on the VM.
+# The run file names the abr storage, whose name the snapshot access carries, and the fleecing storage; without it the
+# result file names the storage. The repair itself is the package's, which uses qemu-server.
+sub clean_backup {
+    my ($name, $flag) = @_;
+
+    my ($base) = ($name // '') =~ m/^($BACKUP_BASE)$/ or refuse('clean-backup needs the name of a backup run');
+    refuse('clean-backup takes freeze or nothing after the run') if defined($flag) && $flag ne 'freeze';
+    my ($vmid) = $base =~ m/^backup-([0-9]+)/;
+    my ($storage, $fleecing);
+    for my $file ("$RUN_DIR/$base.json", "$RUN_DIR/$base.result.json") {
+        my $data = eval { JSON::PP->new->utf8->decode(read_file($file) // '') };
+        next if ref($data) ne 'HASH';
+        ($storage) = ($data->{storage} // '') =~ m/^($STORAGE)$/;
+        ($fleecing) = (($data->{options} // {})->{fleecing_storage} // '') =~ m/^($STORAGE)$/
+            if ref($data->{options}) eq 'HASH';
+        last if $storage;
+    }
+    refuse("there is no run or result file of $base that names its storage") if !$storage;
+    # A vzdump task of several VMs may back this VM up, and then the lock is that task's.
+    if (my @tasks = vm_tasks($vmid, 1)) {
+        my $kept = "task $tasks[0] still runs and may work on VM $vmid";
+        note('info', "$base: $kept");
+        answer({ vmid => 0 + $vmid, lock => undef, done => [], left => [$kept] });
+        return;
+    }
+
+    # qemu-server's storage commands print to standard output, which holds the answer.
+    open(my $saved, '>&', \*STDOUT) or fail("cannot save standard output: $!");
+    open(STDOUT, '>&', \*STDERR) or fail("cannot redirect standard output: $!");
+    my $report = eval {
+        require PVE::BackupProvider::Plugin::Abr::Leftovers;
+        PVE::BackupProvider::Plugin::Abr::Leftovers::clean_backup(
+            vmid => $vmid, storage => $storage, fleecing_storage => $fleecing, freeze => defined($flag));
+    };
+    my $error = $@;
+    open(STDOUT, '>&', $saved) or fail("cannot restore standard output: $!");
+    if ($error) {
+        chomp($error);
+        fail("repairing VM $vmid failed: $error");
+    }
+    note('info', "$base: " . (join('; ', @{ $report->{done} }, map { "left: $_" } @{ $report->{left} })
+        || 'nothing left'));
+    answer({ vmid => 0 + $vmid, %$report });
+}
+
+# ---- the secrets of a run -------------------------------------------------------------------------------------------
+
+sub epoch {
+    my ($timestamp) = @_;
+
+    my ($year, $month, $day, $hour, $minute, $second) = $timestamp =~ m/(\d+)/g;
+    return timegm($second, $minute, $hour, $day, $month - 1, $year);
+}
+
+# What the task that may take a run's secrets looks like, from its run file: the run, the task type and VM, the user
+# the task runs as, and when the run file expires.
+sub expected_task {
+    my ($base) = @_;
+
+    my $text = read_file("$RUN_DIR/$base.json") // refuse("there is no run file $base.json");
+    my $run = eval { JSON::PP->new->utf8->decode($text) };
+    refuse("run file $base.json is not a JSON object") if ref($run) ne 'HASH';
+    my $kind = $run->{kind} // '';
+    my ($vmid) = (($kind eq 'backup' ? $run->{vmid} : $run->{target_vmid}) // '') =~ m/^([1-9][0-9]{2,8})$/;
+    my ($run_id) = ($run->{run_id} // '') =~ m/^([A-Za-z0-9][A-Za-z0-9_-]{0,63})$/;
+    my ($user) = ($run->{task_user} // '') =~ m/^(\Q$TASK_USER\E![A-Za-z][A-Za-z0-9_.-]*)$/;
+    my ($expires) = ($run->{expires} // '') =~ m/^([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z)$/;
+    refuse("run file $base.json does not name its kind, VM, run, task user and expiry")
+        if ($kind ne 'backup' && $kind ne 'restore') || !$vmid || !$run_id || !$user || !$expires;
+    # A backup's run is named after its VM; a restore's after the restore point it reads, which may be another VM's.
+    # Both carry the name of their storage, unless it is the shared "abr".
+    my ($storage) = ($run->{storage} // '') =~ m/^($STORAGE)$/;
+    my $suffix = defined($storage) && $storage ne 'abr' ? "-$storage" : '';
+    my $name = $kind eq 'backup' ? "backup-$vmid$suffix"
+        : ($run->{archive} // '') =~ m{^backup/([1-9][0-9]{2,8})/qemu-([0-9]{1,12})$} ? "restore-$1-$2$suffix" : '';
+    refuse("run file $base.json does not match its name") if $base ne $name;
+    return {
+        run_id => $run_id,
+        type => $kind eq 'backup' ? 'vzdump' : 'qmrestore',
+        vmid => $vmid,
+        user => $user,
+        expires => epoch($expires),
+    };
+}
+
+# Whether the process at the other end of a connection is the PVE task the run names: root, on this node, and named
+# after the task's UPID, as PVE names its workers.
+sub peer_problem {
+    my ($client, $task) = @_;
+
+    my $credentials = getsockopt($client, SOL_SOCKET, SO_PEERCRED) or return "no peer credentials: $!";
+    my ($pid, $uid) = unpack('iI', $credentials);
+    return "process $pid runs as uid $uid" if $uid != $>;
+    my $name = read_file("/proc/$pid/cmdline") // return "process $pid has gone";
+    $name =~ s/\0+$//;
+    my ($node) = (POSIX::uname())[1] =~ m/^([^.]+)/;
+    my ($upid_node, $type, $id, $user) = $name
+        =~ m/^task UPID:([A-Za-z0-9.-]+):[0-9A-F]{8}:[0-9A-F]{8,9}:[0-9A-F]{8}:([a-z]+):([^:]*):([^:]+):$/
+        or return "process $pid is not a PVE task";
+    return "process $pid is task $type:$id of $user on $upid_node"
+        if $upid_node ne $node || $type ne $task->{type} || $id ne $task->{vmid} || $user ne $task->{user};
+    return undef;
+}
+
+# mlockall(MCL_CURRENT | MCL_FUTURE), so that the secrets never go to swap. Its number differs between architectures:
+# on arm64, 151 is setfsuid.
+my %MLOCKALL = (x86_64 => 151, aarch64 => 230);
+
+sub lock_memory {
+    my $number = $MLOCKALL{ (POSIX::uname())[4] };
+    if (!defined($number)) {
+        note('warning', 'cannot lock memory on this architecture');
+        return;
+    }
+    syscall($number, 3) == 0 or note('warning', "cannot lock memory: $!");
+}
+
+# One JSON object on the first line of standard input, which may stay open after it.
+sub read_json_line {
+    my ($what) = @_;
+
+    binmode(STDIN);
+    my $line = '';
+    while ($line !~ m/\n/) {
+        my $got = sysread(STDIN, my $chunk, 4096);
+        fail("reading $what: $!") if !defined($got);
+        refuse("$what ended before their line did") if $got == 0;
+        $line .= $chunk;
+        refuse("$what are larger than " . ($MAX_SECRETS >> 10) . ' KiB') if length($line) > $MAX_SECRETS;
+    }
+    my ($json) = $line =~ m/^([^\n]*)\n/;
+    my $data = eval { JSON::PP->new->utf8->decode($json) };
+    refuse("$what are not a JSON object") if ref($data) ne 'HASH';
+    return $data;
+}
+
+# A run's secrets, each a known one with a valid value.
+sub checked_secrets {
+    my ($secrets) = @_;
+
+    refuse('the secrets are not a JSON object') if ref($secrets) ne 'HASH';
+    for my $key (keys %$secrets) {
+        refuse("unknown secret $key") if $key !~ m/^(?:key|secret_key|smb_password)$/;
+        refuse("secret $key has an invalid value") if ref($secrets->{$key}) || ($secrets->{$key} // '') !~ m/^$SECRET$/;
+    }
+    return $secrets;
+}
+
+# A socket file's device and inode, which tell it from a later one of the same name.
+sub file_identity {
+    my ($path) = @_;
+
+    my @stat = lstat($path) or return '';
+    return "$stat[0]:$stat[1]";
+}
+
+# Why nobody can take an offer of secrets any more, or undef while its task still may. The task runs in PVE without
+# abr-core and may wait for vzdump's lock while abr-core restarts, so losing abr-core alone does not end the offer. From
+# then on it stands only for as long as the task runs, which keeps the same secrets in memory once it has them.
+sub offer_ended {
+    my ($base, $task, $socket, $lost) = @_;
+
+    return 'another offer took its place' if file_identity("$RUN_DIR/$base.secrets") ne $socket;
+    my $run = eval { JSON::PP->new->utf8->decode(read_file("$RUN_DIR/$base.json") // '') };
+    return 'its run file is gone' if ref($run) ne 'HASH' || ($run->{run_id} // '') ne $task->{run_id};
+    return undef if !defined($lost) || time() - $lost < $TASK_START_WAIT;
+    for my $upid (vm_tasks($task->{vmid})) {
+        my ($type, $user) = (split(/:/, $upid))[5, 7];
+        return undef if $type eq $task->{type} && $user eq $task->{user};
+    }
+    return 'abr-core is gone and the task does not run';
+}
+
+# Keeps the secrets for one run and hands them to its task. They come on standard input as one JSON object; the
+# helper says {"state":"ready"} when the socket is there, and {"state":"handed"} once the task has taken them. It ends
+# when the task took them, when nobody can take them any more, or when the run file expires.
+sub hand_secrets {
+    my ($name) = @_;
+
+    my ($base) = ($name // '') =~ m/^($RUN_BASE)$/ or refuse('hand-secrets needs a run name');
+    my $task = expected_task($base);
+
+    lock_memory();
+    my $secrets = checked_secrets(read_json_line('the secrets'));
+    my $reply = $JSON->encode({ run_id => $task->{run_id}, secrets => $secrets }) . "\n";
+    undef $secrets;
+
+    ensure_run_dir();
+    my $path = "$RUN_DIR/$base.secrets";
+    unlink($path);
+    my $listener = do {
+        my $umask = umask(077);
+        my $socket = IO::Socket::UNIX->new(Type => SOCK_STREAM, Local => $path, Listen => 4);
+        umask($umask);
+        $socket;
+    } or fail("listening on $path: $!");
+    my $identity = file_identity($path);
+    $| = 1;
+    # Once abr-core is gone, nobody reads the answers, and the offer goes on without them.
+    local $SIG{PIPE} = 'IGNORE';
+    answer({ state => 'ready' });
+    note('info', "keeping the secrets of $base for task $task->{type}:$task->{vmid} of $task->{user}");
+
+    my $deadline = time() + $MAX_HAND_OFF;
+    $deadline = $task->{expires} if $task->{expires} < $deadline;
+    my $select = IO::Select->new($listener, \*STDIN);
+    my $outcome = 'expired';
+    my $lost;
+    while ((my $left = $deadline - time()) > 0) {
+        my @ready = $select->can_read($left < $OFFER_CHECK ? $left : $OFFER_CHECK);
+        if (grep { $_ == \*STDIN } @ready) {
+            my $got = sysread(STDIN, my $chunk, 4096);
+            if (!$got) {
+                $lost = time();
+                $select->remove(\*STDIN);
+                note('info', "the connection that offered the secrets of $base has ended; keeping them for its task");
+            }
+        }
+        if (!grep { $_ == $listener } @ready) {
+            my $why = offer_ended($base, $task, $identity, $lost) // next;
+            note('info', "withdrawing the secrets of $base: $why");
+            $outcome = 'gone';
+            last;
+        }
+        my $client = $listener->accept() or next;
+        if (my $problem = peer_problem($client, $task)) {
+            note('warning', "refused the secrets of $base to $problem");
+            close($client);
+            next;
+        }
+        $client->autoflush(1);
+        my $asked = '';
+        my $in = IO::Select->new($client);
+        while ($asked !~ m/\n/ && length($asked) < 128 && $in->can_read(10)) {
+            last if !sysread($client, my $chunk, 128);
+            $asked .= $chunk;
+        }
+        if ($asked ne "$task->{run_id}\n") {
+            note('warning', "refused the secrets of $base to a task that asked for another run");
+            close($client);
+            next;
+        }
+        print {$client} $reply;
+        close($client);
+        $outcome = 'handed';
+        last;
+    }
+    unlink($path) if file_identity($path) eq $identity;
+    undef $reply;
+    note('info', "secrets of $base: $outcome");
+    answer({ state => $outcome });
+    exit($outcome eq 'handed' ? 0 : 3);
+}
+
+# ---- the repository of a run ----------------------------------------------------------------------------------------
+
+# Whether this node reaches a repository, checked before abr-core starts a task that uses it, so that a repository the
+# node cannot reach fails the run before vzdump or qmrestore touches the VM, and before an in-place restore stops it.
+# The request is one JSON line on standard input, {"repository": ..., "secrets": ...}, with the repository as a run file
+# names it and the secrets as hand-secrets takes them. The check is the package's, which opens the repository as a run
+# would; the answer says whether the node reaches it and, when not, why, in the words the run itself would use.
+sub check_repository {
+    lock_memory();
+    my $request = read_json_line('the request and its secrets');
+    refuse('the request names no repository') if ref($request->{repository}) ne 'HASH';
+    my $secrets = checked_secrets($request->{secrets} // {});
+
+    my ($where, $reason);
+    eval {
+        require PVE::BackupProvider::Plugin::Abr::Check;
+        require PVE::BackupProvider::Plugin::Abr::RunFile;
+        # Where the package's binaries are, and where the share is mounted, under the scratch root of the tests too.
+        no warnings 'once';
+        $PVE::BackupProvider::Plugin::Abr::Command::LIB_DIR = "$ROOT/usr/lib/abr";
+        $PVE::BackupProvider::Plugin::Abr::Command::MOUNT_POINT = "$RUN_DIR/mnt";
+        my $repository
+            = PVE::BackupProvider::Plugin::Abr::RunFile::load_repository({ repository => $request->{repository} });
+        $where = $repository->{s3} ? "S3 bucket $repository->{folder}"
+            : $repository->{smb} ? "share $repository->{smb}->{share}" : "folder $repository->{folder}";
+        ensure_run_dir();
+        $reason = PVE::BackupProvider::Plugin::Abr::Check::check_repository($repository, $secrets);
+    };
+    undef $secrets;
+    undef $request;
+    if (my $error = $@) {
+        chomp($error);
+        $error =~ s/^run file: //;
+        fail('checking the repository failed: ' . $error);
+    }
+    if (defined($reason)) {
+        note('warning', "this node does not reach $where: $reason");
+        answer({ reachable => JSON::PP::false, reason => $reason });
+        return;
+    }
+    note('info', "this node reaches $where");
+    answer({ reachable => JSON::PP::true });
+}
+
+# ---- the package ----------------------------------------------------------------------------------------------------
+
+# PVE's API daemons load the "abr" storage when they start, and pve-manager's trigger reloads them once dpkg is done.
+# The reload is graceful: pvedaemon and pveproxy start new workers and send TERM to the old ones 5 s later, and until
+# then an old worker still takes new connections. A stopping worker of pvedaemon still answers the requests that come
+# on the connections it holds. A vzdump or a restore that such a worker starts runs without the storage and fails with
+# "storage 'abr' does not exist", or runs the earlier version's modules after an upgrade.
+my $STORAGE_PLUGIN = "$ROOT/usr/share/perl5/PVE/Storage/Custom/AbrPlugin.pm";
+# How long after the plugin was put in place the reload may take. Tests under a scratch root wait less.
+my $RELOAD_WAIT = $ROOT ? 2 : 60;
+
+# The workers of PVE's API daemons that may serve a request without the storage plugin as it is now: those of pvedaemon
+# and pveproxy that started before the plugin was put in place, and every stopping worker of pvedaemon. A stopping
+# worker of pveproxy is left out: it takes no new connections and passes protected requests, vzdump and restores among
+# them, to pvedaemon, while it may serve a console for hours.
+sub old_api_workers {
+    my ($since) = @_;
+
+    my ($uptime) = (read_file("$PROC/uptime") // '') =~ m/^([0-9]+(?:\.[0-9]+)?)\s/ or return ();
+    my $boot = Time::HiRes::time() - $uptime;
+    my $ticks = POSIX::sysconf(POSIX::_SC_CLK_TCK()) || 100;
+    my @old;
+    for my $file (glob("$PROC/[0-9]*/cmdline")) {
+        my ($pid) = $file =~ m{/([0-9]+)/cmdline$} or next;
+        my $name = read_file($file) // next;
+        $name =~ s/\0+$//;
+        next if $name !~ m/^(?:pvedaemon|pveproxy) worker(?: \(shutdown\))?$/;
+        if ($name ne 'pvedaemon worker (shutdown)') {
+            next if $name eq 'pveproxy worker (shutdown)';
+            # The start in clock ticks since boot is the 22nd field, the 20th after the name, which may hold spaces.
+            my ($fields) = (read_file("$PROC/$pid/stat") // '') =~ m/^.*\) (.*)$/s or next;
+            my $start = (split(/ /, $fields))[19] // next;
+            next if $start !~ m/^[0-9]+$/ || $boot + $start / $ticks >= $since;
+        }
+        push @old, "$name $pid";
+    }
+    return @old;
+}
+
+# Waits until PVE's API daemons have loaded the storage plugin as it is installed now, for as long as their reload may
+# take after it was put in place. Returns the workers still left from before; none when the package is not installed.
+sub wait_for_api_daemons {
+    my $since = (Time::HiRes::stat($STORAGE_PLUGIN))[10] // return ();
+    while (1) {
+        my @old = old_api_workers($since);
+        return () if !@old;
+        if (Time::HiRes::time() > $since + $RELOAD_WAIT) {
+            note('warning', "PVE's API daemons still run workers from before $PACKAGE was installed: @old");
+            return @old;
+        }
+        select(undef, undef, undef, 0.25);
+    }
+}
+
+# Whether the installed package is the version or newer. A current one is reported once PVE's API daemons have loaded
+# it, which takes some seconds after another request has installed it.
+sub package_status {
+    my ($wanted) = @_;
+
+    my ($version) = ($wanted // '') =~ m/^($DEB_VERSION)$/ or refuse('package-status needs a version');
+    my $installed = installed_version();
+    my $current = $installed
+        && run_quietly('dpkg', '--compare-versions', $installed, 'ge', $version) == 0 ? JSON::PP::true : JSON::PP::false;
+    my @old = $current ? wait_for_api_daemons() : ();
+    answer({ installed => $installed, current => $current, @old ? (old_workers => \@old) : () });
+}
+
+# Installs the package on standard input with apt, which takes its dependencies from the node's Debian repositories.
+# Only the abr-pve-backup package for this node's architecture is taken.
+sub install_package {
+    my $data = read_input($MAX_PACKAGE, 'the package');
+    my ($fh, $file) = tempfile("$PACKAGE-XXXXXXXX", DIR => "$ROOT/var/tmp", SUFFIX => '.deb', UNLINK => 1);
+    binmode($fh);
+    print {$fh} $data or fail("writing $file: $!");
+    close($fh) or fail("writing $file: $!");
+    undef $data;
+    ($file) = $file =~ m{^(/[A-Za-z0-9_./-]+)$} or fail('unexpected temporary file name');
+
+    my $fields = output_of('dpkg-deb', '-f', $file, 'Package', 'Architecture', 'Version')
+        // refuse('standard input is not a Debian package');
+    my %field = $fields =~ m/^([A-Za-z]+): (.*)$/mg;
+    my $architecture = node_architecture();
+    refuse("the package is " . ($field{Package} // 'unnamed') . ", not $PACKAGE") if ($field{Package} // '') ne $PACKAGE;
+    refuse("the package is for " . ($field{Architecture} // 'no architecture') . ", this node is $architecture")
+        if ($field{Architecture} // '') ne $architecture;
+    my ($version) = ($field{Version} // '') =~ m/^($DEB_VERSION)$/ or refuse('the package has an invalid version');
+
+    note('info', "installing $PACKAGE $version");
+    local $ENV{DEBIAN_FRONTEND} = 'noninteractive';
+    my $code = run_quietly('apt-get', 'install', '-y', '-q', '-o', 'DPkg::Lock::Timeout=300', $file);
+    unlink($file);
+    fail("apt-get could not install $PACKAGE $version (exit code $code)") if $code != 0;
+    my $installed = installed_version() // '';
+    fail("the node has $PACKAGE " . ($installed || 'not installed') . " after installing $version")
+        if $installed ne $version;
+    # The package is in place, but a backup or restore started now may still reach a worker from before it.
+    my @old = wait_for_api_daemons();
+    answer({ installed => $installed, @old ? (old_workers => \@old) : () });
+}
+
+# The packages apt would remove as no longer needed, from its simulation of autoremove.
+sub unneeded_packages {
+    my $text = output_of('apt-get', '-s', '-q', 'autoremove')
+        // fail('apt-get could not tell which packages are no longer needed');
+    return map { m/^Remv ([a-z0-9][a-z0-9+.-]*(?::[a-z0-9]+)?) / ? $1 : () } split(/\n/, $text);
+}
+
+# Whether dpkg has the package on the node, also one an install left half done; a package removed without its
+# configuration files counts as gone.
+sub package_present {
+    my $status = output_of('dpkg-query', '-W', '-f', '${Status}', $PACKAGE) // return 0;
+    my ($state) = $status =~ m/^\S+ \S+ ([a-z-]+)/ or return 0;
+    return $state ne 'not-installed' && $state ne 'config-files';
+}
+
+# Takes back the package that a setup which failed has installed: purges it, then purges the dependencies apt brought
+# in for it alone, which its removal leaves unneeded: a plain removal would leave their configuration files, and dpkg
+# would list them. Packages that were unneeded before stay, as old kernels may be.
+# Refused while the cluster's configuration has a storage of type "abr", which PVE on a node without the package
+# warns about on every command. apt waits at most a minute for dpkg's lock, so that the failed setup ends soon.
+sub remove_package {
+    if (!package_present()) {
+        return answer({ removed => JSON::PP::false, dependencies => [] });
+    }
+    my $config = read_file($STORAGE_CONFIG) // '';
+    refuse("the cluster has a storage of type abr in /etc/pve/storage.cfg, which needs $PACKAGE on every node")
+        if $config =~ m/^abr:\s*\S/m;
+
+    my %before = map { $_ => 1 } unneeded_packages();
+    note('info', "removing $PACKAGE");
+    local $ENV{DEBIAN_FRONTEND} = 'noninteractive';
+    my @apt = ('apt-get', '-y', '-q', '-o', 'DPkg::Lock::Timeout=60');
+    my $code = run_quietly(@apt, 'purge', $PACKAGE);
+    fail("apt-get could not remove $PACKAGE (exit code $code)") if $code != 0;
+    my @dependencies = grep { !$before{$_} } unneeded_packages();
+    if (@dependencies) {
+        note('info', "removing what only $PACKAGE needed: @dependencies");
+        $code = run_quietly(@apt, 'purge', @dependencies);
+        fail("apt-get could not remove @dependencies, which only $PACKAGE needed (exit code $code)") if $code != 0;
+    }
+    answer({ removed => JSON::PP::true, dependencies => \@dependencies });
+}
+
+# ---- the node and the cluster ---------------------------------------------------------------------------------------
+
+sub nbd_devices {
+    my ($count) = (read_file("$ROOT/sys/module/nbd/parameters/nbds_max") // '0') =~ m/^([0-9]+)/;
+    my @busy = glob("$ROOT/sys/block/nbd*/pid");
+    answer({ devices => 0 + ($count // 0), in_use => scalar(@busy) });
+}
+
+# What a rescan reads of the cluster: its members, the SSH host keys PVE keeps for each node, the cluster's root CA,
+# each node's own API certificate, and this node's SSH host keys. All of it is public.
+sub cluster_info {
+    my $members_text = read_file("$ROOT/etc/pve/.members") // fail('there is no /etc/pve/.members');
+    my $members = eval { JSON::PP->new->utf8->decode($members_text) };
+    fail('/etc/pve/.members is not JSON') if ref($members) ne 'HASH';
+    my %nodes;
+    for my $name (sort keys %{ $members->{nodelist} // {} }) {
+        my ($node) = $name =~ m/^($NODE_NAME)$/ or next;
+        $nodes{$node} = {
+            ssh_known_hosts => read_file("$ROOT/etc/pve/nodes/$node/ssh_known_hosts"),
+            pveproxy_ssl_pem => read_file("$ROOT/etc/pve/nodes/$node/pveproxy-ssl.pem"),
+        };
+    }
+    my $host_keys = join('', map { read_file($_) // '' } sort glob("$ROOT/etc/ssh/ssh_host_*_key.pub"));
+    answer({
+        members => $members_text,
+        root_ca => read_file("$ROOT/etc/pve/pve-root-ca.pem"),
+        nodes => \%nodes,
+        host_keys => $host_keys,
+    });
+}
+
+sub token_name {
+    my ($inventory) = @_;
+
+    (my $name = $inventory) =~ s/[^A-Za-z0-9]//g;
+    return 'altastor-' . substr($name, 0, 12);
+}
+
+sub remove_token {
+    my ($inventory) = @_;
+
+    ($inventory) = ($inventory // '') =~ m/^($INVENTORY)$/ or refuse('remove-token needs an inventory ID');
+    my $name = token_name($inventory);
+    my $list = output_of('pveum', 'user', 'token', 'list', $TASK_USER, '--output-format', 'json') // '[]';
+    my $tokens = eval { JSON::PP->new->utf8->decode($list) } // [];
+    my $present = ref($tokens) eq 'ARRAY' && grep { ref($_) eq 'HASH' && ($_->{tokenid} // '') eq $name } @$tokens;
+    if ($present) {
+        my $code = run_quietly('pveum', 'user', 'token', 'remove', $TASK_USER, $name);
+        fail("pveum could not remove the API token $TASK_USER!$name (exit code $code)") if $code != 0;
+        note('info', "removed the API token $TASK_USER!$name");
+    }
+    answer({ removed => $present ? JSON::PP::true : JSON::PP::false });
+}
+
+# Removes the inventory's own line, which ends with its mark, and leaves every other line as it was. The connection
+# that asks for it uses the key, which goes on working until it ends.
+sub remove_key {
+    my ($inventory) = @_;
+
+    ($inventory) = ($inventory // '') =~ m/^($INVENTORY)$/ or refuse('remove-key needs an inventory ID');
+    my $text = read_file($AUTHORIZED_KEYS) // '';
+    my $mark = " $KEY_MARK:$inventory";
+    my @lines = split(/\n/, $text);
+    my @kept = grep { !m/\Q$mark\E\s*$/ } @lines;
+    my $removed = @kept != @lines;
+    if ($removed) {
+        write_file($AUTHORIZED_KEYS, join('', map { "$_\n" } @kept));
+        note('info', "removed the SSH key of inventory $inventory");
+    }
+    answer({ removed => $removed ? JSON::PP::true : JSON::PP::false });
+}
+
+# ---- the storage of a backup server --------------------------------------------------------------------------------
+
+# The cluster's storages, from /etc/pve/storage.cfg, as a map of name to type.
+sub storage_types {
+    my $list = output_of('pvesh', 'get', '/storage', '--output-format', 'json')
+        // fail('pvesh could not list the storages of the cluster');
+    my $storages = eval { JSON::PP->new->utf8->decode($list) };
+    fail('pvesh listed the storages in an unknown form') if ref($storages) ne 'ARRAY';
+    return { map { ($_->{storage} // '') => ($_->{type} // '') } grep { ref($_) eq 'HASH' } @$storages };
+}
+
+# Adds a backup server's own storage, of type abr and for backups only, as abr-core's setup adds it.
+sub ensure_storage {
+    my ($name) = @_;
+
+    ($name) = ($name // '') =~ m/^($OWN_STORAGE)$/ or refuse('ensure-storage needs the name of a storage abr-<id>');
+    my $type = storage_types()->{$name};
+    if (defined($type)) {
+        refuse("the cluster has a storage named $name of type $type") if $type ne 'abr';
+        return answer({ storage => $name, added => JSON::PP::false });
+    }
+    my $code = run_quietly('pvesm', 'add', 'abr', $name, '--content', 'backup', '--prune-backups', 'keep-all=1');
+    fail("pvesm could not add the storage $name (exit code $code)") if $code != 0;
+    note('info', "added the storage $name");
+    answer({ storage => $name, added => JSON::PP::true });
+}
+
+# Removes a backup server's own storage; the shared "abr" goes with the package, by its prerm.
+sub remove_storage {
+    my ($name) = @_;
+
+    ($name) = ($name // '') =~ m/^($OWN_STORAGE)$/ or refuse('remove-storage needs the name of a storage abr-<id>');
+    my $type = storage_types()->{$name};
+    return answer({ removed => JSON::PP::false }) if !defined($type);
+    refuse("the storage $name is of type $type, not abr") if $type ne 'abr';
+    my $code = run_quietly('pvesm', 'remove', $name);
+    fail("pvesm could not remove the storage $name (exit code $code)") if $code != 0;
+    note('info', "removed the storage $name");
+    answer({ removed => JSON::PP::true });
+}
+
+# Replaces this script with the one on standard input. The new script must compile and answer version before it
+# takes the place of the old one, which stays as abr-node-helper.previous.
+sub update_helper {
+    my $data = read_input($MAX_HELPER, 'the helper');
+    refuse('standard input is not abr-node-helper') if $data !~ m/\A#!\/usr\/bin\/perl -T\n(?:#.*\n)*# abr-node-helper:/;
+    my $candidate = "$HELPER.candidate";
+    unlink($candidate);
+    write_file($candidate, $data);
+    local $ENV{SSH_ORIGINAL_COMMAND};
+    delete $ENV{SSH_ORIGINAL_COMMAND};
+    my $answer = output_of('/usr/bin/perl', '-T', $candidate, 'version');
+    my $version = eval { JSON::PP->new->utf8->decode($answer // '') };
+    if (ref($version) ne 'HASH' || ($version->{helper} // '') !~ m/^$DEB_VERSION$/) {
+        unlink($candidate);
+        fail('the new helper does not run');
+    }
+    my $previous = "$HELPER.previous";
+    my $current = read_file($HELPER);
+    write_file($previous, $current) if defined($current);
+    rename($candidate, $HELPER) or do { unlink($candidate); fail("replacing $HELPER: $!") };
+    note('info', "replaced the helper $VERSION by $version->{helper}");
+    answer({ helper => $version->{helper} });
+}
+
+# ---- the configuration of the node and the cluster ------------------------------------------------------------------
+
+# collect-config streams what an inventory backup holds, as formats/collect-config.md describes it: a tar of regular
+# files and links that ends with manifest.json. It only reads. No file is written and no service is touched, and
+# config.db is read as a file, never through SQLite, since pmxcfs holds no lock on it.
+my $PVE_DIR = "$ROOT/etc/pve";
+my $DATABASE = "$ROOT/var/lib/pve-cluster/config.db";
+my $COROSYNC_DIR = "$ROOT/etc/corosync";
+my %COLLECT_LIMITS = (
+    cluster => { file_bytes => 8 << 20, part_bytes => 320 << 20, seconds => 120 },
+    node => { file_bytes => 1 << 20, part_bytes => 64 << 20, seconds => 120 },
+);
+# Tests under a scratch root may set lower limits, as file bytes, part bytes and seconds.
+if ($ROOT && ($ENV{ABR_COLLECT_LIMITS} // '') =~ m/^([0-9]{1,12}),([0-9]{1,12}),([0-9]{1,4})$/) {
+    my @limits = (0 + $1, 0 + $2, 0 + $3);
+    @{$_}{qw(file_bytes part_bytes seconds)} = @limits for values %COLLECT_LIMITS;
+}
+my $DATABASE_TRIES = 10;
+my $LOG_HEADER_BYTES = 32;
+my $COMMAND_SECONDS = 20;
+my $COMMAND_OUTPUT = 1 << 20;
+my $COMMAND_ERRORS = 64 << 10;
+my $MAX_MEMBER_NAME = 255;
+
+# The files of a node part, each with what a restore does with it: restore copies it back onto a new installation,
+# reference keeps it for reading and for the guide. A folder stands for every file under it.
+my @NODE_FILES = (
+    [restore => qw(/etc/hostname /etc/hosts /etc/resolv.conf)],
+    [reference => qw(/etc/network/interfaces /etc/network/interfaces.d /usr/local/lib/systemd/network
+        /etc/systemd/network)],
+    [restore => qw(/etc/ssh/ssh_config /etc/ssh/ssh_config.d /etc/ssh/sshd_config /etc/ssh/sshd_config.d
+        /etc/ssh/ssh_host_*)],
+    [restore => qw(/root/.ssh /root/.bashrc /root/.profile /root/.forward)],
+    [reference => qw(/etc/fstab /etc/kernel/cmdline /etc/kernel/proxmox-boot-uuids)],
+    [restore => qw(/etc/hostid /etc/zfs /etc/ceph)],
+    [restore => qw(/etc/iscsi /var/lib/iscsi /etc/multipath.conf /etc/multipath /etc/mdadm /etc/crypttab)],
+    [restore => qw(/etc/lvm/lvm.conf /etc/lvm/lvmlocal.conf /etc/lvm/profile)],
+    [reference => qw(/etc/lvm/backup)],
+    [restore => qw(/etc/modules /etc/modules-load.d /etc/modprobe.d /etc/sysctl.conf /etc/sysctl.d /etc/udev/rules.d
+        /etc/default)],
+    [restore => qw(/etc/apt /etc/vzdump.conf /etc/chrony /etc/ntp.conf /etc/timezone)],
+    [restore => qw(/etc/aliases /etc/mailname /etc/postfix/main.cf /etc/postfix/sasl_passwd)],
+    [restore => qw(/etc/cron.d /etc/crontab /var/spool/cron/crontabs /etc/systemd/system /etc/sudoers.d /usr/local/bin
+        /usr/local/sbin)],
+    [restore => qw(/etc/iptables /etc/nftables.conf)],
+    [restore => qw(/etc/corosync/qdevice)],
+);
+# Files in a restore folder that belong to the old disks, and are kept for reference only.
+my %REFERENCE_FILES = map { $_ => 1 } qw(/etc/zfs/zpool.cache);
+# What a folder of the list holds that is never taken: apt's credentials, the subscription key among them, which a new
+# installation gets anew.
+my %LEFT_OUT = map { $_ => 1 } qw(/etc/apt/auth.conf /etc/apt/auth.conf.d);
+
+# The report's commands, run in this order with no shell. abr-core's guide reads their output as they printed it.
+my @REPORT_COMMANDS = (
+    [qw(pveversion -v)], [qw(hostnamectl)], [qw(ip -j addr)], [qw(ip -j link)], [qw(ip -j route)], [qw(lsblk -J -O)],
+    [qw(lsblk -f)], [qw(pvs)], [qw(vgs)], [qw(lvs)], [qw(zpool status)], [qw(zpool list)], [qw(pvesm status)],
+    [qw(apt-mark showmanual)], [qw(apt-cache policy)], [qw(lscpu)], [qw(lsmod)], [qw(smartctl --scan)], [qw(mount)],
+    [qw(df -h)], [qw(sysctl -a)], [qw(proxmox-boot-tool status)], [qw(pvecm status)], [qw(lspci -nn)],
+    [qw(cat /proc/cmdline)], [qw(findmnt -J)], [qw(timedatectl)],
+);
+
+sub utc_time {
+    my ($time) = @_;
+
+    return POSIX::strftime('%Y-%m-%dT%H:%M:%SZ', gmtime(int($time)));
+}
+
+# ---- the tar stream ----
+
+# One ustar header block. The members are root's, mode 0600, in the tar itself; their real modes, owners and times are
+# in the manifest, since pmxcfs shows every file as root:www-data.
+sub ustar_block {
+    my ($name, $type, $size, $link, $mtime) = @_;
+
+    my $block = pack('a100 a8 a8 a8 a12 a12 a8 a1 a100 a6 a2 a32 a32 a8 a8 a155 a12',
+        $name, sprintf('%07o', 0600), sprintf('%07o', 0), sprintf('%07o', 0), sprintf('%011o', $size),
+        sprintf('%011o', $mtime), ' ' x 8, $type, $link, "ustar\0", '00', 'root', 'root', '', '', '', '');
+    substr($block, 148, 8) = sprintf("%06o\0 ", unpack('%32C*', $block));
+    return $block;
+}
+
+# A pax record, "LENGTH key=value\n", whose length counts itself.
+sub pax_record {
+    my ($key, $value) = @_;
+
+    my $body = " $key=$value\n";
+    my $digits = 1;
+    $digits++ while length(length($body) + $digits) > $digits;
+    return (length($body) + $digits) . $body;
+}
+
+sub padding {
+    my ($size) = @_;
+
+    return "\0" x ((512 - $size % 512) % 512);
+}
+
+# Writes one member. A name or link target longer than ustar holds goes in a pax header before it.
+sub write_member {
+    my ($collection, $name, $type, $content, $link) = @_;
+
+    my $mtime = int($collection->{start});
+    my $out = '';
+    if (length($name) > 100 || length($link // '') > 100) {
+        my $records = pax_record(path => $name);
+        $records .= pax_record(linkpath => $link) if length($link // '') > 100;
+        my ($base) = $name =~ m{([^/]{1,80})$};
+        $out .= ustar_block("PaxHeader/$base", 'x', length($records), '', $mtime) . $records
+            . padding(length($records));
+    }
+    my $size = $type eq '0' ? length($content) : 0;
+    $out .= ustar_block(substr($name, 0, 100), $type, $size, substr($link // '', 0, 100), $mtime);
+    $out .= $content . padding($size) if $size;
+    print STDOUT $out or fail("writing the stream: $!");
+}
+
+# ---- what goes into a part ----
+
+sub new_collection {
+    my ($part, $node) = @_;
+
+    return {
+        part => $part, node => $node, limits => $COLLECT_LIMITS{$part}, start => Time::HiRes::time(),
+        items => [], skipped => [], warnings => [], bytes => 0, seen => {}, stopped => undef,
+    };
+}
+
+sub warn_of {
+    my ($collection, $text) = @_;
+
+    push @{ $collection->{warnings} }, substr($text, 0, 300);
+}
+
+# A path on the node as the manifest names it, without the scratch root of the tests.
+sub node_path {
+    my ($path) = @_;
+
+    my $shown = substr($path, length($ROOT));
+    utf8::decode($shown);
+    return $shown;
+}
+
+sub skip {
+    my ($collection, $path, $reason, $detail) = @_;
+
+    push @{ $collection->{skipped} }, {
+        path => node_path($path), reason => $reason, defined($detail) ? (detail => substr($detail, 0, 300)) : (),
+    };
+    return undef;
+}
+
+# Stops adding files at a limit: what follows is missing, and the part is not a whole one.
+sub stop_at {
+    my ($collection, $path, $why) = @_;
+
+    $collection->{stopped} = $why;
+    warn_of($collection, "The $collection->{part} part stops at $why, so files are missing from it");
+    return skip($collection, $path, 'limit', $why);
+}
+
+sub out_of_time {
+    my ($collection) = @_;
+
+    return Time::HiRes::time() - $collection->{start} > $collection->{limits}{seconds};
+}
+
+# The member name as text for the manifest, or undef with the path skipped when the name is too long or not UTF-8.
+sub member_text {
+    my ($collection, $path, $name) = @_;
+
+    return skip($collection, $path, 'name-too-long', length($name) . ' bytes') if length($name) > $MAX_MEMBER_NAME;
+    my $text = $name;
+    return skip($collection, $path, 'unreadable', 'its name is not UTF-8') if !utf8::decode($text);
+    return $text;
+}
+
+sub add_file {
+    my ($collection, $path, $name, $content, $stat, $how) = @_;
+
+    my $text = member_text($collection, $path, $name) // return;
+    write_member($collection, $name, '0', $content);
+    $collection->{bytes} += length($content);
+    push @{ $collection->{items} }, {
+        path => $text, type => 'file', size => length($content), sha256 => Digest::SHA::sha256_hex($content),
+        mode => $stat->[2] & 07777, uid => 0 + $stat->[4], gid => 0 + $stat->[5], mtime => 0 + $stat->[9],
+        defined($how) ? (how => $how) : (),
+    };
+}
+
+# Takes one file or link; a folder is walked. A link is recorded, never followed. $exempt takes a file of any size
+# within the part's limit, as the database is.
+sub take {
+    my ($collection, $path, $name, $how, $exempt) = @_;
+
+    return if $collection->{stopped} || $collection->{seen}{$name}++;
+    return stop_at($collection, $path, "its time limit of $collection->{limits}{seconds} s") if out_of_time($collection);
+    my @stat = lstat($path) or return skip($collection, $path, 'vanished', "$!");
+    my $shown = node_path($path);
+    return if defined($how) && $LEFT_OUT{$shown};
+    $how = 'reference' if defined($how) && $REFERENCE_FILES{$shown};
+    if (-l _) {
+        my $target = readlink($path) // return skip($collection, $path, 'vanished', "$!");
+        my $text = member_text($collection, $path, $name) // return;
+        utf8::decode(my $link = $target) or return skip($collection, $path, 'unreadable', 'its target is not UTF-8');
+        write_member($collection, $name, '2', '', $target);
+        push @{ $collection->{items} }, { path => $text, type => 'link', link => $link, defined($how) ? (how => $how) : () };
+        return;
+    }
+    if (-d _) {
+        opendir(my $dh, $path) or return skip($collection, $path, 'unreadable', "$!");
+        my @entries = sort grep { $_ ne '.' && $_ ne '..' } readdir($dh);
+        closedir($dh);
+        take($collection, "$path/$_", "$name/$_", $how) for @entries;
+        return;
+    }
+    return skip($collection, $path, 'not-regular') if !-f _;
+    my $limits = $collection->{limits};
+    return skip($collection, $path, 'too-large', "$stat[7] bytes, the limit is $limits->{file_bytes}")
+        if !$exempt && $stat[7] > $limits->{file_bytes};
+    return stop_at($collection, $path, "its size limit of $limits->{part_bytes} bytes")
+        if $collection->{bytes} + $stat[7] > $limits->{part_bytes};
+    open(my $fh, '<:raw', $path) or return skip($collection, $path, $!{ENOENT} ? 'vanished' : 'unreadable', "$!");
+    my $content = do { local $/; <$fh> };
+    close($fh);
+    return skip($collection, $path, 'unreadable', 'it could not be read whole') if !defined($content);
+    return skip($collection, $path, 'too-large', length($content) . " bytes, the limit is $limits->{file_bytes}")
+        if !$exempt && length($content) > $limits->{file_bytes};
+    add_file($collection, $path, $name, $content, \@stat, $how);
+}
+
+# ---- the cluster part ----
+
+# The header at the start of the WAL, empty when there is no log.
+sub log_header {
+    my ($wal) = @_;
+
+    open(my $fh, '<:raw', $wal) or return '';
+    my $header = '';
+    read($fh, $header, $LOG_HEADER_BYTES);
+    close($fh);
+    return $header;
+}
+
+# The database as two plain files, config.db and its WAL, read in the order config.db, WAL, config.db, then the header of
+# the WAL again. The pair is consistent when config.db and the header did not change; abr-core makes the single file from
+# it. Equal reads of config.db are not enough: a log that starts again while it is read gives its old beginning and none
+# of the later frames, which takes pages of the database back. It writes its new header before it overwrites a frame.
+# When either changed, the helper starts again, ten times at most.
+sub take_database {
+    my ($collection) = @_;
+
+    my $wal = "$DATABASE-wal";
+    my $reads = 0;
+    if (!-e $DATABASE) {
+        warn_of($collection, 'The node has no cluster database; the file tree of /etc/pve is all the part holds');
+        return { state => 'missing', reads => 0 };
+    }
+    for (1 .. $DATABASE_TRIES) {
+        my @stat = lstat($DATABASE);
+        my $first = read_file($DATABASE);
+        $reads++;
+        my @wal_stat = lstat($wal);
+        my $log = @wal_stat ? read_file($wal) : undef;
+        my $again = eval { Digest::SHA->new(256)->addfile($DATABASE, 'b')->hexdigest };
+        $reads++;
+        next if !defined($first) || !defined($again) || Digest::SHA::sha256_hex($first) ne $again;
+        next if log_header($wal) ne substr($log // '', 0, $LOG_HEADER_BYTES);
+        my $size = length($first) + length($log // '');
+        if ($collection->{bytes} + $size > $collection->{limits}{part_bytes}) {
+            stop_at($collection, $DATABASE, "its size limit of $collection->{limits}{part_bytes} bytes");
+            return { state => 'unstable', reads => $reads };
+        }
+        add_file($collection, $DATABASE, 'cluster/raw/config.db', $first, \@stat);
+        add_file($collection, $wal, 'cluster/raw/config.db-wal', $log, \@wal_stat) if defined($log);
+        $collection->{seen}{$_} = 1 for 'cluster/raw/config.db', 'cluster/raw/config.db-wal';
+        return { state => 'stable', reads => $reads, db_bytes => length($first), wal_bytes => length($log // '') };
+    }
+    warn_of($collection, "config.db or its WAL changed during each of $DATABASE_TRIES reads, so the part has no copy "
+        . 'of the database; the file tree of /etc/pve is in it');
+    return { state => 'unstable', reads => $reads };
+}
+
+# Whether the node is quorate, as pvecm says; null for a node in no cluster, or when pvecm cannot tell.
+sub cluster_quorate {
+    my ($collection) = @_;
+
+    return undef if !-e "$PVE_DIR/corosync.conf";
+    my $status = run_for_report($collection, ['pvecm', 'status']);
+    return $status->{stdout} =~ m/^Quorate:\s+Yes\b/m ? JSON::PP::true
+        : $status->{stdout} =~ m/^Quorate:\s+No\b/m ? JSON::PP::false : undef;
+}
+
+sub collect_cluster {
+    my ($collection) = @_;
+
+    my $database = take_database($collection);
+    if (-d $PVE_DIR) {
+        # The names that begin with a dot at the top are pmxcfs's own, not configuration.
+        opendir(my $dh, $PVE_DIR) or fail("reading $PVE_DIR: $!");
+        my @entries = sort grep { !m/^\./ } readdir($dh);
+        closedir($dh);
+        take($collection, "$PVE_DIR/$_", "cluster/pve/$_") for @entries;
+    } else {
+        warn_of($collection, '/etc/pve is not there: pve-cluster does not run on this node');
+    }
+    take($collection, "$COROSYNC_DIR/$_", "cluster/corosync/$_") for grep { -e "$COROSYNC_DIR/$_" } qw(authkey corosync.conf);
+    return (quorate => cluster_quorate($collection), database => $database);
+}
+
+# ---- the node part ----
+
+# The program a report command runs, from the fixed PATH; undef when it is not installed.
+sub find_program {
+    my ($name) = @_;
+
+    for my $folder (split(/:/, $ENV{PATH})) {
+        return "$folder/$name" if -f "$folder/$name" && -x _;
+    }
+    return undef;
+}
+
+# Text from a command or a file as UTF-8, with invalid bytes replaced.
+sub as_text {
+    my ($bytes) = @_;
+
+    return Encode::decode('UTF-8', $bytes // '');
+}
+
+# Runs a command for the report with no shell, within its own time limit and the part's, its output cut at a limit.
+sub run_for_report {
+    my ($collection, $argv) = @_;
+
+    my $entry = { argv => [@$argv] };
+    my $program = find_program($argv->[0]);
+    return { %$entry, status => undef, stdout => '', error => 'not-installed' } if !$program;
+    my $left = $collection->{limits}{seconds} - (Time::HiRes::time() - $collection->{start});
+    my $seconds = $left < $COMMAND_SECONDS ? int($left) : $COMMAND_SECONDS;
+    return { %$entry, status => undef, stdout => '', error => 'timeout', seconds => 0 } if $seconds < 1;
+
+    my $start = Time::HiRes::time();
+    my ($in, $out, $errors) = (undef, undef, Symbol::gensym());
+    # timeout runs the command in a process group of its own and ends the whole group at the limit.
+    my $pid = eval {
+        IPC::Open3::open3($in, $out, $errors, 'timeout', '-k', '2', $seconds, $program, @$argv[1 .. $#$argv]);
+    };
+    return { %$entry, status => undef, stdout => '', error => 'not-installed' } if !$pid;
+    close($in);
+    my ($stdout, $stderr, $truncated) = ('', '', 0);
+    my $select = IO::Select->new($out, $errors);
+    my $deadline = $start + $seconds + 5;
+    while ($select->count && (my $wait = $deadline - Time::HiRes::time()) > 0) {
+        for my $handle ($select->can_read($wait)) {
+            my $got = sysread($handle, my $chunk, 1 << 16);
+            if (!$got) {
+                $select->remove($handle);
+                next;
+            }
+            if (fileno($handle) == fileno($out)) {
+                if (length($stdout) < $COMMAND_OUTPUT) {
+                    $stdout .= $chunk;
+                } else {
+                    $truncated = 1;
+                }
+            } elsif (length($stderr) < $COMMAND_ERRORS) {
+                $stderr .= $chunk;
+            }
+        }
+    }
+    # timeout itself did not end the command: it is ended here.
+    kill('KILL', $pid) if $select->count;
+    waitpid($pid, 0);
+    my $wait_status = $?;
+    if (length($stdout) > $COMMAND_OUTPUT) {
+        $stdout = substr($stdout, 0, $COMMAND_OUTPUT);
+        $truncated = 1;
+    }
+    my $result = { %$entry, stdout => as_text($stdout), seconds => 0 + sprintf('%.2f', Time::HiRes::time() - $start) };
+    my $code = $wait_status >> 8;
+    if ($select->count || ($wait_status & 127) || $code == 124 || $code == 137) {
+        @$result{qw(status error)} = (undef, 'timeout');
+    } else {
+        $result->{status} = $code;
+    }
+    $result->{stderr} = as_text(substr($stderr, 0, $COMMAND_ERRORS)) if ($result->{status} // -1) != 0;
+    $result->{truncated} = JSON::PP::true if $truncated;
+    return $result;
+}
+
+# What the node's commands print about its version, disks, pools, network and packages, and its local accounts: name,
+# IDs, home and shell, and nothing else of the line.
+sub node_report {
+    my ($collection) = @_;
+
+    my @commands = map { run_for_report($collection, $_) } @REPORT_COMMANDS;
+    my @accounts;
+    for my $line (split(/\n/, read_file("$ROOT/etc/passwd") // '')) {
+        my ($name, undef, $uid, $gid, undef, $home, $shell) = split(/:/, $line, -1);
+        next if !defined($shell) || $name eq '' || $uid !~ m/^[0-9]{1,10}$/ || $gid !~ m/^[0-9]{1,10}$/;
+        push @accounts, {
+            name => as_text($name), uid => 0 + $uid, gid => 0 + $gid, home => as_text($home), shell => as_text($shell),
+        };
+    }
+    return {
+        format => 'abr-pve-report', version => 1, node => $collection->{node}, collected_at => utc_time(time()),
+        commands => \@commands, accounts => \@accounts,
+    };
+}
+
+sub collect_node {
+    my ($collection) = @_;
+
+    my $base = "nodes/$collection->{node}";
+    for my $group (@NODE_FILES) {
+        my ($how, @paths) = @$group;
+        for my $path (@paths) {
+            for my $found ($path =~ m/\*/ ? sort(glob("$ROOT$path")) : "$ROOT$path") {
+                next if !-e $found && !-l $found;
+                take($collection, $found, "$base/files" . substr($found, length($ROOT)), $how);
+            }
+        }
+    }
+    my $report = $JSON->encode(node_report($collection));
+    add_file($collection, "$ROOT/report.json", "$base/report.json", $report, [0, 0, 0600, 0, 0, 0, 0, 0, 0, time()]);
+    return ();
+}
+
+# Streams one part of the configuration, cluster or node, as a tar that ends with its manifest.
+sub collect_config {
+    my ($part) = @_;
+
+    ($part) = ($part // '') =~ m/^(cluster|node)$/ or refuse('collect-config takes cluster or node');
+    my ($node) = (read_file("$ROOT/etc/hostname") // '') =~ m/^\s*([A-Za-z0-9][A-Za-z0-9-]{0,62})(?:[.\s]|$)/
+        or fail('/etc/hostname gives no node name');
+    binmode(STDOUT);
+    my $collection = new_collection($part, $node);
+    my %fields = $part eq 'cluster' ? collect_cluster($collection) : collect_node($collection);
+    my $manifest = {
+        format => 'abr-pve-collection',
+        version => 1,
+        part => $part,
+        node => $node,
+        helper_version => $VERSION,
+        collected_at => utc_time($collection->{start}),
+        seconds => 0 + sprintf('%.1f', Time::HiRes::time() - $collection->{start}),
+        complete => $collection->{stopped} ? JSON::PP::false : JSON::PP::true,
+        limits => $collection->{limits},
+        %fields,
+        items => $collection->{items},
+        skipped => $collection->{skipped},
+        warnings => $collection->{warnings},
+    };
+    write_member($collection, 'manifest.json', '0', $JSON->encode($manifest));
+    print STDOUT "\0" x 1024 or fail("writing the stream: $!");
+    close(STDOUT) or fail("writing the stream: $!");
+    note('info', "collected the $part part: " . scalar(@{ $collection->{items} }) . " members, $collection->{bytes} "
+        . 'bytes' . ($collection->{stopped} ? ", stopped at $collection->{stopped}" : ''));
+}
+
+# ---- the request ----------------------------------------------------------------------------------------------------
+
+my @request = request();
+my ($command, @arguments) = @request;
+($command) = $command =~ m/^([a-z-]{1,32})$/ or refuse('invalid command');
+my %commands = (
+    # restricted: whether sshd runs the helper as the key's forced command, which only it sets SSH_ORIGINAL_COMMAND for.
+    'version' => sub {
+        answer({
+            helper => $VERSION,
+            package => installed_version(),
+            architecture => node_architecture(),
+            restricted => defined($ENV{SSH_ORIGINAL_COMMAND}) ? JSON::PP::true : JSON::PP::false,
+        });
+    },
+    'package-status' => \&package_status,
+    'install-package' => \&install_package,
+    'remove-package' => \&remove_package,
+    'put-run' => \&put_run,
+    'get-result' => \&get_result,
+    'remove-run' => \&remove_run,
+    'stop-run' => \&stop_run,
+    'clean-restore' => \&clean_restore,
+    'clean-backup' => \&clean_backup,
+    'hand-secrets' => \&hand_secrets,
+    'check-repository' => \&check_repository,
+    'nbd-devices' => \&nbd_devices,
+    'cluster-info' => \&cluster_info,
+    'remove-token' => \&remove_token,
+    'remove-key' => \&remove_key,
+    'ensure-storage' => \&ensure_storage,
+    'remove-storage' => \&remove_storage,
+    'update-helper' => \&update_helper,
+    'collect-config' => \&collect_config,
+);
+my $handler = $commands{$command} or refuse("unknown command $command");
+# How many arguments each command takes, at least and at most; a request with more or fewer is refused rather than cut
+# short.
+my %arity = (
+    (map { $_ => [1, 1] }
+        qw(package-status put-run get-result remove-run clean-restore hand-secrets remove-token remove-key
+            collect-config ensure-storage remove-storage)),
+    'stop-run' => [2, 2],
+    'clean-backup' => [1, 2],
+);
+my ($least, $most) = @{ $arity{$command} // [0, 0] };
+refuse("$command takes " . ($least == $most ? $least : "$least to $most") . " argument" . ($most == 1 ? '' : 's'))
+    if @arguments < $least || @arguments > $most;
+note('info', join(' ', 'request:', map { m/^([A-Za-z0-9_.:+~-]*)$/ ? $1 : '?' } @request))
+    if $command ne 'version';
+# Each command takes its arguments only through its own pattern, which also untaints them.
+$handler->(@arguments);
+eval { closelog() };
+exit(0);
